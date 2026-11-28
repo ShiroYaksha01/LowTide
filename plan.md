@@ -44,17 +44,17 @@ Keep this file at the root of the repository (or in `docs/`) and update it every
 
 ## 1. Start (week 1, 2026-11-26 to 2026-11-27)
 
-- [x] LT-001: Confirm project charter, roles, weekly cadence · 2026-11-26 to 2026-11-26 · TEK CHANSETHA
-- [ ] LT-003: Compile requirements, user stories and proposal draft for PM review · 2026-11-26 to 2026-11-26 · SRENG SOPHEAKANHA
-- [ ] LT-004: Create Godot repository and base project · 2026-11-26 to 2026-11-26 · TANG NAKRY
-- [ ] LT-008: Draft seven-room world graph and entrances · 2026-11-26 to 2026-11-26 · TAK TOEK
-- [ ] LT-010: Audit art references, assets and licenses · 2026-11-26 to 2026-11-26 · SOK SANA
-- [x] LT-002: Define MVP scope and explicit exclusions · 2026-11-27 to 2026-11-27 · TEK CHANSETHA
-- [ ] LT-005: Try minimal movement feasibility scene · 2026-11-27 to 2026-11-27 · TANG NAKRY
-- [ ] LT-006: Define Git branching, scene ownership and code review · 2026-11-27 to 2026-11-27 · SRENG SOPHEAKANHA
-- [ ] LT-009: Sketch R2/R3 puzzle geometry and routes · 2026-11-27 to 2026-11-27 · TAK TOEK
-- [ ] LT-011: Sketch UI and tide feedback direction · 2026-11-27 to 2026-11-27 · SOK SANA
-- [ ] **Milestone: Proposal reviewed/submitted for approval** · 2026-11-27
+- [x] LT-001: Confirm project charter, roles, weekly cadence · 2026-11-26 · TEK CHANSETHA · 1 points
+- [x] LT-003: Compile requirements, user stories and proposal draft for PM review · 2026-11-30 · SRENG SOPHEAKANHA · 3 points
+- [x] LT-004: Create Godot repository and base project · 2026-11-26 · TANG NAKRY · 3 points
+- [x] LT-008: Draft seven-room world graph and entrances · 2026-11-30 · TAK TOEK · 3 points
+- [x] LT-010: Audit art references, assets and licenses · 2026-11-30 · SOK SANA · 3 points
+- [x] LT-002: Define MVP scope and explicit exclusions · 2026-11-27 · TEK CHANSETHA · 2 points
+- [x] LT-005: Try minimal movement feasibility scene · 2026-11-30 · TANG NAKRY · 3 points
+- [x] LT-006: Define Git branching, scene ownership and code review · 2026-11-30 · SRENG SOPHEAKANHA · 2 points
+- [ ] LT-009: Sketch R2/R3 puzzle geometry and routes · 2026-12-01 · TAK TOEK · 3 points
+- [x] LT-011: Sketch UI and tide feedback direction · 2026-12-01 · SOK SANA · 2 points
+- [ ] **Milestone: Proposal reviewed/submitted for approval** · 2026-12-01
 
 ## 2. Design (week 2, 2026-11-30 to 2026-12-04; reduced prototype gate)
 

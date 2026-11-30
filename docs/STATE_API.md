@@ -69,7 +69,8 @@ Add new IDs to `ids.gd` and this table in the same pull request.
 | Constant | Value | Set by | Status |
 |---|---|---|---|
 | `DIVING_BELL` | `diving_bell` | Pickup | MVP scope (R5); LT-008 places it in R6 |
-| `R3_HANDLE_COLLECTED` | `r3.lift_handle.collected` | Chest | From LT-009 |
+| `R2_TIDE_GATE_OPENED` | `r2.tide_gate.opened` | R2 Tide Gate | Provisional: LT-009 only |
+| `R3_HANDLE_COLLECTED` | `r3.lift_handle.collected` | Chest; an open chest is derived from this | From LT-009 |
 | `R3_HANDLE_INSTALLED` | `r3.lift_handle.installed` | Tide control | From LT-009 |
 | `R3_LEVER_RELEASED` | `r3.release_lever.released` | Release lever | From plan (LT-028); not in LT-009 |
 | `R4_SIGIL_COLLECTED` | `r4.tide_sigil.collected` | Pickup | Provisional: LT-008/009 only |
@@ -94,7 +95,9 @@ godot --headless --path . res://scenes/tests/world_state_test.tscn
 
 Exit code 0 means pass.
 
-**Result, 2026-11-30:** 58 checks, 0 failed, on Godot **4.6.1** (the project declares **4.7**; rerun on 4.7 before approval). Removing the duplicate guard in `set_flag` made 2 checks fail, as expected.
+**Result, 2026-11-30:** 65 checks, 0 failed, on Godot **4.6.1** (the project declares **4.7**; rerun on 4.7 before approval). In the earlier 58-check version, removing the duplicate guard in `set_flag` made 2 checks fail, as expected.
+
+The suite also runs the LT-009 R3-to-R2 state sequence, using test stand-ins.
 
 | LT-007 test case | Covered here |
 |---|---|

@@ -24,6 +24,9 @@ const SPAWN_FROM_R5 := &"from_r5"
 const SPAWN_FROM_R6 := &"from_r6"
 const SPAWN_FROM_R7 := &"from_r7"
 
+# Flags: R2 (provisional, from LT-009)
+const R2_TIDE_GATE_OPENED := &"r2.tide_gate.opened"
+
 # Flags: R3
 const R3_HANDLE_COLLECTED := &"r3.lift_handle.collected"
 const R3_HANDLE_INSTALLED := &"r3.lift_handle.installed"

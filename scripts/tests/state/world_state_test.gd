@@ -28,6 +28,7 @@ func _ready() -> void:
 		_test_gate_requirements,
 		_test_reloaded_objects_match_state,
 		_test_interaction,
+		_test_r3_to_r2_progression,
 		_test_ids_are_unique,
 	]:
 		WorldState.new_game()
@@ -145,6 +146,31 @@ func _test_interaction() -> void:
 	_check(not lever.can_interact(), "lever unusable once released")
 	_check(_events == [["flag", Ids.R3_LEVER_RELEASED, true]], "one signal per release")
 	lever.free()
+
+
+## State sequence of the LT-009 design: handle, tide, return to R2, open the gate.
+func _test_r3_to_r2_progression() -> void:
+	var installed: Array[StringName] = [Ids.R3_HANDLE_INSTALLED]
+	var tide_control := _make_gate(installed)
+	WorldState.set_flag(Ids.R3_HANDLE_COLLECTED)
+	_check(not tide_control.open, "collected handle alone does not enable the control")
+	WorldState.set_flag(Ids.R3_HANDLE_INSTALLED)
+	_check(tide_control.open, "installed handle enables the control")
+	WorldState.tide = GameTypes.Tide.HIGH
+	tide_control.free()
+
+	# Entering another room resets the tide to the spawn's entry tide.
+	WorldState.tide = GameTypes.Tide.LOW
+	_check(WorldState.has_flag(Ids.R3_HANDLE_INSTALLED), "handle stays installed")
+
+	var sigil: Array[StringName] = [Ids.R4_SIGIL_COLLECTED]
+	var tide_gate := _make_gate(sigil)
+	_check(not tide_gate.open, "R2 gate cannot be opened without the sigil")
+	WorldState.set_flag(Ids.R4_SIGIL_COLLECTED)
+	_check(tide_gate.open, "R2 gate can be opened with the sigil")
+	WorldState.set_flag(Ids.R2_TIDE_GATE_OPENED)
+	_check(WorldState.has_flag(Ids.R2_TIDE_GATE_OPENED), "opened gate is remembered")
+	tide_gate.free()
 
 
 func _test_ids_are_unique() -> void:

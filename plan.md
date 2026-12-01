@@ -52,13 +52,13 @@ Keep this file at the root of the repository (or in `docs/`) and update it every
 - [x] LT-002: Define MVP scope and explicit exclusions · 2026-11-27 · TEK CHANSETHA · 2 points
 - [x] LT-005: Try minimal movement feasibility scene · 2026-11-30 · TANG NAKRY · 3 points
 - [x] LT-006: Define Git branching, scene ownership and code review · 2026-11-30 · SRENG SOPHEAKANHA · 2 points
-- [ ] LT-009: Sketch R2/R3 puzzle geometry and routes · 2026-12-01 · TAK TOEK · 3 points
+- [x] LT-009: Sketch R2/R3 puzzle geometry and routes · 2026-12-01 · TAK TOEK · 3 points
 - [x] LT-011: Sketch UI and tide feedback direction · 2026-12-01 · SOK SANA · 2 points
-- [ ] **Milestone: Proposal reviewed/submitted for approval** · 2026-12-01
+- [x] **Milestone: Proposal reviewed/submitted for approval** · 2026-12-01
 
 ## 2. Design (week 2, 2026-11-30 to 2026-12-04; reduced prototype gate)
 
-- [ ] LT-007: Draft state model and object interaction interfaces · 2026-11-30 to 2026-11-30 · SRENG SOPHEAKANHA
+- [x] LT-007: Draft state model and object interaction interfaces · 2026-11-30 to 2026-11-30 · SRENG SOPHEAKANHA
 - [ ] LT-015: Implement movement controller foundation · 2026-11-30 to 2026-11-30 · SOK SANA
 - [ ] LT-012: GDD v0.1: rules, progression, scope · 2026-12-01 to 2026-12-01 · TEK CHANSETHA
 - [ ] LT-016: Tide-state proof of concept in test room · 2026-12-01 to 2026-12-01 · TANG NAKRY

@@ -76,8 +76,6 @@ Keep this file at the root of the repository (or in `docs/`) and update it every
 - [ ] LT-023: Plan Sprint 1 and refine acceptance criteria · 2026-12-07 to 2026-12-07 · TANG NAKRY
 - [ ] LT-026: Finish player movement and collision · 2026-12-07 to 2026-12-07 · SOK SANA
 - [x] LT-018: Define room transition and checkpoint contracts · 2026-12-07 to 2026-12-07 · SRENG SOPHEAKANHA
-- [ ] LT-013: Puzzle acceptance and softlock test checklist · 2026-12-07 to 2026-12-07 · TEK CHANSETHA
-- [ ] LT-018: Define room transition and checkpoint contracts · 2026-12-07 to 2026-12-07 · SRENG SOPHEAKANHA
 - [x] LT-013: [Puzzle acceptance and softlock test checklist](docs/LT-013.md) · 2026-12-07 to 2026-12-07 · TEK CHANSETHA
 - [ ] LT-028: Implement generic interactable base · 2026-12-08 to 2026-12-08 · TEK CHANSETHA
 - [ ] LT-027: Build reusable tide controller · 2026-12-08 to 2026-12-08 · TANG NAKRY

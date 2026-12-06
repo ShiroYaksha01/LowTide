@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/tests/switch_gate_test.gd" id="1_test"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/flag_switch.tscn" id="2_switch"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/conditional_gate.tscn" id="3_gate"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="4_player"]
+
+[sub_resource type="RectangleShape2D" id="Floor"]
+size = Vector2(640, 32)
+
+[node name="SwitchGateTest" type="Node2D"]
+script = ExtResource("1_test")
+
+[node name="Floor" type="StaticBody2D" parent="."]
+position = Vector2(320, 256)
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Floor"]
+shape = SubResource("Floor")
+
+[node name="LowSwitch" parent="." instance=ExtResource("2_switch")]
+position = Vector2(110, 240)
+flag = &"r4.switch_low.activated"
+required_tide = 0
+
+[node name="HighSwitch" parent="." instance=ExtResource("2_switch")]
+position = Vector2(240, 240)
+flag = &"r4.switch_high.activated"
+required_tide = 1
+
+[node name="Gate" parent="." instance=ExtResource("3_gate")]
+position = Vector2(400, 240)
+required_flags = Array[StringName]([&"r4.switch_low.activated", &"r4.switch_high.activated"])
+
+[node name="Player" parent="." instance=ExtResource("4_player")]
+position = Vector2(140, 240)

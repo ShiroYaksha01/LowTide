@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/player/pushable_body.gd" id="1_pushable"]
+
+[sub_resource type="RectangleShape2D" id="CargoShape"]
+size = Vector2(72, 72)
+
+[node name="CargoCrate" type="CharacterBody2D"]
+collision_layer = 8
+collision_mask = 1
+script = ExtResource("1_pushable")
+
+[node name="CargoShape" type="CollisionShape2D" parent="."]
+shape = SubResource("CargoShape")
+
+[node name="Frame" type="Polygon2D" parent="."]
+color = Color(0.35, 0.22, 0.17, 1)
+polygon = PackedVector2Array(-36, -36, 36, -36, 36, 36, -36, 36)
+
+[node name="Boards" type="Polygon2D" parent="."]
+color = Color(0.52, 0.35, 0.24, 1)
+polygon = PackedVector2Array(-29, -28, 29, -28, 29, 29, -29, 29)
+
+[node name="Brace" type="Line2D" parent="."]
+points = PackedVector2Array(-24, 24, 24, -24)
+width = 6.0
+default_color = Color(0.28, 0.19, 0.15, 1)
+
+[node name="Lid" type="Line2D" parent="."]
+points = PackedVector2Array(-35, -36, 35, -36)
+width = 3.0
+default_color = Color(0.83, 0.60, 0.39, 1)
+
+[node name="LeftGrip" type="Line2D" parent="."]
+points = PackedVector2Array(-29, -8, -18, -8)
+width = 3.0
+default_color = Color(0.83, 0.60, 0.39, 1)
+
+[node name="RightGrip" type="Line2D" parent="."]
+points = PackedVector2Array(18, -8, 29, -8)
+width = 3.0
+default_color = Color(0.83, 0.60, 0.39, 1)

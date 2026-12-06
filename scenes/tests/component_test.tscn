@@ -6,8 +6,10 @@
 [ext_resource type="PackedScene" path="res://scenes/tests/practice_crate.tscn" id="4_crate"]
 [ext_resource type="PackedScene" path="res://scenes/tests/practice_dummy.tscn" id="5_dummy"]
 [ext_resource type="PackedScene" path="res://scenes/world/tide_pool.tscn" id="6_pool"]
-[ext_resource type="PackedScene" path="res://scenes/world/tide_lever.tscn" id="7_lever"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/tide_anchor.tscn" id="7_anchor"]
 [ext_resource type="PackedScene" path="res://scenes/tests/pump_room.tscn" id="8_pump_room"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/release_lever.tscn" id="9_release"]
+[ext_resource type="Script" path="res://scripts/tests/tide_test_controller.gd" id="10_controller"]
 
 [sub_resource type="RectangleShape2D" id="WestQuay"]
 size = Vector2(1980, 256)
@@ -189,6 +191,10 @@ default_color = Color(0.047, 0.084, 0.105, 1)
 [node name="TidePool" parent="." instance=ExtResource("6_pool")]
 position = Vector2(1980, 808)
 high_depth = 104.0
+
+[node name="TideController" type="Node" parent="." node_paths=PackedStringArray("tide_pool")]
+script = ExtResource("10_controller")
+tide_pool = NodePath("../TidePool")
 
 [node name="Terrain" type="StaticBody2D" parent="."]
 collision_mask = 0
@@ -378,8 +384,12 @@ offset_top = -60.0
 offset_bottom = -36.0
 text = "Overhead target"
 
-[node name="TideLever" parent="." instance=ExtResource("7_lever")]
+[node name="ReleaseLever" parent="." instance=ExtResource("9_release")]
+position = Vector2(1500, 704)
+
+[node name="TideAnchor" parent="." node_paths=PackedStringArray("tide_controller") instance=ExtResource("7_anchor")]
 position = Vector2(1827, 564)
+tide_controller = NodePath("../TideController")
 
 [node name="Signs" type="Node2D" parent="."]
 
@@ -413,14 +423,24 @@ theme_override_font_sizes/font_size = 18
 text = "/  Slash    W / S  Aim    Q  Boat hook\nDown-slash the ground dummy to pogo."
 horizontal_alignment = 1
 
+[node name="ReleaseControls" type="Label" parent="Signs"]
+offset_left = 1395.0
+offset_top = 548.0
+offset_right = 1605.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.98, 0.78, 0.58, 1)
+theme_override_font_sizes/font_size = 18
+text = "E  R3 release lever"
+horizontal_alignment = 1
+
 [node name="TideControls" type="Label" parent="Signs"]
 offset_left = 1739.0
 offset_top = 426.0
 offset_right = 1915.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.98, 0.78, 0.58, 1)
+theme_override_colors/font_color = Color(0.52, 0.84, 0.8, 1)
 theme_override_font_sizes/font_size = 18
-text = "E  Tide lever"
+text = "E  Tide Anchor"
 horizontal_alignment = 1
 
 [node name="SwimControls" type="Label" parent="Signs"]
@@ -546,8 +566,7 @@ theme_override_colors/font_color = Color(0.63, 0.79, 0.76, 1)
 text = "Low tide"
 
 [connection signal="target_hit" from="Player" to="." method="_on_target_hit"]
-[connection signal="toggled" from="TideLever" to="TidePool" method="set_high_tide"]
-[connection signal="toggled" from="TideLever" to="." method="_on_lever_toggled"]
+[connection signal="transition_started" from="TideController" to="." method="_on_tide_started"]
 [connection signal="tide_settled" from="TidePool" to="." method="_on_tide_settled"]
 
 [editable path="RaisedDummy"]

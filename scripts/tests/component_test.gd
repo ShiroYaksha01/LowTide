@@ -15,7 +15,7 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_fit_camera_to_room)
 	$PumpRoom/Entry.body_entered.connect(_on_pump_room_entered)
 	$PumpRoom/Goal.body_entered.connect(_on_pump_room_cleared)
-	$PumpRoom/TideLever.toggled.connect(_on_lever_toggled.bind(true))
+	$PumpRoom/TideLever.toggled.connect(_on_tide_started.bind(true))
 	$PumpRoom/TidePool.tide_settled.connect(_on_tide_settled.bind(true))
 	_fit_camera_to_room()
 
@@ -49,7 +49,7 @@ func _on_pump_room_cleared(body: Node2D) -> void:
 		_room_title.text = "Pump room cleared"
 
 
-func _on_lever_toggled(high: bool, pump_room := false) -> void:
+func _on_tide_started(high: bool, pump_room := false) -> void:
 	if pump_room == _in_pump_room:
 		_tide_status.text = "Tide rising" if high else "Tide draining"
 

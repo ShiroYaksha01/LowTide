@@ -59,12 +59,12 @@ Keep this file at the root of the repository (or in `docs/`) and update it every
 ## 2. Design (week 2, 2026-11-30 to 2026-12-04; reduced prototype gate)
 
 - [x] LT-007: Draft state model and object interaction interfaces · 2026-11-30 to 2026-11-30 · SRENG SOPHEAKANHA
-- [ ] LT-015: Implement movement controller foundation · 2026-11-30 to 2026-11-30 · SOK SANA
-- [ ] LT-012: GDD v0.1: rules, progression, scope · 2026-12-01 to 2026-12-01 · TEK CHANSETHA
-- [ ] LT-016: Tide-state proof of concept in test room · 2026-12-01 to 2026-12-01 · TANG NAKRY
-- [ ] LT-017: Build world-state schema and signal contracts · 2026-12-01 to 2026-12-01 · SRENG SOPHEAKANHA
+- [x] LT-015: Implement movement controller foundation · 2026-11-30 to 2026-11-30 · SOK SANA
+- [x] LT-012: GDD v0.1: rules, progression, scope · 2026-12-01 to 2026-12-01 · TEK CHANSETHA
+- [x] LT-016: Tide-state proof of concept in test room · 2026-12-01 to 2026-12-01 · TANG NAKRY
+- [x] LT-017: Build world-state schema and signal contracts · 2026-12-01 to 2026-12-01 · SRENG SOPHEAKANHA
 - [ ] LT-019: Graybox R2 hub and two entrances · 2026-12-01 to 2026-12-01 · TAK TOEK
-- [ ] LT-014: [Conduct design review and update backlog](docs/LT-014.md) · 2026-12-04 to 2026-12-04 · TEK CHANSETHA
+- [x] LT-014: [Conduct design review and update backlog](docs/LT-014.md) · 2026-12-04 to 2026-12-04 · TEK CHANSETHA
 - [ ] **Milestone: Design reviewed** · 2026-12-04
 
 **December 4 gate disposition, recorded December 6.** Design Reviewed remains open and Sprint 1 is a no-go. The review identifies missing tide and R2 graybox evidence, Sana’s independent tide fix, instructor scope approval, and owner-confirmed actuals, forecasts, availability, and participation. [LT-014 review and decision](docs/LT-014.md)

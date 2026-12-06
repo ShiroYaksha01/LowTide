@@ -8,7 +8,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_tree().reload_current_scene()
 
 
-func _on_lever_toggled(high: bool) -> void:
+func _on_tide_started(high: bool) -> void:
 	_status.text = "Tide rising" if high else "Tide draining"
 
 

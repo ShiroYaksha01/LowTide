@@ -28,7 +28,10 @@ func _ready() -> void:
 		_test_gate_requirements,
 		_test_reloaded_objects_match_state,
 		_test_interaction,
-		_test_r3_to_r2_progression,
+		_test_r4_locks,
+		_test_r2_to_r6_departure,
+		_test_engine_and_ending,
+		_test_gdd_walkthrough,
 		_test_ids_are_unique,
 	]:
 		WorldState.new_game()
@@ -91,13 +94,13 @@ func _test_checkpoint() -> void:
 
 
 func _test_new_game() -> void:
-	WorldState.set_flag(Ids.R3_HANDLE_COLLECTED)
+	WorldState.set_flag(Ids.R3_LEVER_RELEASED)
 	WorldState.gain_ability(Ids.DIVING_BELL)
 	WorldState.set_checkpoint(Ids.R2, Ids.SPAWN_CHECKPOINT)
 	WorldState.tide = GameTypes.Tide.HIGH
 	_events.clear()
 	WorldState.new_game()
-	_check(not WorldState.has_flag(Ids.R3_HANDLE_COLLECTED), "flags cleared")
+	_check(not WorldState.has_flag(Ids.R3_LEVER_RELEASED), "flags cleared")
 	_check(not WorldState.has_ability(Ids.DIVING_BELL), "abilities cleared")
 	_check(WorldState.checkpoint_room == Ids.R1, "checkpoint restored")
 	_check(WorldState.tide == GameTypes.Tide.LOW, "tide restored")
@@ -148,29 +151,85 @@ func _test_interaction() -> void:
 	lever.free()
 
 
-## State sequence of the LT-009 design: handle, tide, return to R2, open the gate.
-func _test_r3_to_r2_progression() -> void:
-	var installed: Array[StringName] = [Ids.R3_HANDLE_INSTALLED]
-	var tide_control := _make_gate(installed)
-	WorldState.set_flag(Ids.R3_HANDLE_COLLECTED)
-	_check(not tide_control.open, "collected handle alone does not enable the control")
-	WorldState.set_flag(Ids.R3_HANDLE_INSTALLED)
-	_check(tide_control.open, "installed handle enables the control")
+## GDD section 11: either lock persists alone; both open the gate and shortcut.
+func _test_r4_locks() -> void:
+	var locks: Array[StringName] = [Ids.R4_SWITCH_LOW, Ids.R4_SWITCH_HIGH]
+	for first in [0, 1]:
+		WorldState.new_game()
+		_check(not Rules.are_r4_locks_open(), "locks start closed")
+		WorldState.set_flag(locks[first])
+		_check(not Rules.are_r4_locks_open(), "one lock is not enough")
+		WorldState.set_flag(locks[1 - first])
+		_check(Rules.are_r4_locks_open(), "both locks open the routes")
+		WorldState.tide = GameTypes.Tide.HIGH
+		WorldState.tide = GameTypes.Tide.LOW
+		_check(Rules.are_r4_locks_open(), "routes stay open after tide changes")
+
+
+## GDD section 10, R6: the entrance truth table.
+func _test_r2_to_r6_departure() -> void:
+	for has_bell in [false, true]:
+		for tide in [GameTypes.Tide.LOW, GameTypes.Tide.HIGH]:
+			WorldState.new_game()
+			if has_bell:
+				WorldState.gain_ability(Ids.DIVING_BELL)
+			WorldState.tide = tide
+			var expected: bool = has_bell and tide == GameTypes.Tide.HIGH
+			_check(Rules.can_depart_r2_to_r6() == expected,
+					"R6 entry with bell=%s tide=%s" % [has_bell, tide])
+
+
+## GDD section 16: every switch combination, then the ending fires once.
+func _test_engine_and_ending() -> void:
+	var switches: Array[StringName] = [Ids.R7_SWITCH_A, Ids.R7_SWITCH_B, Ids.R7_SWITCH_C]
+	for mask in 8:
+		WorldState.new_game()
+		for index in 3:
+			if mask & (1 << index):
+				WorldState.set_flag(switches[index])
+		_check(Rules.is_engine_ready() == (mask == 7), "engine with mask %d" % mask)
+		_check(Rules.can_trigger_ending() == (mask == 7), "ending with mask %d" % mask)
+
+	_events.clear()
+	WorldState.set_flag(Ids.ENDING_TRIGGERED)
+	WorldState.set_flag(Ids.ENDING_TRIGGERED)
+	_check(_events.size() == 1, "ending signals once")
+	_check(Rules.is_engine_ready(), "engine stays completed")
+	_check(not Rules.can_trigger_ending(), "ending cannot repeat")
+
+
+## GDD section 20 paper walkthrough, as state changes only (no rooms or physics).
+func _test_gdd_walkthrough() -> void:
+	# R3 at Low Tide: release the log, raise the tide, cross to R4.
+	WorldState.set_flag(Ids.R3_LEVER_RELEASED)
 	WorldState.tide = GameTypes.Tide.HIGH
-	tide_control.free()
-
-	# Entering another room resets the tide to the spawn's entry tide.
+	# R4 arrival is Low: first switch, raise the crate, second switch.
 	WorldState.tide = GameTypes.Tide.LOW
-	_check(WorldState.has_flag(Ids.R3_HANDLE_INSTALLED), "handle stays installed")
-
-	var sigil: Array[StringName] = [Ids.R4_SIGIL_COLLECTED]
-	var tide_gate := _make_gate(sigil)
-	_check(not tide_gate.open, "R2 gate cannot be opened without the sigil")
-	WorldState.set_flag(Ids.R4_SIGIL_COLLECTED)
-	_check(tide_gate.open, "R2 gate can be opened with the sigil")
-	WorldState.set_flag(Ids.R2_TIDE_GATE_OPENED)
-	_check(WorldState.has_flag(Ids.R2_TIDE_GATE_OPENED), "opened gate is remembered")
-	tide_gate.free()
+	WorldState.set_flag(Ids.R4_SWITCH_LOW)
+	WorldState.tide = GameTypes.Tide.HIGH
+	WorldState.set_flag(Ids.R4_SWITCH_HIGH)
+	_check(Rules.are_r4_locks_open(), "walkthrough: R5 reachable")
+	# R5: checkpoint and Diving Bell.
+	WorldState.tide = GameTypes.Tide.LOW
+	WorldState.set_checkpoint(Ids.R5, Ids.SPAWN_CHECKPOINT)
+	WorldState.gain_ability(Ids.DIVING_BELL)
+	# Back to R2 at Low Tide: the anchor is needed before R6.
+	_check(not Rules.can_depart_r2_to_r6(), "walkthrough: R6 blocked at Low Tide")
+	WorldState.tide = GameTypes.Tide.HIGH
+	_check(Rules.can_depart_r2_to_r6(), "walkthrough: R6 open at High Tide")
+	# R6 checkpoint, then R7 with a reset after one switch.
+	WorldState.set_checkpoint(Ids.R6, Ids.SPAWN_CHECKPOINT)
+	WorldState.tide = GameTypes.Tide.LOW
+	WorldState.set_flag(Ids.R7_SWITCH_A)
+	WorldState.tide = GameTypes.Tide.HIGH  # respawn applies the CP3 entry tide
+	_check(WorldState.has_flag(Ids.R7_SWITCH_A), "walkthrough: switch survives reset")
+	_check(WorldState.has_ability(Ids.DIVING_BELL), "walkthrough: bell survives reset")
+	_check(WorldState.checkpoint_room == Ids.R6, "walkthrough: CP3 active")
+	WorldState.set_flag(Ids.R7_SWITCH_B)
+	WorldState.set_flag(Ids.R7_SWITCH_C)
+	_check(Rules.can_trigger_ending(), "walkthrough: ending available")
+	WorldState.set_flag(Ids.ENDING_TRIGGERED)
+	_check(WorldState.has_flag(Ids.R3_LEVER_RELEASED), "walkthrough: R3 log still released")
 
 
 func _test_ids_are_unique() -> void:

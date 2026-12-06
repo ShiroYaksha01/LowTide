@@ -1,6 +1,7 @@
 @tool
 extends Area2D
 
+signal tide_started(high: bool)
 signal tide_settled(high: bool)
 
 ## The scene origin is the bottom-left corner of the basin.
@@ -18,6 +19,14 @@ signal tide_settled(high: bool)
 
 @export_range(1.0, 4096.0, 1.0, "or_greater") var high_depth := 194.0
 @export_range(0.1, 30.0, 0.1, "or_greater") var transition_seconds := 2.2
+
+var target_is_high: bool:
+	get:
+		return _high_tide
+
+var is_transitioning: bool:
+	get:
+		return is_physics_processing()
 
 @onready var _water_shape: CollisionShape2D = $WaterShape
 @onready var _foreground: Node2D = $Foreground
@@ -42,6 +51,7 @@ func set_high_tide(high: bool) -> void:
 		return
 	_high_tide = high
 	set_physics_process(true)
+	tide_started.emit(high)
 
 
 func _physics_process(delta: float) -> void:

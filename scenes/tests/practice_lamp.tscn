@@ -48,6 +48,8 @@ collision_layer = 4
 collision_mask = 0
 monitoring = false
 script = ExtResource("4_switch")
+prompt = "Use lamp switch"
+prompt_height = 88.0
 
 [node name="Shape" type="CollisionShape2D" parent="."]
 shape = SubResource("SwitchArea")

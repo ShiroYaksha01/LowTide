@@ -1,0 +1,318 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/world/tide_pool.tscn" id="1_pool"]
+[ext_resource type="PackedScene" path="res://scenes/world/tide_lever.tscn" id="2_lever"]
+[ext_resource type="PackedScene" path="res://scenes/world/tide_raft.tscn" id="3_raft"]
+[ext_resource type="PackedScene" path="res://scenes/world/cargo_crate.tscn" id="4_crate"]
+
+[sub_resource type="RectangleShape2D" id="ExitShelf"]
+size = Vector2(592, 608)
+
+[sub_resource type="RectangleShape2D" id="BasinBed"]
+size = Vector2(524, 292)
+
+[sub_resource type="RectangleShape2D" id="PumpShelf"]
+size = Vector2(510, 504)
+
+[sub_resource type="RectangleShape2D" id="CargoFloor"]
+size = Vector2(678, 364)
+
+[sub_resource type="RectangleShape2D" id="WestWall"]
+size = Vector2(32, 944)
+
+[sub_resource type="RectangleShape2D" id="EastWall"]
+size = Vector2(32, 944)
+
+[sub_resource type="RectangleShape2D" id="Ceiling"]
+size = Vector2(2032, 48)
+
+[sub_resource type="RectangleShape2D" id="LowerReturnStep"]
+size = Vector2(102, 12)
+
+[sub_resource type="RectangleShape2D" id="UpperReturnStep"]
+size = Vector2(90, 12)
+
+[sub_resource type="RectangleShape2D" id="EntryArea"]
+size = Vector2(208, 52)
+
+[sub_resource type="RectangleShape2D" id="GoalArea"]
+size = Vector2(112, 94)
+
+[node name="PumpRoom" type="Node2D"]
+
+[node name="CameraBottomRight" type="Marker2D" parent="."]
+position = Vector2(2304, 944)
+
+[node name="Architecture" type="Node2D" parent="."]
+z_index = -4
+
+[node name="Backdrop" type="Polygon2D" parent="Architecture"]
+color = Color(0.052, 0.076, 0.088, 1)
+polygon = PackedVector2Array(0, 0, 2304, 0, 2304, 944, 0, 944)
+
+[node name="Bulkhead1" type="Polygon2D" parent="Architecture"]
+color = Color(0.063, 0.105, 0.118, 1)
+polygon = PackedVector2Array(246, 48, 264, 48, 264, 944, 246, 944)
+
+[node name="Bulkhead2" type="Polygon2D" parent="Architecture"]
+color = Color(0.063, 0.105, 0.118, 1)
+polygon = PackedVector2Array(790, 48, 808, 48, 808, 944, 790, 944)
+
+[node name="Bulkhead3" type="Polygon2D" parent="Architecture"]
+color = Color(0.063, 0.105, 0.118, 1)
+polygon = PackedVector2Array(1302, 48, 1320, 48, 1320, 944, 1302, 944)
+
+[node name="Bulkhead4" type="Polygon2D" parent="Architecture"]
+color = Color(0.063, 0.105, 0.118, 1)
+polygon = PackedVector2Array(1750, 48, 1768, 48, 1768, 944, 1750, 944)
+
+[node name="Bulkhead5" type="Polygon2D" parent="Architecture"]
+color = Color(0.063, 0.105, 0.118, 1)
+polygon = PackedVector2Array(2232, 48, 2250, 48, 2250, 944, 2232, 944)
+
+[node name="Vent1" type="Polygon2D" parent="Architecture"]
+color = Color(0.071, 0.123, 0.136, 1)
+polygon = PackedVector2Array(408, 238, 408, 148, 424, 132, 526, 132, 542, 148, 542, 238)
+
+[node name="VentBase1" type="Line2D" parent="Architecture"]
+points = PackedVector2Array(404, 238, 546, 238)
+width = 4.0
+default_color = Color(0.117, 0.177, 0.178, 1)
+
+[node name="Vent2" type="Polygon2D" parent="Architecture"]
+color = Color(0.071, 0.123, 0.136, 1)
+polygon = PackedVector2Array(1228, 238, 1228, 148, 1244, 132, 1346, 132, 1362, 148, 1362, 238)
+
+[node name="VentBase2" type="Line2D" parent="Architecture"]
+points = PackedVector2Array(1224, 238, 1366, 238)
+width = 4.0
+default_color = Color(0.117, 0.177, 0.178, 1)
+
+[node name="Vent3" type="Polygon2D" parent="Architecture"]
+color = Color(0.071, 0.123, 0.136, 1)
+polygon = PackedVector2Array(1934, 238, 1934, 148, 1950, 132, 2052, 132, 2068, 148, 2068, 238)
+
+[node name="VentBase3" type="Line2D" parent="Architecture"]
+points = PackedVector2Array(1930, 238, 2072, 238)
+width = 4.0
+default_color = Color(0.117, 0.177, 0.178, 1)
+
+[node name="Pipe" type="Line2D" parent="Architecture"]
+points = PackedVector2Array(32, 284, 698, 284, 735, 319, 1388, 319, 1428, 355, 2220, 355)
+width = 8.0
+default_color = Color(0.083, 0.134, 0.143, 1)
+
+[node name="TidePool" parent="." instance=ExtResource("1_pool")]
+position = Vector2(592, 652)
+pool_width = 524.0
+low_depth = 94.0
+high_depth = 212.0
+transition_seconds = 3.6
+
+[node name="TideRaft" parent="." node_paths=PackedStringArray("tide_pool") instance=ExtResource("3_raft")]
+position = Vector2(846, 540)
+tide_pool = NodePath("../TidePool")
+
+[node name="Terrain" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="ExitShelf" type="CollisionShape2D" parent="Terrain"]
+position = Vector2(296, 640)
+shape = SubResource("ExitShelf")
+
+[node name="BasinBed" type="CollisionShape2D" parent="Terrain"]
+position = Vector2(854, 798)
+shape = SubResource("BasinBed")
+
+[node name="PumpShelf" type="CollisionShape2D" parent="Terrain"]
+position = Vector2(1371, 692)
+shape = SubResource("PumpShelf")
+
+[node name="CargoFloor" type="CollisionShape2D" parent="Terrain"]
+position = Vector2(1965, 762)
+shape = SubResource("CargoFloor")
+
+[node name="WestWall" type="CollisionShape2D" parent="Terrain"]
+position = Vector2(16, 472)
+shape = SubResource("WestWall")
+
+[node name="EastWall" type="CollisionShape2D" parent="Terrain"]
+position = Vector2(2288, 472)
+shape = SubResource("EastWall")
+
+[node name="Ceiling" type="CollisionShape2D" parent="Terrain"]
+position = Vector2(1048, 24)
+shape = SubResource("Ceiling")
+
+[node name="LowerReturnStep" type="CollisionShape2D" parent="Terrain"]
+position = Vector2(1065, 550)
+shape = SubResource("LowerReturnStep")
+one_way_collision = true
+
+[node name="UpperReturnStep" type="CollisionShape2D" parent="Terrain"]
+position = Vector2(1071, 500)
+shape = SubResource("UpperReturnStep")
+one_way_collision = true
+
+[node name="Ground" type="Polygon2D" parent="Terrain"]
+color = Color(0.087, 0.129, 0.144, 1)
+polygon = PackedVector2Array(0, 336, 592, 336, 592, 652, 1116, 652, 1116, 440, 1626, 440, 1626, 580, 2304, 580, 2304, 944, 0, 944)
+
+[node name="GroundEdge" type="Line2D" parent="Terrain"]
+points = PackedVector2Array(32, 336, 592, 336, 592, 652, 1116, 652, 1116, 440, 1626, 440, 1626, 580, 2272, 580)
+width = 2.0
+default_color = Color(0.35, 0.47, 0.44, 1)
+
+[node name="WestWallFace" type="Polygon2D" parent="Terrain"]
+color = Color(0.105, 0.155, 0.171, 1)
+polygon = PackedVector2Array(0, 0, 32, 0, 32, 944, 0, 944)
+
+[node name="EastWallFace" type="Polygon2D" parent="Terrain"]
+color = Color(0.105, 0.155, 0.171, 1)
+polygon = PackedVector2Array(2272, 0, 2304, 0, 2304, 944, 2272, 944)
+
+[node name="CeilingFace" type="Polygon2D" parent="Terrain"]
+color = Color(0.105, 0.155, 0.171, 1)
+polygon = PackedVector2Array(32, 0, 2064, 0, 2064, 48, 32, 48)
+
+[node name="CeilingEdge" type="Line2D" parent="Terrain"]
+points = PackedVector2Array(32, 48, 2064, 48)
+width = 2.0
+default_color = Color(0.24, 0.34, 0.33, 1)
+
+[node name="EastWallEdge" type="Line2D" parent="Terrain"]
+points = PackedVector2Array(2272, 0, 2272, 580)
+width = 2.0
+default_color = Color(0.24, 0.34, 0.33, 1)
+
+[node name="LowerReturnStepTread" type="Polygon2D" parent="Terrain"]
+color = Color(0.26, 0.36, 0.35, 1)
+polygon = PackedVector2Array(1014, 544, 1116, 544, 1116, 556, 1014, 556)
+
+[node name="LowerReturnStepLip" type="Line2D" parent="Terrain"]
+points = PackedVector2Array(1014, 544, 1116, 544)
+width = 2.0
+default_color = Color(0.47, 0.60, 0.55, 1)
+
+[node name="UpperReturnStepTread" type="Polygon2D" parent="Terrain"]
+color = Color(0.26, 0.36, 0.35, 1)
+polygon = PackedVector2Array(1026, 494, 1116, 494, 1116, 506, 1026, 506)
+
+[node name="UpperReturnStepLip" type="Line2D" parent="Terrain"]
+points = PackedVector2Array(1026, 494, 1116, 494)
+width = 2.0
+default_color = Color(0.47, 0.60, 0.55, 1)
+
+[node name="CargoGuide" type="Line2D" parent="Terrain"]
+points = PackedVector2Array(1660, 585, 1740, 585)
+width = 3.0
+default_color = Color(0.73, 0.49, 0.29, 1)
+
+[node name="CargoGuideEnds" type="Line2D" parent="Terrain"]
+points = PackedVector2Array(1660, 593, 1660, 585, 1740, 585, 1740, 593)
+width = 2.0
+default_color = Color(0.73, 0.49, 0.29, 1)
+
+[node name="HighWaterMark" type="Line2D" parent="Terrain"]
+points = PackedVector2Array(1080, 440, 1116, 440)
+width = 2.0
+default_color = Color(0.58, 0.74, 0.70, 1)
+
+[node name="TideLever" parent="." instance=ExtResource("2_lever")]
+position = Vector2(1210, 440)
+
+[node name="CargoCrate" parent="." instance=ExtResource("4_crate")]
+position = Vector2(1994, 544)
+travel_left = 292.0
+travel_right = 50.0
+
+[node name="Signs" type="Node2D" parent="."]
+
+[node name="Arrival" type="Label" parent="Signs"]
+offset_left = 1950.0
+offset_top = 384.0
+offset_right = 2252.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.96, 0.79, 0.56, 1)
+theme_override_font_sizes/font_size = 26
+text = "Cargo bay"
+horizontal_alignment = 1
+
+[node name="CargoControls" type="Label" parent="Signs"]
+offset_left = 1710.0
+offset_top = 334.0
+offset_right = 2104.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.87, 0.77, 0.63, 1)
+theme_override_font_sizes/font_size = 18
+text = "Hold F + A / D to move the crate\nUse it to reach the higher ledge"
+horizontal_alignment = 1
+
+[node name="ParkingSpot" type="Label" parent="Signs"]
+offset_left = 1638.0
+offset_top = 600.0
+offset_right = 1762.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.72, 0.58, 0.43, 1)
+theme_override_font_sizes/font_size = 15
+text = "Park crate"
+horizontal_alignment = 1
+
+[node name="RaftHint" type="Label" parent="Signs"]
+offset_left = 668.0
+offset_top = 274.0
+offset_right = 1024.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.69, 0.83, 0.77, 1)
+theme_override_font_sizes/font_size = 18
+text = "Jump onto the raft when the tide rises"
+horizontal_alignment = 1
+
+[node name="ReturnHint" type="Label" parent="Signs"]
+z_index = 2
+offset_left = 897.0
+offset_top = 490.0
+offset_right = 1009.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.66, 0.77, 0.72, 1)
+theme_override_font_sizes/font_size = 15
+text = "Return steps"
+horizontal_alignment = 1
+
+[node name="GoalHint" type="Label" parent="Signs"]
+offset_left = 64.0
+offset_top = 198.0
+offset_right = 328.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.96, 0.79, 0.56, 1)
+theme_override_font_sizes/font_size = 22
+text = "Pump room exit"
+horizontal_alignment = 1
+
+[node name="ExitBeacon" type="Polygon2D" parent="Signs"]
+color = Color(0.20, 0.33, 0.32, 1)
+polygon = PackedVector2Array(149, 336, 149, 299, 155, 293, 166, 293, 172, 299, 172, 336)
+
+[node name="ExitLight" type="Polygon2D" parent="Signs"]
+color = Color(0.99, 0.76, 0.44, 1)
+polygon = PackedVector2Array(155, 300, 166, 300, 166, 310, 155, 310)
+
+[node name="Entry" type="Area2D" parent="."]
+position = Vector2(2168, 64)
+collision_layer = 0
+collision_mask = 32
+monitorable = false
+
+[node name="Shape" type="CollisionShape2D" parent="Entry"]
+shape = SubResource("EntryArea")
+
+[node name="Goal" type="Area2D" parent="."]
+position = Vector2(160, 289)
+collision_layer = 0
+collision_mask = 32
+monitorable = false
+
+[node name="Shape" type="CollisionShape2D" parent="Goal"]
+shape = SubResource("GoalArea")
+
+[connection signal="toggled" from="TideLever" to="TidePool" method="set_high_tide"]

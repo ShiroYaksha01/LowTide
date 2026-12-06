@@ -1,0 +1,539 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/tests/component_test.gd" id="1_room"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/tests/practice_lamp.tscn" id="3_lamp"]
+[ext_resource type="PackedScene" path="res://scenes/tests/practice_crate.tscn" id="4_crate"]
+[ext_resource type="PackedScene" path="res://scenes/tests/practice_dummy.tscn" id="5_dummy"]
+[ext_resource type="PackedScene" path="res://scenes/world/tide_pool.tscn" id="6_pool"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/tide_anchor.tscn" id="7_anchor"]
+[ext_resource type="PackedScene" path="res://scenes/tests/pump_room.tscn" id="8_pump_room"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/release_lever.tscn" id="9_release"]
+[ext_resource type="Script" path="res://scripts/tests/tide_test_controller.gd" id="10_controller"]
+[ext_resource type="PackedScene" path="res://scenes/ui/tide_badge.tscn" id="11_badge"]
+
+[sub_resource type="RectangleShape2D" id="WestQuay"]
+size = Vector2(1980, 256)
+
+[sub_resource type="RectangleShape2D" id="EastQuay"]
+size = Vector2(692, 256)
+
+[sub_resource type="RectangleShape2D" id="BasinBed"]
+size = Vector2(416, 152)
+
+[sub_resource type="RectangleShape2D" id="WestWall"]
+size = Vector2(32, 960)
+
+[sub_resource type="RectangleShape2D" id="EastWall"]
+size = Vector2(32, 960)
+
+[sub_resource type="RectangleShape2D" id="Ceiling"]
+size = Vector2(3264, 48)
+
+[sub_resource type="RectangleShape2D" id="TideStep"]
+size = Vector2(137, 14)
+
+[sub_resource type="RectangleShape2D" id="LeverDeck"]
+size = Vector2(164, 16)
+
+[sub_resource type="RectangleShape2D" id="ReturnStep"]
+size = Vector2(70, 12)
+
+[sub_resource type="RectangleShape2D" id="EastStep"]
+size = Vector2(166, 14)
+
+[sub_resource type="RectangleShape2D" id="EastLanding"]
+size = Vector2(172, 14)
+
+[sub_resource type="RectangleShape2D" id="UpperStep"]
+size = Vector2(164, 14)
+
+[sub_resource type="RectangleShape2D" id="Lookout"]
+size = Vector2(146, 14)
+
+[sub_resource type="StyleBoxFlat" id="HUDCard"]
+content_margin_left = 17.0
+content_margin_top = 12.0
+content_margin_right = 17.0
+content_margin_bottom = 14.0
+bg_color = Color(0.057, 0.099, 0.122, 0.95)
+border_width_left = 2
+border_color = Color(0.44, 0.65, 0.62, 1)
+
+[node name="ComponentTest" type="Node2D"]
+script = ExtResource("1_room")
+
+[node name="Architecture" type="Node2D" parent="."]
+z_index = -4
+
+[node name="RoomInterior" type="Polygon2D" parent="Architecture"]
+color = Color(0.043, 0.071, 0.094, 1)
+polygon = PackedVector2Array(0, 0, 3328, 0, 3328, 960, 0, 960)
+
+[node name="UpperStone" type="Polygon2D" parent="Architecture"]
+color = Color(0.051, 0.080, 0.102, 1)
+polygon = PackedVector2Array(0, 0, 3328, 0, 3328, 244, 0, 244)
+
+[node name="UpperRail" type="Line2D" parent="Architecture"]
+points = PackedVector2Array(40, 242, 3296, 242)
+width = 5.0
+default_color = Color(0.075, 0.132, 0.15, 1)
+
+[node name="Rib1" type="Polygon2D" parent="Architecture"]
+color = Color(0.060, 0.099, 0.118, 1)
+polygon = PackedVector2Array(266, 48, 282, 48, 282, 976, 266, 976)
+
+[node name="RibEdge1" type="Line2D" parent="Architecture"]
+points = PackedVector2Array(282, 48, 282, 960)
+width = 2.0
+default_color = Color(0.075, 0.121, 0.135, 1)
+
+[node name="Rib2" type="Polygon2D" parent="Architecture"]
+color = Color(0.060, 0.099, 0.118, 1)
+polygon = PackedVector2Array(845, 48, 861, 48, 861, 976, 845, 976)
+
+[node name="RibEdge2" type="Line2D" parent="Architecture"]
+points = PackedVector2Array(861, 48, 861, 960)
+width = 2.0
+default_color = Color(0.075, 0.121, 0.135, 1)
+
+[node name="Rib3" type="Polygon2D" parent="Architecture"]
+color = Color(0.060, 0.099, 0.118, 1)
+polygon = PackedVector2Array(1502, 48, 1518, 48, 1518, 976, 1502, 976)
+
+[node name="RibEdge3" type="Line2D" parent="Architecture"]
+points = PackedVector2Array(1518, 48, 1518, 960)
+width = 2.0
+default_color = Color(0.075, 0.121, 0.135, 1)
+
+[node name="Rib4" type="Polygon2D" parent="Architecture"]
+color = Color(0.060, 0.099, 0.118, 1)
+polygon = PackedVector2Array(2108, 48, 2124, 48, 2124, 976, 2108, 976)
+
+[node name="RibEdge4" type="Line2D" parent="Architecture"]
+points = PackedVector2Array(2124, 48, 2124, 960)
+width = 2.0
+default_color = Color(0.075, 0.121, 0.135, 1)
+
+[node name="Rib5" type="Polygon2D" parent="Architecture"]
+color = Color(0.060, 0.099, 0.118, 1)
+polygon = PackedVector2Array(2634, 48, 2650, 48, 2650, 976, 2634, 976)
+
+[node name="RibEdge5" type="Line2D" parent="Architecture"]
+points = PackedVector2Array(2650, 48, 2650, 960)
+width = 2.0
+default_color = Color(0.075, 0.121, 0.135, 1)
+
+[node name="Rib6" type="Polygon2D" parent="Architecture"]
+color = Color(0.060, 0.099, 0.118, 1)
+polygon = PackedVector2Array(2988, 48, 3004, 48, 3004, 976, 2988, 976)
+
+[node name="RibEdge6" type="Line2D" parent="Architecture"]
+points = PackedVector2Array(3004, 48, 3004, 960)
+width = 2.0
+default_color = Color(0.075, 0.121, 0.135, 1)
+
+[node name="Window1" type="Polygon2D" parent="Architecture"]
+color = Color(0.066, 0.121, 0.149, 1)
+polygon = PackedVector2Array(492, 419, 492, 327, 504, 314, 576, 314, 588, 327, 588, 419)
+
+[node name="WindowSill1" type="Line2D" parent="Architecture"]
+points = PackedVector2Array(489, 419, 591, 419)
+width = 4.0
+default_color = Color(0.101, 0.176, 0.193, 1)
+
+[node name="WindowBar1" type="Line2D" parent="Architecture"]
+points = PackedVector2Array(540, 317, 540, 419)
+width = 5.0
+default_color = Color(0.047, 0.084, 0.105, 1)
+
+[node name="Window2" type="Polygon2D" parent="Architecture"]
+color = Color(0.066, 0.121, 0.149, 1)
+polygon = PackedVector2Array(1104, 419, 1104, 327, 1116, 314, 1188, 314, 1200, 327, 1200, 419)
+
+[node name="WindowSill2" type="Line2D" parent="Architecture"]
+points = PackedVector2Array(1101, 419, 1203, 419)
+width = 4.0
+default_color = Color(0.101, 0.176, 0.193, 1)
+
+[node name="WindowBar2" type="Line2D" parent="Architecture"]
+points = PackedVector2Array(1152, 317, 1152, 419)
+width = 5.0
+default_color = Color(0.047, 0.084, 0.105, 1)
+
+[node name="Window3" type="Polygon2D" parent="Architecture"]
+color = Color(0.066, 0.121, 0.149, 1)
+polygon = PackedVector2Array(1793, 419, 1793, 327, 1805, 314, 1877, 314, 1889, 327, 1889, 419)
+
+[node name="WindowSill3" type="Line2D" parent="Architecture"]
+points = PackedVector2Array(1790, 419, 1892, 419)
+width = 4.0
+default_color = Color(0.101, 0.176, 0.193, 1)
+
+[node name="WindowBar3" type="Line2D" parent="Architecture"]
+points = PackedVector2Array(1841, 317, 1841, 419)
+width = 5.0
+default_color = Color(0.047, 0.084, 0.105, 1)
+
+[node name="Window4" type="Polygon2D" parent="Architecture"]
+color = Color(0.066, 0.121, 0.149, 1)
+polygon = PackedVector2Array(2724, 419, 2724, 327, 2736, 314, 2808, 314, 2820, 327, 2820, 419)
+
+[node name="WindowSill4" type="Line2D" parent="Architecture"]
+points = PackedVector2Array(2721, 419, 2823, 419)
+width = 4.0
+default_color = Color(0.101, 0.176, 0.193, 1)
+
+[node name="WindowBar4" type="Line2D" parent="Architecture"]
+points = PackedVector2Array(2772, 317, 2772, 419)
+width = 5.0
+default_color = Color(0.047, 0.084, 0.105, 1)
+
+[node name="TidePool" parent="." instance=ExtResource("6_pool")]
+position = Vector2(1980, 808)
+high_depth = 104.0
+
+[node name="TideController" type="Node" parent="." node_paths=PackedStringArray("tide_pool")]
+script = ExtResource("10_controller")
+tide_pool = NodePath("../TidePool")
+
+[node name="Terrain" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="WestQuay" type="CollisionShape2D" parent="Terrain"]
+position = Vector2(990, 832)
+shape = SubResource("WestQuay")
+
+[node name="EastQuay" type="CollisionShape2D" parent="Terrain"]
+position = Vector2(2742, 832)
+shape = SubResource("EastQuay")
+
+[node name="BasinBed" type="CollisionShape2D" parent="Terrain"]
+position = Vector2(2188, 884)
+shape = SubResource("BasinBed")
+
+[node name="WestWall" type="CollisionShape2D" parent="Terrain"]
+position = Vector2(16, 480)
+shape = SubResource("WestWall")
+
+[node name="EastWall" type="CollisionShape2D" parent="Terrain"]
+position = Vector2(3312, 480)
+shape = SubResource("EastWall")
+
+[node name="Ceiling" type="CollisionShape2D" parent="Terrain"]
+position = Vector2(1664, 24)
+shape = SubResource("Ceiling")
+
+[node name="Ground" type="Polygon2D" parent="Terrain"]
+color = Color(0.084, 0.131, 0.156, 1)
+polygon = PackedVector2Array(0, 704, 1980, 704, 1980, 808, 2396, 808, 2396, 704, 3088, 704, 3088, 960, 0, 960)
+
+[node name="GroundEdge" type="Line2D" parent="Terrain"]
+points = PackedVector2Array(32, 704, 1980, 704, 1980, 808, 2396, 808, 2396, 704, 3088, 704, 3088, 960)
+width = 2.0
+default_color = Color(0.34, 0.48, 0.47, 1)
+
+[node name="WestWallFace" type="Polygon2D" parent="Terrain"]
+color = Color(0.102, 0.157, 0.177, 1)
+polygon = PackedVector2Array(0, 0, 32, 0, 32, 960, 0, 960)
+
+[node name="EastWallFace" type="Polygon2D" parent="Terrain"]
+color = Color(0.102, 0.157, 0.177, 1)
+polygon = PackedVector2Array(3296, 0, 3328, 0, 3328, 960, 3296, 960)
+
+[node name="CeilingFace" type="Polygon2D" parent="Terrain"]
+color = Color(0.102, 0.157, 0.177, 1)
+polygon = PackedVector2Array(32, 0, 3296, 0, 3296, 48, 32, 48)
+
+[node name="WallSeams" type="Line2D" parent="Terrain"]
+points = PackedVector2Array(32, 704, 32, 48, 3296, 48, 3296, 960)
+width = 2.0
+default_color = Color(0.19, 0.30, 0.31, 1)
+
+[node name="Platforms" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="TideStep" type="CollisionShape2D" parent="Platforms"]
+position = Vector2(1713.5, 641)
+shape = SubResource("TideStep")
+one_way_collision = true
+
+[node name="LeverDeck" type="CollisionShape2D" parent="Platforms"]
+position = Vector2(1805, 572)
+shape = SubResource("LeverDeck")
+one_way_collision = true
+
+[node name="ReturnStep" type="CollisionShape2D" parent="Platforms"]
+position = Vector2(2015, 752)
+shape = SubResource("ReturnStep")
+one_way_collision = true
+
+[node name="EastStep" type="CollisionShape2D" parent="Platforms"]
+position = Vector2(2583, 645)
+shape = SubResource("EastStep")
+one_way_collision = true
+
+[node name="EastLanding" type="CollisionShape2D" parent="Platforms"]
+position = Vector2(2720, 575)
+shape = SubResource("EastLanding")
+one_way_collision = true
+
+[node name="UpperStep" type="CollisionShape2D" parent="Platforms"]
+position = Vector2(2856, 505)
+shape = SubResource("UpperStep")
+one_way_collision = true
+
+[node name="Lookout" type="CollisionShape2D" parent="Platforms"]
+position = Vector2(2983, 435)
+shape = SubResource("Lookout")
+one_way_collision = true
+
+[node name="TideBraces" type="Line2D" parent="Platforms"]
+points = PackedVector2Array(1651, 704, 1751, 644, 1775, 704)
+width = 5.0
+default_color = Color(0.16, 0.24, 0.27, 1)
+
+[node name="LeverBraces" type="Line2D" parent="Platforms"]
+points = PackedVector2Array(1798, 704, 1857, 579, 1866, 704)
+width = 5.0
+default_color = Color(0.16, 0.24, 0.27, 1)
+
+[node name="LookoutFrame" type="Line2D" parent="Platforms"]
+points = PackedVector2Array(2518, 704, 2518, 650, 2805, 704, 2805, 509, 3048, 704, 3048, 441)
+width = 5.0
+default_color = Color(0.16, 0.24, 0.27, 1)
+
+[node name="TideStepTread" type="Polygon2D" parent="Platforms"]
+color = Color(0.33, 0.29, 0.24, 1)
+polygon = PackedVector2Array(1645, 634, 1782, 634, 1776, 648, 1651, 648)
+
+[node name="TideStepLip" type="Line2D" parent="Platforms"]
+points = PackedVector2Array(1645, 634, 1782, 634)
+width = 2.0
+default_color = Color(0.68, 0.57, 0.40, 1)
+
+[node name="LeverDeckTread" type="Polygon2D" parent="Platforms"]
+color = Color(0.33, 0.29, 0.24, 1)
+polygon = PackedVector2Array(1723, 564, 1887, 564, 1881, 580, 1729, 580)
+
+[node name="LeverDeckLip" type="Line2D" parent="Platforms"]
+points = PackedVector2Array(1723, 564, 1887, 564)
+width = 2.0
+default_color = Color(0.68, 0.57, 0.40, 1)
+
+[node name="ReturnStepTread" type="Polygon2D" parent="Platforms"]
+color = Color(0.25, 0.38, 0.38, 1)
+polygon = PackedVector2Array(1980, 746, 2050, 746, 2044, 758, 1986, 758)
+
+[node name="ReturnStepLip" type="Line2D" parent="Platforms"]
+points = PackedVector2Array(1980, 746, 2050, 746)
+width = 2.0
+default_color = Color(0.19, 0.30, 0.31, 1)
+
+[node name="EastStepTread" type="Polygon2D" parent="Platforms"]
+color = Color(0.33, 0.29, 0.24, 1)
+polygon = PackedVector2Array(2500, 638, 2666, 638, 2660, 652, 2506, 652)
+
+[node name="EastStepLip" type="Line2D" parent="Platforms"]
+points = PackedVector2Array(2500, 638, 2666, 638)
+width = 2.0
+default_color = Color(0.68, 0.57, 0.40, 1)
+
+[node name="EastLandingTread" type="Polygon2D" parent="Platforms"]
+color = Color(0.33, 0.29, 0.24, 1)
+polygon = PackedVector2Array(2634, 568, 2806, 568, 2800, 582, 2640, 582)
+
+[node name="EastLandingLip" type="Line2D" parent="Platforms"]
+points = PackedVector2Array(2634, 568, 2806, 568)
+width = 2.0
+default_color = Color(0.68, 0.57, 0.40, 1)
+
+[node name="UpperStepTread" type="Polygon2D" parent="Platforms"]
+color = Color(0.33, 0.29, 0.24, 1)
+polygon = PackedVector2Array(2774, 498, 2938, 498, 2932, 512, 2780, 512)
+
+[node name="UpperStepLip" type="Line2D" parent="Platforms"]
+points = PackedVector2Array(2774, 498, 2938, 498)
+width = 2.0
+default_color = Color(0.68, 0.57, 0.40, 1)
+
+[node name="LookoutTread" type="Polygon2D" parent="Platforms"]
+color = Color(0.33, 0.29, 0.24, 1)
+polygon = PackedVector2Array(2910, 428, 3056, 428, 3050, 442, 2916, 442)
+
+[node name="LookoutLip" type="Line2D" parent="Platforms"]
+points = PackedVector2Array(2910, 428, 3056, 428)
+width = 2.0
+default_color = Color(0.68, 0.57, 0.40, 1)
+
+[node name="Switch" parent="." instance=ExtResource("3_lamp")]
+position = Vector2(410, 675)
+
+[node name="Crate" parent="." instance=ExtResource("4_crate")]
+position = Vector2(704, 682)
+travel_left = 104.0
+travel_right = 96.0
+
+[node name="PracticeEnemy" parent="." instance=ExtResource("5_dummy")]
+position = Vector2(1085, 672)
+
+[node name="RaisedDummy" parent="." instance=ExtResource("5_dummy")]
+position = Vector2(1340, 608)
+
+[node name="EnemyLabel" parent="RaisedDummy" index="4"]
+offset_top = -60.0
+offset_bottom = -36.0
+text = "Overhead target"
+
+[node name="ReleaseLever" parent="." instance=ExtResource("9_release")]
+position = Vector2(1500, 704)
+
+[node name="TideAnchor" parent="." node_paths=PackedStringArray("tide_controller") instance=ExtResource("7_anchor")]
+position = Vector2(1827, 564)
+tide_controller = NodePath("../TideController")
+
+[node name="Signs" type="Node2D" parent="."]
+
+[node name="CrateControls" type="Label" parent="Signs"]
+offset_left = 604.0
+offset_top = 742.0
+offset_right = 804.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.98, 0.78, 0.58, 1)
+theme_override_font_sizes/font_size = 18
+text = "Hold F + A / D"
+horizontal_alignment = 1
+
+[node name="CombatControls" type="Label" parent="Signs"]
+offset_left = 1000.0
+offset_top = 494.0
+offset_right = 1440.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.63, 0.79, 0.76, 1)
+theme_override_font_sizes/font_size = 18
+text = "/  Slash    W / S  Aim    Q  Boat hook\nDown-slash the ground dummy to pogo."
+horizontal_alignment = 1
+
+[node name="SwimControls" type="Label" parent="Signs"]
+offset_left = 2014.0
+offset_top = 609.0
+offset_right = 2318.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.63, 0.79, 0.76, 1)
+theme_override_font_sizes/font_size = 18
+text = "W / S  Swim  ·  Rise to cross"
+horizontal_alignment = 1
+
+[node name="LookoutSign" type="Label" parent="Signs"]
+offset_left = 2732.0
+offset_top = 298.0
+offset_right = 3041.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.98, 0.78, 0.58, 1)
+theme_override_font_sizes/font_size = 18
+text = "Observation deck"
+horizontal_alignment = 1
+
+[node name="HighTick" type="Line2D" parent="Signs"]
+points = PackedVector2Array(2363, 704, 2396, 704)
+width = 2.0
+default_color = Color(0.19, 0.30, 0.31, 1)
+
+[node name="LowTick" type="Line2D" parent="Signs"]
+points = PackedVector2Array(2363, 758, 2396, 758)
+width = 2.0
+default_color = Color(0.63, 0.79, 0.76, 1)
+
+[node name="HighMark" type="Label" parent="Signs"]
+offset_left = 2250.0
+offset_top = 681.0
+offset_right = 2358.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.63, 0.79, 0.76, 1)
+theme_override_font_sizes/font_size = 15
+text = "HIGH"
+horizontal_alignment = 2
+
+[node name="LowMark" type="Label" parent="Signs"]
+z_index = 2
+offset_left = 2250.0
+offset_top = 735.0
+offset_right = 2358.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.63, 0.79, 0.76, 1)
+theme_override_font_sizes/font_size = 15
+text = "LOW"
+horizontal_alignment = 2
+
+[node name="ShaftLabel" type="Label" parent="Signs"]
+offset_left = 3088.0
+offset_top = 590.0
+offset_right = 3296.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.98, 0.78, 0.58, 1)
+theme_override_font_sizes/font_size = 18
+text = "Pump room below"
+horizontal_alignment = 1
+
+[node name="ShaftArrow" type="Line2D" parent="Signs"]
+points = PackedVector2Array(3182, 651, 3192, 661, 3202, 651)
+width = 3.0
+default_color = Color(0.98, 0.78, 0.58, 1)
+
+[node name="PumpRoom" parent="." instance=ExtResource("8_pump_room")]
+position = Vector2(1024, 960)
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+position = Vector2(184, 704)
+
+[node name="RoomCamera" type="Camera2D" parent="Player"]
+position = Vector2(0, -94)
+zoom = Vector2(0.86, 0.86)
+limit_left = 0
+limit_top = 0
+limit_right = 3328
+limit_bottom = 960
+position_smoothing_enabled = true
+position_smoothing_speed = 7.0
+drag_horizontal_enabled = true
+drag_vertical_enabled = true
+drag_left_margin = 0.10
+drag_right_margin = 0.10
+drag_top_margin = 0.12
+drag_bottom_margin = 0.10
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Panel" type="PanelContainer" parent="HUD"]
+offset_left = 24.0
+offset_top = 22.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("HUDCard")
+
+[node name="Rows" type="VBoxContainer" parent="HUD/Panel"]
+theme_override_constants/separation = 4
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="HUD/Panel/Rows"]
+unique_name_in_owner = true
+theme_override_colors/font_color = Color(0.98, 0.78, 0.58, 1)
+theme_override_font_sizes/font_size = 25
+text = "Component test"
+
+[node name="Controls" type="Label" parent="HUD/Panel/Rows"]
+text = "A / D  Move     Right Shift  Jump     Space  Sprint"
+
+[node name="TestControls" type="Label" parent="HUD/Panel/Rows"]
+text = "H  Test hurt     R  Restart test"
+
+[node name="Status" type="Label" parent="HUD/Panel/Rows"]
+unique_name_in_owner = true
+theme_override_colors/font_color = Color(0.63, 0.79, 0.76, 1)
+text = "Animation: idle    Hits: 0    Pogos: 0"
+
+[node name="TideBadge" parent="HUD" instance=ExtResource("11_badge")]
+unique_name_in_owner = true
+
+[connection signal="target_hit" from="Player" to="." method="_on_target_hit"]
+
+[editable path="RaisedDummy"]

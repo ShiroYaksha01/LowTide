@@ -3,7 +3,7 @@ extends Node
 ## Run: godot --headless --path . res://scenes/tests/world_state_test.tscn
 
 const FixtureGate = preload("res://scripts/tests/state/fixture_gate.gd")
-const FixtureLever = preload("res://scripts/tests/state/fixture_lever.gd")
+const ReleaseLever = preload("res://scenes/interactables/release_lever.tscn")
 
 var _events: Array = []
 var _checks := 0
@@ -141,14 +141,25 @@ func _test_reloaded_objects_match_state() -> void:
 
 
 func _test_interaction() -> void:
-	var lever := FixtureLever.new()
+	var lever = ReleaseLever.instantiate()
 	add_child(lever)
-	_check(lever.can_interact(), "lever usable at start")
+	_check(lever.can_interact() and not lever.released, "lever latched and usable at start")
+	_check(lever.get_node("Status").text == "Latched", "lever displays Latched at start")
 	lever.interact()
 	lever.interact()
-	_check(not lever.can_interact(), "lever unusable once released")
+	_check(lever.released and not lever.can_interact(), "lever unusable once released")
+	_check(lever.get_node("Status").text == "Released", "lever displays Released")
 	_check(_events == [["flag", Ids.R3_LEVER_RELEASED, true]], "one signal per release")
 	lever.free()
+
+	var reloaded = ReleaseLever.instantiate()
+	add_child(reloaded)
+	_check(reloaded.released and not reloaded.can_interact(), "reloaded lever stays released")
+	_check(reloaded.get_node("Status").text == "Released", "reloaded lever displays Released")
+	WorldState.new_game()
+	_check(not reloaded.released and reloaded.can_interact(), "new game latches lever")
+	_check(reloaded.get_node("Status").text == "Latched", "new game updates lever display")
+	reloaded.free()
 
 
 ## GDD section 11: either lock persists alone; both open the gate and shortcut.

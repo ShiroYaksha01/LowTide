@@ -59,20 +59,26 @@ Keep this file at the root of the repository (or in `docs/`) and update it every
 ## 2. Design (week 2, 2026-11-30 to 2026-12-04; reduced prototype gate)
 
 - [x] LT-007: Draft state model and object interaction interfaces · 2026-11-30 to 2026-11-30 · SRENG SOPHEAKANHA
-- [ ] LT-015: Implement movement controller foundation · 2026-11-30 to 2026-11-30 · SOK SANA
-- [ ] LT-012: GDD v0.1: rules, progression, scope · 2026-12-01 to 2026-12-01 · TEK CHANSETHA
-- [ ] LT-016: Tide-state proof of concept in test room · 2026-12-01 to 2026-12-01 · TANG NAKRY
-- [ ] LT-017: Build world-state schema and signal contracts · 2026-12-01 to 2026-12-01 · SRENG SOPHEAKANHA
+- [x] LT-015: Implement movement controller foundation · 2026-11-30 to 2026-11-30 · SOK SANA
+- [x] LT-012: GDD v0.1: rules, progression, scope · 2026-12-01 to 2026-12-01 · TEK CHANSETHA
+- [x] LT-016: Tide-state proof of concept in test room · 2026-12-01 to 2026-12-01 · TANG NAKRY
+- [x] LT-017: Build world-state schema and signal contracts · 2026-12-01 to 2026-12-01 · SRENG SOPHEAKANHA
 - [ ] LT-019: Graybox R2 hub and two entrances · 2026-12-01 to 2026-12-01 · TAK TOEK
-- [ ] LT-014: Conduct design review and update backlog · 2026-12-04 to 2026-12-04 · TEK CHANSETHA
+- [x] LT-014: [Conduct design review and update backlog](docs/LT-014.md) · 2026-12-04 to 2026-12-04 · TEK CHANSETHA
 - [ ] **Milestone: Design reviewed** · 2026-12-04
 
+**December 4 gate disposition, recorded December 6.** Design Reviewed remains open and Sprint 1 is a no-go. The review identifies missing tide and R2 graybox evidence, Sana’s independent tide fix, instructor scope approval, and owner-confirmed actuals, forecasts, availability, and participation. [LT-014 review and decision](docs/LT-014.md)
+
 ## 3. Sprint 1 (weeks 3–4, 2026-12-07 to 2026-12-21; provisional forecast, review Dec 18, closeout Dec 21)
+
+**LT-023 is blocked by LT-014.** W50 forecasts 65.5 h including coordination against a 45 h conservative ceiling. Re-estimate remaining effort and rebuild the forecast against confirmed capacity before approving the sprint. [LT-014 forecast and owner actions](docs/LT-014.md#effort-staffing-and-forecast)
 
 - [ ] LT-023: Plan Sprint 1 and refine acceptance criteria · 2026-12-07 to 2026-12-07 · TANG NAKRY
 - [ ] LT-026: Finish player movement and collision · 2026-12-07 to 2026-12-07 · SOK SANA
 - [x] LT-018: Define room transition and checkpoint contracts · 2026-12-07 to 2026-12-07 · SRENG SOPHEAKANHA
 - [ ] LT-013: Puzzle acceptance and softlock test checklist · 2026-12-07 to 2026-12-07 · TEK CHANSETHA
+- [ ] LT-018: Define room transition and checkpoint contracts · 2026-12-07 to 2026-12-07 · SRENG SOPHEAKANHA
+- [x] LT-013: [Puzzle acceptance and softlock test checklist](docs/LT-013.md) · 2026-12-07 to 2026-12-07 · TEK CHANSETHA
 - [ ] LT-028: Implement generic interactable base · 2026-12-08 to 2026-12-08 · TEK CHANSETHA
 - [ ] LT-027: Build reusable tide controller · 2026-12-08 to 2026-12-08 · TANG NAKRY
 - [ ] LT-029: Implement room transition service and perform first PC export smoke test · 2026-12-08 to 2026-12-08 · SRENG SOPHEAKANHA
@@ -367,7 +373,7 @@ Full backlog: 435 primary task-hours / 329 provisional SP, plus 19 explicitly bo
 
 | Date | Gate | Response if not met |
 |---|---|---|
-| 2026-12-04 | Movement and safe tide prototype, Sana independent prototype fix, actual hours, instructor scope decision, and re-estimated forecast | Simplify tide implementation and revise estimates; do not baseline Sprint 1 until capacity and required scope are reconciled. |
+| 2026-12-04 | Movement and safe tide prototype, Sana independent prototype fix, actual hours, instructor scope decision, and re-estimated forecast | Sprint 1 no-go, recorded December 6. Resolve the prototype and scope blockers and rebuild the forecast before approval. [LT-014 disposition](docs/LT-014.md) |
 | 2026-12-11 | Isolated movement and safe tide switching with interaction | Stop expansion until stable; floating platform puzzle is due later. |
 | 2026-12-18 | R1–R3 playable without debug assistance | Freeze decorative work; fix progression. |
 | 2026-12-31 | R1–R5, Diving Bell and shortcut verified | Simplify R6/R7 geometry and puzzle complexity. |
@@ -511,15 +517,15 @@ LT-042 explicitly depends on LT-030 and LT-031; LT-031 also depends on LT-030. T
 
 ### Actual-hours logs (start immediately)
 
-Each member owns one file in [docs/actual-hours/](docs/actual-hours/README.md). Record verified session hours, evidence and activity type, including both participants in pairing and the Dec 4 gate. Tek owns [weekly-summary.md](docs/actual-hours/weekly-summary.md) and consolidates actuals and remaining effort. Use GitHub/GIC ITC only for evidence links and course-required updates; the individual logs are the primary hours record, not a duplicate time entry requirement.
+Each member records verified session hours, evidence, and activity type in their own log, including each participant’s work in pairing and the design review. Tek consolidates actuals and remaining effort. Use the individual logs as the primary hours record and GitHub/GIC ITC for evidence links and course-required updates. [Individual logs](docs/individual_tasks/) · [LT-014 forecast and owner actions](docs/LT-014.md#effort-staffing-and-forecast)
 
 **Approval blockers:** confirm W48 and W49 individual availability and the reduced gate scope; obtain instructor decision on room count/deadline/menu; agree LT-085, 13 owner transfers, five forecast date changes and deferrals; confirm actual review time; run GIC ITC import preview (not yet performed); review the synchronized README, charter and scope with the team; confirm weekend integration capacity and branch controls. All later dates including overloaded W50 and release chain are forecasts. Jan 22 release candidate and Jan 23 target leave no weekday submission buffer; resolve during re-baselining. If the site cannot baseline only selected work, retain the entire import as a draft.
 
 ### Companion planning files
 
 - [Scope alternatives](docs/scope-alternatives.md): exact retained, modified and deferred IDs, predecessor sets and provisional effort for three room-count options. No alternative is approved automatically.
-- [Individual actual-hours logs](docs/actual-hours/README.md): individual work records, pairing, review, coordination and weekly forecast.
-- [Sprint 0 acceptance checklist](docs/sprint-0-acceptance.md): owner-specific evidence and go/no-go criteria.
+- Individual work records, pairing, review, coordination, and weekly forecast. [Individual actual-hours logs](docs/individual_tasks/)
+- Sprint 0 prototype evidence, owner actions, and the go/no-go decision. [LT-014 design review](docs/LT-014.md)
 - [Team working agreement](docs/team-working-agreement.md): autonomy, responsibilities, decisions, independent reviews and escalation.
 
 Sprint 0 exception decisions: Nakry, Sopheakanha and Toek each need 9.5 h in W48 including coordination; Sopheakanha needs 9.5 h in W49. Confirm all four person-week exceptions explicitly or revise assignments before approval. LT-001 is recorded complete in the repository; reconfirm revised governance and availability separately. LT-002 was checked in the local v0.11 forecast but remains open in repository v0.5 and the scope approval record; retain the open status pending verification. Verify actual dates and evidence rather than inventing actuals.

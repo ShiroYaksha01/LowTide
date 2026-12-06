@@ -3,7 +3,8 @@
 [ext_resource type="Script" path="res://scripts/tests/animation_test.gd" id="1_room"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://scenes/tests/practice_crate.tscn" id="3_crate"]
-[ext_resource type="Script" path="res://scripts/tests/practice_switch.gd" id="4_switch"]
+[ext_resource type="PackedScene" path="res://scenes/tests/practice_lamp.tscn" id="4_switch"]
+[ext_resource type="PackedScene" path="res://scenes/tests/practice_dummy.tscn" id="5_dummy"]
 
 [sub_resource type="RectangleShape2D" id="MainFloor"]
 size = Vector2(790, 188)
@@ -19,50 +20,6 @@ size = Vector2(16, 648)
 
 [sub_resource type="RectangleShape2D" id="WaterArea"]
 size = Vector2(225, 120)
-
-[sub_resource type="RectangleShape2D" id="SwitchArea"]
-size = Vector2(22, 55)
-
-[sub_resource type="RectangleShape2D" id="EnemyBody"]
-size = Vector2(44, 64)
-
-[sub_resource type="Animation" id="LampReset"]
-length = 0.001
-tracks/0/type = "value"
-tracks/0/path = NodePath("Bulb:color")
-tracks/0/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 0,
-"values": [Color(0.28, 0.34, 0.36, 1)]
-}
-
-[sub_resource type="Animation" id="LampOn"]
-resource_name = "lamp_on"
-length = 0.18
-tracks/0/type = "value"
-tracks/0/path = NodePath("Bulb:color")
-tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.05, 0.11, 0.18),
-"transitions": PackedFloat32Array(1, 1, 1, 1),
-"update": 0,
-"values": [Color(0.28, 0.34, 0.36, 1), Color(1, 0.80, 0.48, 1), Color(0.72, 0.44, 0.24, 1), Color(1, 0.65, 0.28, 1)]
-}
-
-[sub_resource type="Animation" id="LampOff"]
-resource_name = "lamp_off"
-length = 0.12
-tracks/0/type = "value"
-tracks/0/path = NodePath("Bulb:color")
-tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.12),
-"transitions": PackedFloat32Array(1, 1),
-"update": 0,
-"values": [Color(1, 0.65, 0.28, 1), Color(0.28, 0.34, 0.36, 1)]
-}
-
-[sub_resource type="AnimationLibrary" id="LampLibrary"]
-_data = {&"RESET": SubResource("LampReset"), &"lamp_off": SubResource("LampOff"), &"lamp_on": SubResource("LampOn")}
 
 [node name="AnimationTest" type="Node2D"]
 script = ExtResource("1_room")
@@ -141,73 +98,14 @@ monitoring = false
 [node name="Shape" type="CollisionShape2D" parent="Water"]
 shape = SubResource("WaterArea")
 
-[node name="Switch" type="Area2D" parent="."]
+[node name="Switch" parent="." instance=ExtResource("4_switch")]
 position = Vector2(177, 431)
-collision_layer = 4
-collision_mask = 0
-monitoring = false
-script = ExtResource("4_switch")
-
-[node name="Shape" type="CollisionShape2D" parent="Switch"]
-shape = SubResource("SwitchArea")
-
-[node name="Post" type="Polygon2D" parent="Switch"]
-color = Color(0.23, 0.34, 0.37, 1)
-polygon = PackedVector2Array(-10, 29, -10, -16, -6, -24, 6, -24, 10, -16, 10, 29)
-
-[node name="Bulb" type="Polygon2D" parent="Switch"]
-color = Color(0.28, 0.34, 0.36, 1)
-polygon = PackedVector2Array(-6, -7, -6, -17, -2, -20, 2, -20, 6, -17, 6, -7)
-
-[node name="Label" type="Label" parent="Switch"]
-offset_left = -90.0
-offset_top = 40.0
-offset_right = 90.0
-theme_override_colors/font_color = Color(0.82, 0.72, 0.54, 1)
-theme_override_font_sizes/font_size = 18
-text = "Lamp switch"
-horizontal_alignment = 1
 
 [node name="Crate" parent="." instance=ExtResource("3_crate")]
 position = Vector2(671, 438)
 
-[node name="LampAnimation" type="AnimationPlayer" parent="Switch" unique_id=85764010]
-libraries = {&"": SubResource("LampLibrary")}
-
-[node name="PracticeEnemy" type="Area2D" parent="."]
+[node name="PracticeEnemy" parent="." instance=ExtResource("5_dummy")]
 position = Vector2(485, 428)
-collision_layer = 2
-collision_mask = 0
-monitoring = false
-
-[node name="Hurtbox" type="CollisionShape2D" parent="PracticeEnemy"]
-shape = SubResource("EnemyBody")
-
-[node name="Shell" type="Polygon2D" parent="PracticeEnemy"]
-polygon = PackedVector2Array(-22, 32, -22, -13, -13, -29, 13, -29, 22, -13, 22, 32)
-color = Color(0.75, 0.38, 0.24, 1)
-
-[node name="Face" type="Polygon2D" parent="PracticeEnemy"]
-polygon = PackedVector2Array(-15, -10, 15, -10, 15, 13, -15, 13)
-color = Color(0.20, 0.12, 0.14, 1)
-
-[node name="Eyes" type="Line2D" parent="PracticeEnemy"]
-points = PackedVector2Array(-8, -1, 8, -1)
-width = 4.0
-default_color = Color(1, 0.82, 0.51, 1)
-
-[node name="EnemyLabel" type="Label" parent="PracticeEnemy"]
-offset_left = -100.0
-offset_top = 43.0
-offset_right = 100.0
-theme_override_colors/font_color = Color(0.93, 0.67, 0.49, 1)
-theme_override_font_sizes/font_size = 18
-text = "Pogo dummy"
-horizontal_alignment = 1
-
-[node name="FlashTimer" type="Timer" parent="PracticeEnemy"]
-wait_time = 0.18
-one_shot = true
 
 [node name="Player" parent="." instance=ExtResource("2_player")]
 position = Vector2(325, 460)
@@ -234,21 +132,20 @@ theme_override_font_sizes/font_size = 24
 text = "Animation test"
 
 [node name="Movement" type="Label" parent="HUD/Panel/Margin/Rows"]
-text = "A / D  Move    W  Jump    Space (hold)  Sprint    R  Reset"
+text = "A / D  Move    Right Shift  Jump    Space (hold)  Sprint    R  Reset"
 
 [node name="Interactions" type="Label" parent="HUD/Panel/Margin/Rows"]
-text = "E  Use switch    Hold F + A / D  Push or pull crate    H  Test hurt"
+text = "E  Use switch    Q  Boat hook    F + A / D  Push or pull crate    H  Test hurt"
 
 [node name="Combat" type="Label" parent="HUD/Panel/Margin/Rows"]
-text = "Right Shift  Hook    W + Right Shift  Up    S + Right Shift  Down"
+text = "/  Attack    W + /  Upward slash    S + /  Downward slash"
 
 [node name="Practice" type="Label" parent="HUD/Panel/Margin/Rows"]
-text = "Slash down over the dummy to bounce. In the pool, W / S  Swim up / down."
+text = "Slash down to bounce. Swim with W / S. Swim up toward a bank to climb out."
 
 [node name="Status" type="Label" parent="HUD/Panel/Margin/Rows"]
 unique_name_in_owner = true
 theme_override_colors/font_color = Color(0.52, 0.83, 0.8, 1)
 text = "Animation: idle    Hits: 0    Pogos: 0"
 
-[connection signal="timeout" from="PracticeEnemy/FlashTimer" to="." method="_on_dummy_flash_finished"]
 [connection signal="target_hit" from="Player" to="." method="_on_target_hit"]

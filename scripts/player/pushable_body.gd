@@ -2,6 +2,7 @@ extends CharacterBody2D
 
 @export var travel_left := 75.0
 @export var travel_right := 64.0
+@export var prompt_height := 94.0
 
 @onready var _origin := global_position.x
 

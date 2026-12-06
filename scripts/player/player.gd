@@ -90,13 +90,14 @@ func _physics_process(delta: float) -> void:
 	else:
 		_coyote_timer = maxf(_coyote_timer - delta, 0.0)
 
-	if Input.is_action_just_pressed(&"player_jump"):
+	var jump_pressed := Input.is_action_just_pressed(&"player_jump")
+	if jump_pressed:
 		_jump_buffer_timer = jump_buffer_time
 	else:
 		_jump_buffer_timer = maxf(_jump_buffer_timer - delta, 0.0)
 
-	var can_jump := _coyote_timer > 0.0 and _action != &"interact"
-	var wants_jump := _jump_buffer_timer > 0.0
+	var can_jump := (grounded or _coyote_timer > 0.0) and _action != &"interact"
+	var wants_jump := jump_pressed or _jump_buffer_timer > 0.0
 	velocity.y = minf(velocity.y + gravity * delta, max_fall_speed)
 	if _action != &"hurt":
 		var sprint := Input.is_action_pressed(&"player_sprint")

@@ -287,8 +287,87 @@ func _run_all_tests() -> void:
 	_assert_true(max_vy <= p8.max_fall_speed + 0.1, "Test 8a: Fall speed capped (max_vy=%.1f <= %.1f)" % [max_vy, p8.max_fall_speed])
 	_assert_true(p8.is_on_floor() and absf(p8.position.y - floor_y) < 1.0, "Test 8b: No tunneling on single-tile floor (y=%.1f, expected=%.1f)" % [p8.position.y, floor_y])
 	root8.queue_free()
+	await _wait_physics(2)
+
+	# 9. Zeroed assist timers still allow standard grounded jumps and disable only their own assist
+	var root9 := Node2D.new()
+	add_child(root9)
+	var tiles9 := _create_tile_map()
+	for x in range(0, 6):
+		_set_tile(tiles9, x, FLOOR_ROW)
+	root9.add_child(tiles9)
+
+	# 9a: coyote_time = 0.0 -> grounded jump works, coyote jump off ledge does not
+	var p9a := _spawn_player(root9, Vector2(96.0, floor_y))
+	p9a.coyote_time = 0.0
+	await _wait_physics(6)
+	var min_y9a := floor_y
+	await _tap_action(&"player_jump")
+	for _f in range(35):
+		await get_tree().physics_frame
+		min_y9a = minf(min_y9a, p9a.position.y)
+	_assert_true((floor_y - min_y9a) > 95.0, "Test 9a: Grounded jump works with coyote_time=0.0 (rise=%.1f px)" % (floor_y - min_y9a))
+
+	p9a.velocity = Vector2.ZERO
+	p9a.position = Vector2(5 * TILE_SIZE + 12.0, floor_y)
+	await _wait_physics(6)
+	_set_action(&"player_right", true)
+	var airborne9a := 0
+	for _f in range(30):
+		await get_tree().physics_frame
+		if not p9a.is_on_floor():
+			airborne9a += 1
+			if airborne9a == 2:
+				break
+	_set_action(&"player_right", false)
+	var y_before_coyote := p9a.position.y
+	await _tap_action(&"player_jump")
+	await _wait_physics(4)
+	_assert_true(airborne9a == 2 and p9a.position.y > y_before_coyote and p9a.velocity.y > 0.0, "Test 9b: Coyote jump disabled when coyote_time=0.0 (vy=%.1f)" % p9a.velocity.y)
+	p9a.queue_free()
+	await _wait_physics(2)
+
+	# 9c-9d: jump_buffer_time = 0.0 -> grounded jump works, early jump buffer does not fire on landing
+	var p9b := _spawn_player(root9, Vector2(96.0, floor_y))
+	p9b.jump_buffer_time = 0.0
+	await _wait_physics(6)
+	var min_y9b := floor_y
+	await _tap_action(&"player_jump")
+	for _f in range(35):
+		await get_tree().physics_frame
+		min_y9b = minf(min_y9b, p9b.position.y)
+	_assert_true((floor_y - min_y9b) > 95.0, "Test 9c: Grounded jump works with jump_buffer_time=0.0 (rise=%.1f px)" % (floor_y - min_y9b))
+
+	p9b.velocity = Vector2.ZERO
+	p9b.position = Vector2(96.0, floor_y - 40.0)
+	await _wait_physics(2)
+	for _f in range(30):
+		await get_tree().physics_frame
+		if p9b.position.y > floor_y - 24.0 and not p9b.is_on_floor():
+			await _tap_action(&"player_jump")
+			break
+	await _wait_physics(15)
+	_assert_true(p9b.is_on_floor() and absf(p9b.position.y - floor_y) < 1.0, "Test 9d: Jump buffer disabled when jump_buffer_time=0.0 (y=%.1f)" % p9b.position.y)
+	p9b.queue_free()
+	await _wait_physics(2)
+
+	# 9e: Both coyote_time = 0.0 and jump_buffer_time = 0.0 -> grounded jump still works
+	var p9d := _spawn_player(root9, Vector2(96.0, floor_y))
+	p9d.coyote_time = 0.0
+	p9d.jump_buffer_time = 0.0
+	await _wait_physics(6)
+	var min_y9d := floor_y
+	await _tap_action(&"player_jump")
+	for _f in range(35):
+		await get_tree().physics_frame
+		min_y9d = minf(min_y9d, p9d.position.y)
+	_assert_true((floor_y - min_y9d) > 95.0, "Test 9e: Grounded jump works with both assists at 0.0 (rise=%.1f px)" % (floor_y - min_y9d))
+	root9.queue_free()
 
 	if _failures.is_empty():
 		print("=== ALL LT-026 MOVEMENT & TILE COLLISION TESTS PASSED ===")
 	else:
 		print("=== LT-026 TESTS FAILED: %d ===" % _failures.size())
+
+	if get_tree().current_scene == self:
+		get_tree().quit(0 if _failures.is_empty() else 1)

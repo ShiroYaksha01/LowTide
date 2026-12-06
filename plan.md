@@ -80,7 +80,7 @@ Keep this file at the root of the repository (or in `docs/`) and update it every
 - [ ] LT-032: Create functional placeholder tiles and props · 2026-12-09 to 2026-12-09 · SOK SANA
 - [ ] LT-031: Connect R2 hub graybox to R1/R3 · 2026-12-09 to 2026-12-09 · TAK TOEK
 - [ ] LT-033: Implement tide/interact visual indicators · 2026-12-09 to 2026-12-09 · TEK CHANSETHA
-- [x] LT-024: Prepare R3 test script and observation checklist · 2026-12-10 to 2026-12-10 · SRENG SOPHEAKANHA
+- [x] LT-024: [Prepare R3 test script and observation checklist](docs/LT-024.md) · 2026-12-10 to 2026-12-10 · SRENG SOPHEAKANHA
 - [ ] LT-020: Graybox R3 tide puzzle geometry · 2026-12-10 to 2026-12-10 · TAK TOEK
 - [ ] LT-025: Weekly review and risk log · 2026-12-11 to 2026-12-11 · TEK CHANSETHA
 - [ ] LT-037: Implement two-position floating platform · 2026-12-14 to 2026-12-14 · TANG NAKRY

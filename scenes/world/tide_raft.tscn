@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/tide_raft.gd" id="1_raft"]
+
+[sub_resource type="RectangleShape2D" id="DeckShape"]
+size = Vector2(204, 14)
+
+[node name="TideRaft" type="AnimatableBody2D"]
+collision_mask = 0
+script = ExtResource("1_raft")
+
+[node name="DeckShape" type="CollisionShape2D" parent="."]
+position = Vector2(0, 7)
+shape = SubResource("DeckShape")
+one_way_collision = true
+
+[node name="Pontoons" type="Polygon2D" parent="."]
+color = Color(0.36, 0.45, 0.39, 1)
+polygon = PackedVector2Array(-91, 11, 91, 11, 97, 23, 85, 31, -85, 31, -97, 23)
+
+[node name="Deck" type="Polygon2D" parent="."]
+color = Color(0.44, 0.32, 0.23, 1)
+polygon = PackedVector2Array(-102, 0, 102, 0, 97, 14, -97, 14)
+
+[node name="DeckLip" type="Line2D" parent="."]
+points = PackedVector2Array(-102, 0, 102, 0)
+width = 2.0
+default_color = Color(0.93, 0.68, 0.42, 1)
+
+[node name="LeftBand" type="Line2D" parent="."]
+points = PackedVector2Array(-65, 4, -65, 28)
+width = 5.0
+default_color = Color(0.25, 0.29, 0.25, 1)
+
+[node name="RightBand" type="Line2D" parent="."]
+points = PackedVector2Array(65, 4, 65, 28)
+width = 5.0
+default_color = Color(0.25, 0.29, 0.25, 1)

@@ -3,7 +3,9 @@
 [ext_resource type="Script" path="res://scripts/tests/tide_test.gd" id="1_test"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://scenes/world/tide_pool.tscn" id="3_pool"]
-[ext_resource type="PackedScene" path="res://scenes/world/tide_lever.tscn" id="4_lever"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/tide_anchor.tscn" id="4_anchor"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/release_lever.tscn" id="5_release"]
+[ext_resource type="Script" path="res://scripts/tests/tide_test_controller.gd" id="6_controller"]
 
 [sub_resource type="RectangleShape2D" id="WestQuay"]
 size = Vector2(580, 200)
@@ -56,6 +58,10 @@ position = Vector2(576, 324)
 [node name="TidePool" parent="." instance=ExtResource("3_pool")]
 position = Vector2(580, 604)
 high_depth = 104.0
+
+[node name="TideController" type="Node" parent="." node_paths=PackedStringArray("tide_pool")]
+script = ExtResource("6_controller")
+tide_pool = NodePath("../TidePool")
 
 [node name="Quay" type="StaticBody2D" parent="."]
 collision_mask = 0
@@ -169,15 +175,28 @@ text = "LOW"
 horizontal_alignment = 2
 mouse_filter = 2
 
-[node name="TideLever" parent="." instance=ExtResource("4_lever")]
+[node name="TideAnchor" parent="." node_paths=PackedStringArray("tide_controller") instance=ExtResource("4_anchor")]
 position = Vector2(427, 360)
+tide_controller = NodePath("../TideController")
 
-[node name="LeverLabel" type="Label" parent="."]
-offset_left = 369.0
+[node name="AnchorLabel" type="Label" parent="."]
+offset_left = 347.0
 offset_top = 225.0
-offset_right = 485.0
+offset_right = 507.0
+theme_override_colors/font_color = Color(0.52, 0.84, 0.8, 1)
+text = "E  Tide Anchor"
+horizontal_alignment = 1
+mouse_filter = 2
+
+[node name="ReleaseLever" parent="." instance=ExtResource("5_release")]
+position = Vector2(220, 500)
+
+[node name="ReleaseLabel" type="Label" parent="."]
+offset_left = 120.0
+offset_top = 345.0
+offset_right = 320.0
 theme_override_colors/font_color = Color(1, 0.76, 0.54, 1)
-text = "E  Tide lever"
+text = "E  R3 release lever"
 horizontal_alignment = 1
 mouse_filter = 2
 
@@ -202,7 +221,7 @@ theme_override_font_sizes/font_size = 25
 text = "Tide test"
 
 [node name="Controls" type="Label" parent="HUD/Panel/Rows"]
-text = "A / D  Move     Right Shift  Jump     E  Flip lever"
+text = "A / D  Move     Right Shift  Jump     E  Interact"
 
 [node name="WaterControls" type="Label" parent="HUD/Panel/Rows"]
 text = "W / S  Swim up or down     R  Reset"
@@ -212,6 +231,5 @@ unique_name_in_owner = true
 theme_override_colors/font_color = Color(0.52, 0.84, 0.8, 1)
 text = "Low tide"
 
-[connection signal="toggled" from="TideLever" to="TidePool" method="set_high_tide"]
-[connection signal="toggled" from="TideLever" to="." method="_on_lever_toggled"]
+[connection signal="transition_started" from="TideController" to="." method="_on_tide_started"]
 [connection signal="tide_settled" from="TidePool" to="." method="_on_tide_settled"]

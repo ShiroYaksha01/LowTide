@@ -33,7 +33,7 @@ var _swing_duration := 0.0
 var _slash_fx_time := 0.0
 var _swing_hit_time := 0.0
 var _swam_upward := false
-var _interaction: Area2D
+var _interaction: Interactable
 var _held_body: Pushable
 
 
@@ -120,8 +120,10 @@ func _physics_process(delta: float) -> void:
 	if _action == &"interact":
 		velocity.x = 0.0
 		if is_instance_valid(_interaction) and sprite.frame >= 2:
-			_interaction.call(&"interact")
+			var target := _interaction
 			_interaction = null
+			if _reach.overlaps_area(target):
+				target.interact()
 	elif _action == &"water_exit":
 		velocity.x = 0.0
 
@@ -216,10 +218,13 @@ func _move_held_body(move: float, delta: float) -> void:
 func _begin_interaction() -> void:
 	var nearest_distance := INF
 	for area in _reach.get_overlapping_areas():
-		var distance := global_position.distance_squared_to(area.global_position)
-		if area.has_method(&"interact") and distance < nearest_distance:
+		var target := area as Interactable
+		if target == null or not target.can_interact():
+			continue
+		var distance := global_position.distance_squared_to(target.global_position)
+		if distance < nearest_distance:
 			nearest_distance = distance
-			_interaction = area
+			_interaction = target
 	if is_instance_valid(_interaction):
 		_held_body = null
 		_face(_interaction.global_position.x - global_position.x)

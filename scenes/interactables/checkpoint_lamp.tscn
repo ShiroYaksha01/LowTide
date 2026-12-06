@@ -1,0 +1,54 @@
+[gd_scene load_steps=3 format=3]
+
+[sub_resource type="GDScript" id="RoomInteraction"]
+script/source = "extends Interactable
+
+signal activated
+
+var used := false
+
+func can_interact() -> bool:
+	return not used
+
+func _on_interact() -> void:
+	light()
+	activated.emit()
+
+func light() -> void:
+	used = true
+	$Lamp.color = Color(\"ffca72\")
+	$Hint.text = \"Checkpoint lit\"
+"
+
+[sub_resource type="RectangleShape2D" id="InteractionShape"]
+size = Vector2(50, 56)
+
+[node name="CheckpointLamp" type="Area2D"]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = SubResource("RoomInteraction")
+prompt = "Light checkpoint"
+
+[node name="Reach" type="CollisionShape2D" parent="."]
+position = Vector2(0,-35)
+shape = SubResource("InteractionShape")
+
+[node name="Hint" type="Label" parent="."]
+offset_left = -65.0
+offset_right = 65.0
+offset_top = -149.0
+horizontal_alignment = 1
+text = "[E] Light lamp"
+
+[node name="LampPost" type="Polygon2D" parent="."]
+z_index = -2
+position = Vector2(-3, -92)
+color = Color(0.42, 0.45, 0.45, 1)
+polygon = PackedVector2Array(0, 0, 6, 0, 6, 92, 0, 92)
+
+[node name="Lamp" type="Polygon2D" parent="."]
+z_index = -2
+position = Vector2(-8, -112)
+color = Color(0.50, 0.41, 0.23, 1)
+polygon = PackedVector2Array(0, 0, 16, 0, 16, 22, 0, 22)

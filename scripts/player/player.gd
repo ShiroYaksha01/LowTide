@@ -11,6 +11,9 @@ const SWIM_VISUAL_SPEED := 320.0
 @export var jump_speed := 520.0
 @export var rebound_speed := 555.0
 @export var gravity := 1275.0
+@export var max_fall_speed := 900.0
+@export var coyote_time := 0.1
+@export var jump_buffer_time := 0.1
 @export var swim_speed := Vector2(180.0, 235.0)
 @export var grab_speed := 72.0
 
@@ -35,6 +38,8 @@ var _swing_duration := 0.0
 var _slash_fx_time := 0.0
 var _swing_hit_time := 0.0
 var _swam_upward := false
+var _coyote_timer := 0.0
+var _jump_buffer_timer := 0.0
 var _interaction: Interactable
 var _held_body: Pushable
 
@@ -71,6 +76,8 @@ func _physics_process(delta: float) -> void:
 		_action = &""
 		_interaction = null
 		_held_body = null
+		_coyote_timer = 0.0
+		_jump_buffer_timer = 0.0
 		_stop_slash()
 		_face(move)
 		var swim_input := Vector2(move, float(down) - float(up))
@@ -81,8 +88,20 @@ func _physics_process(delta: float) -> void:
 		return
 
 	var grounded := is_on_floor()
-	var wants_jump := Input.is_action_just_pressed(&"player_jump")
-	velocity.y += gravity * delta
+	if grounded:
+		_coyote_timer = coyote_time
+	else:
+		_coyote_timer = maxf(_coyote_timer - delta, 0.0)
+
+	var jump_pressed := Input.is_action_just_pressed(&"player_jump")
+	if jump_pressed:
+		_jump_buffer_timer = jump_buffer_time
+	else:
+		_jump_buffer_timer = maxf(_jump_buffer_timer - delta, 0.0)
+
+	var can_jump := (grounded or _coyote_timer > 0.0) and _action != &"interact"
+	var wants_jump := jump_pressed or _jump_buffer_timer > 0.0
+	velocity.y = minf(velocity.y + gravity * delta, max_fall_speed)
 	if _action != &"hurt":
 		var sprint := Input.is_action_pressed(&"player_sprint")
 		velocity.x = move * (sprint_speed if sprint else run_speed)
@@ -105,8 +124,10 @@ func _physics_process(delta: float) -> void:
 				_start_slash(clip, not grounded)
 		elif Input.is_action_just_pressed(&"player_use_hook") and _can_use_hook():
 			_begin_swing(&"hook_use")
-		elif wants_jump and grounded and _action != &"interact":
+		elif wants_jump and can_jump:
 			_held_body = null
+			_coyote_timer = 0.0
+			_jump_buffer_timer = 0.0
 			velocity.y = -jump_speed
 			if _action == &"land" or _action == &"water_exit":
 				_action = &""
@@ -148,6 +169,8 @@ func play_respawn() -> void:
 	_held_body = null
 	_interaction = null
 	_swam_upward = false
+	_coyote_timer = 0.0
+	_jump_buffer_timer = 0.0
 	velocity = Vector2.ZERO
 	_start_action(&"respawn")
 
@@ -158,6 +181,8 @@ func take_hit() -> void:
 	_held_body = null
 	_interaction = null
 	_swam_upward = false
+	_coyote_timer = 0.0
+	_jump_buffer_timer = 0.0
 	velocity = Vector2(150.0 if sprite.flip_h else -150.0, -190.0)
 	_start_action(&"hurt")
 

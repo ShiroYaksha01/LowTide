@@ -120,6 +120,8 @@ Use Toek's lower entrance, broken stone platforms, upper gallery, lighthouse vie
 
 Teach the tide puzzle in Toek's workshop and basin. The Low Tide entry exposes the lower workshop, stairs, and maintenance chest. The upper control and elevated exit make the intended crossing visible. Use a release lever to free the log, then raise the tide at the nearby Tide Anchor. The log moves to its raised position so the player can cross to R4. The Low Tide position leaves it below the crossing. The box, brass handle, and socket are optional variations on the release interaction.
 
+The repeatable R3 playtest procedure and observation template are in [LT-024](LT-024.md).
+
 The return from R4 lands on the east ledge at High Tide. The release flag persists from the initial crossing, so the log is already raised. Cross it back to the west walkway and the R2 door. A missed crossing must offer a dry landing or catch ledge leading down to the workshop stairs, back to the west walkway and anchor. The same recovery route lets the player leave the east side if the log is lowered. Graybox validation under LT-020, LT-037, and LT-042 must prove the reverse jump, catch ledge, stair clearance at both waterlines, and anchor access. Keep the east-side recovery descent from providing an early climb to the R4 exit before the required puzzle.
 
 ### R4 · Sunken Market

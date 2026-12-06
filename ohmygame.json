@@ -1,0 +1,8 @@
+{
+  "$schema": "https://www.ohmygame.ai/schema/project-1.json",
+  "type": "ohmygame/godot:godot-game",
+  "plugins": {
+    "ohmygame/godot": "1.0.3",
+    "ohmygame/aseprite": true
+  }
+}

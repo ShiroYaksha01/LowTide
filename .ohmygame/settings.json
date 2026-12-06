@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "name": "LowTide",
+  "appearance": {
+    "icon": "gamepad",
+    "tone": 0
+  }
+}

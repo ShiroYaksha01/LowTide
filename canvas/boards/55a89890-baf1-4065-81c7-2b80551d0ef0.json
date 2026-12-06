@@ -1,0 +1,141 @@
+{
+  "version": 2,
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "nodes": [
+    {
+      "id": "lamplighter-animation-preview",
+      "type": "asset",
+      "position": {
+        "x": 96,
+        "y": 96
+      },
+      "data": {
+        "assetId": "lamplighter-animation-preview",
+        "mediaType": "image"
+      },
+      "title": "Lamplighter animation preview"
+    },
+    {
+      "id": "lamplighter-aseprite-idle",
+      "type": "asset",
+      "position": {
+        "x": 96,
+        "y": 576
+      },
+      "data": {
+        "assetId": "lamplighter-aseprite-idle",
+        "mediaType": "image"
+      },
+      "title": "Aseprite idle preview"
+    },
+    {
+      "id": "lamplighter-aseprite-run",
+      "type": "asset",
+      "position": {
+        "x": 96,
+        "y": 1056
+      },
+      "data": {
+        "assetId": "lamplighter-aseprite-run",
+        "mediaType": "image"
+      },
+      "title": "Aseprite run preview"
+    },
+    {
+      "id": "lamplighter-run-comparison",
+      "type": "asset",
+      "position": {
+        "x": 656,
+        "y": 96
+      },
+      "data": {
+        "assetId": "lamplighter-run-comparison",
+        "mediaType": "image"
+      },
+      "title": "Original vs. redrawn run"
+    },
+    {
+      "id": "lamplighter-idle-comparison",
+      "type": "asset",
+      "position": {
+        "x": 656,
+        "y": 576
+      },
+      "data": {
+        "assetId": "lamplighter-idle-comparison",
+        "mediaType": "image"
+      },
+      "title": "Original vs. redrawn idle"
+    },
+    {
+      "id": "lamplighter-ground-review",
+      "type": "asset",
+      "position": {
+        "x": 656,
+        "y": 1056
+      },
+      "data": {
+        "assetId": "lamplighter-ground-review",
+        "mediaType": "image"
+      },
+      "title": "Ground movement review"
+    },
+    {
+      "id": "lamplighter-hook-interact-review",
+      "type": "asset",
+      "position": {
+        "x": 1216,
+        "y": 96
+      },
+      "data": {
+        "assetId": "lamplighter-hook-interact-review",
+        "mediaType": "image"
+      },
+      "title": "Hook and interaction review"
+    },
+    {
+      "id": "lamplighter-attack-review",
+      "type": "asset",
+      "position": {
+        "x": 1216,
+        "y": 576
+      },
+      "data": {
+        "assetId": "lamplighter-attack-review",
+        "mediaType": "image"
+      },
+      "title": "Side attack and slash review"
+    },
+    {
+      "id": "lamplighter-recovery-review",
+      "type": "asset",
+      "position": {
+        "x": 1216,
+        "y": 1056
+      },
+      "data": {
+        "assetId": "lamplighter-recovery-review",
+        "mediaType": "image"
+      },
+      "title": "Hurt and respawn review"
+    },
+    {
+      "id": "lamplighter-water-review",
+      "type": "asset",
+      "position": {
+        "x": 1776,
+        "y": 96
+      },
+      "data": {
+        "assetId": "lamplighter-water-review",
+        "mediaType": "image"
+      },
+      "title": "Swimming and ledge-exit review"
+    }
+  ],
+  "edges": [],
+  "id": "55a89890-baf1-4065-81c7-2b80551d0ef0"
+}

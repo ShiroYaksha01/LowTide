@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://scenes/tests/pump_room.tscn" id="8_pump_room"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/release_lever.tscn" id="9_release"]
 [ext_resource type="Script" path="res://scripts/tests/tide_test_controller.gd" id="10_controller"]
+[ext_resource type="PackedScene" path="res://scenes/ui/tide_badge.tscn" id="11_badge"]
 
 [sub_resource type="RectangleShape2D" id="WestQuay"]
 size = Vector2(1980, 256)
@@ -393,19 +394,9 @@ tide_controller = NodePath("../TideController")
 
 [node name="Signs" type="Node2D" parent="."]
 
-[node name="LampControls" type="Label" parent="Signs"]
-offset_left = 338.0
-offset_top = 593.0
-offset_right = 482.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.98, 0.78, 0.58, 1)
-theme_override_font_sizes/font_size = 18
-text = "E  Use switch"
-horizontal_alignment = 1
-
 [node name="CrateControls" type="Label" parent="Signs"]
 offset_left = 604.0
-offset_top = 574.0
+offset_top = 742.0
 offset_right = 804.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.98, 0.78, 0.58, 1)
@@ -421,26 +412,6 @@ mouse_filter = 2
 theme_override_colors/font_color = Color(0.63, 0.79, 0.76, 1)
 theme_override_font_sizes/font_size = 18
 text = "/  Slash    W / S  Aim    Q  Boat hook\nDown-slash the ground dummy to pogo."
-horizontal_alignment = 1
-
-[node name="ReleaseControls" type="Label" parent="Signs"]
-offset_left = 1395.0
-offset_top = 548.0
-offset_right = 1605.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.98, 0.78, 0.58, 1)
-theme_override_font_sizes/font_size = 18
-text = "E  R3 release lever"
-horizontal_alignment = 1
-
-[node name="TideControls" type="Label" parent="Signs"]
-offset_left = 1739.0
-offset_top = 426.0
-offset_right = 1915.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.52, 0.84, 0.8, 1)
-theme_override_font_sizes/font_size = 18
-text = "E  Tide Anchor"
 horizontal_alignment = 1
 
 [node name="SwimControls" type="Label" parent="Signs"]
@@ -560,13 +531,9 @@ unique_name_in_owner = true
 theme_override_colors/font_color = Color(0.63, 0.79, 0.76, 1)
 text = "Animation: idle    Hits: 0    Pogos: 0"
 
-[node name="TideStatus" type="Label" parent="HUD/Panel/Rows"]
+[node name="TideBadge" parent="HUD" instance=ExtResource("11_badge")]
 unique_name_in_owner = true
-theme_override_colors/font_color = Color(0.63, 0.79, 0.76, 1)
-text = "Low tide"
 
 [connection signal="target_hit" from="Player" to="." method="_on_target_hit"]
-[connection signal="transition_started" from="TideController" to="." method="_on_tide_started"]
-[connection signal="tide_settled" from="TidePool" to="." method="_on_tide_settled"]
 
 [editable path="RaisedDummy"]

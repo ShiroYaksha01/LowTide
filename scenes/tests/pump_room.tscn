@@ -240,7 +240,7 @@ horizontal_alignment = 1
 
 [node name="CargoControls" type="Label" parent="Signs"]
 offset_left = 1710.0
-offset_top = 410.0
+offset_top = 334.0
 offset_right = 2104.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.87, 0.77, 0.63, 1)
@@ -256,16 +256,6 @@ mouse_filter = 2
 theme_override_colors/font_color = Color(0.72, 0.58, 0.43, 1)
 theme_override_font_sizes/font_size = 15
 text = "Park crate"
-horizontal_alignment = 1
-
-[node name="LeverControls" type="Label" parent="Signs"]
-offset_left = 1142.0
-offset_top = 306.0
-offset_right = 1278.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.87, 0.77, 0.63, 1)
-theme_override_font_sizes/font_size = 18
-text = "E  Change tide"
 horizontal_alignment = 1
 
 [node name="RaftHint" type="Label" parent="Signs"]

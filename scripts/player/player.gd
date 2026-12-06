@@ -23,6 +23,8 @@ const SWIM_VISUAL_SPEED := 320.0
 @onready var _slash_fx: AnimatedSprite2D = $SlashEffect
 @onready var _hook_offset: float = _hook_cast.position.x
 @onready var _sprite_rest_y: float = sprite.position.y
+@onready var _interact_prompt: PanelContainer = $InteractPrompt
+@onready var _grab_prompt: PanelContainer = $GrabPrompt
 
 var _action: StringName = &""
 var _attack_queued := false
@@ -50,6 +52,7 @@ func _process(delta: float) -> void:
 			var depth := global_position.y - surface_y
 			sink_offset = maxf(sink_offset, clampf(SWIM_SURFACE_DEPTH - depth, 0.0, SWIM_SURFACE_DEPTH))
 	sprite.position.y = move_toward(sprite.position.y, _sprite_rest_y + sink_offset, SWIM_VISUAL_SPEED * delta)
+	_update_interaction_prompts()
 
 
 func _physics_process(delta: float) -> void:
@@ -195,14 +198,7 @@ func _face(direction: float) -> void:
 
 
 func _move_held_body(move: float, delta: float) -> void:
-	if not is_instance_valid(_held_body) or not _reach.overlaps_body(_held_body):
-		_held_body = null
-		var nearest_distance := INF
-		for body in _reach.get_overlapping_bodies():
-			var distance := absf(body.global_position.x - global_position.x)
-			if body is Pushable and distance < nearest_distance:
-				nearest_distance = distance
-				_held_body = body
+	_held_body = _get_grab_target()
 	if _held_body == null:
 		return
 
@@ -215,7 +211,21 @@ func _move_held_body(move: float, delta: float) -> void:
 		_play(&"push" if move * crate_side > 0.0 else &"pull")
 
 
-func _begin_interaction() -> void:
+func _get_grab_target() -> Pushable:
+	if is_instance_valid(_held_body) and _reach.overlaps_body(_held_body):
+		return _held_body
+	var nearest: Pushable
+	var nearest_distance := INF
+	for body in _reach.get_overlapping_bodies():
+		var distance := absf(body.global_position.x - global_position.x)
+		if body is Pushable and distance < nearest_distance:
+			nearest_distance = distance
+			nearest = body
+	return nearest
+
+
+func _find_interactable() -> Interactable:
+	var nearest: Interactable
 	var nearest_distance := INF
 	for area in _reach.get_overlapping_areas():
 		var target := area as Interactable
@@ -224,11 +234,41 @@ func _begin_interaction() -> void:
 		var distance := global_position.distance_squared_to(target.global_position)
 		if distance < nearest_distance:
 			nearest_distance = distance
-			_interaction = target
-	if is_instance_valid(_interaction):
+			nearest = target
+	return nearest
+
+
+func _begin_interaction() -> void:
+	_interaction = _find_interactable()
+	if _interaction != null:
 		_held_body = null
 		_face(_interaction.global_position.x - global_position.x)
 		_start_action(&"interact")
+
+
+func _update_interaction_prompts() -> void:
+	if not is_on_floor() or _action != &"" or _water.has_overlapping_areas():
+		_interact_prompt.hide()
+		_grab_prompt.hide()
+		return
+
+	var interactable := _find_interactable()
+	_interact_prompt.visible = interactable != null
+	if interactable != null:
+		_place_prompt(_interact_prompt, interactable, interactable.prompt_height, "[E] " + interactable.prompt)
+
+	var crate := _get_grab_target()
+	_grab_prompt.visible = crate != null
+	if crate != null:
+		_place_prompt(_grab_prompt, crate, crate.prompt_height, "[F] Grab")
+
+
+func _place_prompt(card: PanelContainer, target: Node2D, height: float, text: String) -> void:
+	var label: Label = card.get_node(^"Text")
+	if label.text != text:
+		label.text = text
+		card.size = card.get_combined_minimum_size()
+	card.global_position = target.global_position - Vector2(card.size.x * 0.5, height + card.size.y)
 
 
 func _is_timed_swing() -> bool:

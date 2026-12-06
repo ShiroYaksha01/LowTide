@@ -1,14 +1,15 @@
 # LowTide World State and Signal API
 
-**Task:** LT-017 · **Owner:** SRENG SOPHEAKANHA · **Revision:** v0.1, 2026-11-30
+**Task:** LT-017 · **Owner:** SRENG SOPHEAKANHA · **Revision:** v0.2, 2026-12-01
 **Status:** Implemented and tested locally; not yet reviewed.
-**Design:** [STATE_MODEL.md](STATE_MODEL.md) (LT-007)
+**Design:** [STATE_MODEL.md](STATE_MODEL.md) (LT-007) · [GDD v0.1](GDD.md) (LT-012, review draft)
 
 ## 1. Files
 
 | File | Contents |
 |---|---|
 | `scripts/state/world_state.gd` | `WorldState` autoload: session state and signals |
+| `scripts/state/rules.gd` | `Rules`: conditions derived from state |
 | `scripts/state/ids.gd` | `Ids`: every shared ability, room, spawn and flag ID |
 | `scripts/state/game_types.gd` | `GameTypes.Tide` (`LOW`, `HIGH`) |
 | `scripts/tests/state/`, `scenes/tests/world_state_test.tscn` | Contract tests and test stand-ins |
@@ -17,14 +18,16 @@
 
 | Member | Meaning | Who may call or write it |
 |---|---|---|
-| `tide` | Current tide | Tide controller, room transitions, respawn |
+| `tide` | Current tide of the loaded room | Tide controller, room transitions, respawn |
 | `has_flag(flag) -> bool` | Is the flag set? | Anyone |
 | `set_flag(flag, value := true)` | Sets or clears a flag | Interactables, puzzle logic |
 | `has_ability(ability) -> bool` | Is the ability owned? | Anyone |
 | `gain_ability(ability)` | Grants an ability | Ability pickup |
 | `checkpoint_room`, `checkpoint_spawn` | Active respawn point | Read only |
 | `set_checkpoint(room_id, spawn_id)` | Changes the respawn point | Checkpoints |
-| `new_game()` | Restores initial values | Game start or restart |
+| `new_game()` | Restores initial values: no progress, R1 start, Low Tide | Game start or restart |
+
+All registry flags are permanent during play. Clearing a flag (`value = false`) exists for tests and tools; gameplay code does not use it.
 
 ## 3. Signals
 
@@ -40,19 +43,41 @@ Behaviour to rely on:
 - State is already updated when a signal arrives.
 - `new_game()` clears flags and abilities **without** emitting `flag_changed` for each. It may emit `tide_changed` first, then `state_reset`. The caller reloads the starting room.
 
-## 4. Using it
+## 4. Derived rules
 
-Read the current state in `_ready()`, then listen. Connect **methods**, so Godot disconnects them when the node is freed.
+Nothing in this table is stored. Call the rule instead of repeating its condition.
+
+| Rule | True when | Re-check on | Used by |
+|---|---|---|---|
+| `Rules.are_r4_locks_open()` | Both R4 switches set | `flag_changed` | R4–R5 gate and R2–R4 shortcut, both directions |
+| `Rules.can_depart_r2_to_r6()` | Diving Bell owned **and** tide is High | `ability_gained`, `tide_changed` | R2 exit to R6 only |
+| `Rules.is_engine_ready()` | All three R7 switches set | `flag_changed` | Engine appearance |
+| `Rules.can_trigger_ending()` | Engine ready and ending not yet triggered | `flag_changed` | Engine interaction |
+
+- Departure conditions are checked in the source room, before the destination spawn's tide is applied.
+- The return from R6 to R2 has no condition.
+
+## 5. Using it
+
+Read the current state in `_ready()`, then listen. Connect **methods**, so Godot disconnects them when the node is freed. Example for the R2 passage, which depends on two kinds of change:
 
 ```gdscript
 func _ready() -> void:
-	WorldState.flag_changed.connect(_on_flag_changed)
+	WorldState.ability_gained.connect(_on_ability_gained)
+	WorldState.tide_changed.connect(_on_tide_changed)
 	_apply()
 
 
-func _on_flag_changed(flag: StringName, _value: bool) -> void:
-	if flag == Ids.R3_LEVER_RELEASED:
-		_apply()
+func _on_ability_gained(_ability: StringName) -> void:
+	_apply()
+
+
+func _on_tide_changed(_tide: GameTypes.Tide) -> void:
+	_apply()
+
+
+func _apply() -> void:
+	var open := Rules.can_depart_r2_to_r6()
 ```
 
 Object interface (base class arrives in LT-028):
@@ -62,26 +87,44 @@ Object interface (base class arrives in LT-028):
 | `can_interact() -> bool` | True only while using the object would do something |
 | `interact()` | Takes no arguments; re-checks `can_interact()` itself |
 
-## 5. ID registry
+The Engine's interaction uses `Rules.can_trigger_ending()` for `can_interact()` and sets `Ids.ENDING_TRIGGERED`. The ending presentation starts from that `flag_changed` signal, so re-entering the room does not replay it.
+
+## 6. ID registry
 
 Add new IDs to `ids.gd` and this table in the same pull request.
 
-| Constant | Value | Set by | Status |
-|---|---|---|---|
-| `DIVING_BELL` | `diving_bell` | Pickup | MVP scope (R5); LT-008 places it in R6 |
-| `R2_TIDE_GATE_OPENED` | `r2.tide_gate.opened` | R2 Tide Gate | Provisional: LT-009 only |
-| `R3_HANDLE_COLLECTED` | `r3.lift_handle.collected` | Chest; an open chest is derived from this | From LT-009 |
-| `R3_HANDLE_INSTALLED` | `r3.lift_handle.installed` | Tide control | From LT-009 |
-| `R3_LEVER_RELEASED` | `r3.release_lever.released` | Release lever | From plan (LT-028); not in LT-009 |
-| `R4_SIGIL_COLLECTED` | `r4.tide_sigil.collected` | Pickup | Provisional: LT-008/009 only |
-| `R4_SWITCH_LOW` | `r4.switch_low.activated` | Switch | Provisional: MVP scope only |
-| `R4_SWITCH_HIGH` | `r4.switch_high.activated` | Switch | Provisional: MVP scope only |
-| `R7_SWITCH_A`, `_B`, `_C` | `r7.switch_*.activated` | Switches | Provisional: MVP scope only |
-| `ENDING_TRIGGERED` | `game.ending.triggered` | Ending | Provisional |
+| Constant | Value | Set by |
+|---|---|---|
+| `DIVING_BELL` | `diving_bell` | R5 pedestal |
+| `R3_LEVER_RELEASED` | `r3.release_lever.released` | R3 release lever |
+| `R4_SWITCH_LOW` | `r4.switch_low.activated` | R4 SW1, at Low Tide |
+| `R4_SWITCH_HIGH` | `r4.switch_high.activated` | R4 SW2, at High Tide |
+| `R7_SWITCH_A` | `r7.switch_a.activated` | R7 SW1, Low Tide route |
+| `R7_SWITCH_B` | `r7.switch_b.activated` | R7 SW2, High Tide platforming |
+| `R7_SWITCH_C` | `r7.switch_c.activated` | R7 SW3, Diving Bell route |
+| `ENDING_TRIGGERED` | `game.ending.triggered` | Engine completion interaction |
 
-Room IDs are `r1`–`r7`. Spawn IDs are `checkpoint` and `from_r1`–`from_r7`.
+The box, brass handle, socket and Tide Sigil are optional in the GDD and have no IDs. Earlier IDs for them were removed in v0.2.
 
-## 6. Tests
+Rooms are `r1`–`r7`. Checkpoints use spawn `checkpoint`: R1 start, then CP1 in R2, CP2 in R5 and CP3 in R6. Door spawns are `from_<room>`.
+
+## 7. Arrival tides (reference for LT-018)
+
+From GDD section 9. Each destination spawn declares its `entry_tide`; the
+complete contract, including reset order and R6-to-R2 recovery, is specified in
+[LT-018](LT-018.md). Transition code does not exist yet.
+
+| Room | Spawn: entry tide |
+|---|---|
+| R1 | `checkpoint`: Low · `from_r2`: Low |
+| R2 | `checkpoint`: Low · `from_r1`, `from_r3`, `from_r4`: Low · `from_r6`: **High** |
+| R3 | `from_r2`: Low · `from_r4`: **High** |
+| R4 | `from_r3`, `from_r5`, `from_r2`: Low |
+| R5 | `checkpoint`: Low · `from_r4`: Low |
+| R6 | `checkpoint`: **High** · `from_r2`, `from_r7`: **High** |
+| R7 | `from_r6`: Low |
+
+## 8. Tests
 
 From the repository root, with `godot` standing for your Godot executable. Import once after cloning or adding scripts:
 
@@ -95,22 +138,20 @@ godot --headless --path . res://scenes/tests/world_state_test.tscn
 
 Exit code 0 means pass.
 
-**Result, 2026-11-30:** 65 checks, 0 failed, on Godot **4.6.1** (the project declares **4.7**; rerun on 4.7 before approval). In the earlier 58-check version, removing the duplicate guard in `set_flag` made 2 checks fail, as expected.
+**Result, 2026-12-01:** 94 checks, 0 failed, on Godot **4.6.1** (the project declares **4.7**; rerun on 4.7 before approval). Removing the High Tide condition from `can_depart_r2_to_r6` made 2 checks fail, as expected.
 
-The suite also runs the LT-009 R3-to-R2 state sequence, using test stand-ins.
-
-| LT-007 test case | Covered here |
+| Covered | Not covered |
 |---|---|
-| 1–3: no duplicate signals | Yes |
-| 4: gate with two requirements | Yes, with a test stand-in |
-| 5: reloaded object shows state | Yes, with a test stand-in; real rooms later |
-| 6: respawn keeps state and applies entry tide | No: needs LT-039 |
-| 7: `new_game()` restores values | Yes |
-| 8: refused tide change leaves state unchanged | No: needs the tide controller (LT-016/027) |
+| Signals fire only on real changes | Respawn applying the entry tide (LT-039) |
+| `new_game()` restores initial values | Refused tide changes (LT-016, LT-027) |
+| R4 locks in both orders | Room transitions and spawns (LT-018, LT-029) |
+| R2 to R6 truth table (4 cases) | Real gates, levers and Engine (LT-028, 050, 072, 082) |
+| R7 combinations (8) and once-only ending | Physics, collision and reachability |
+| GDD walkthrough as state changes | |
 
-## 7. Open items
+## 9. Open items
 
-- The R3 design in [LT-009](LT-009.md) uses an installable handle and a lever as the tide control; the plan describes a separate release lever. Level, puzzle and tide owners should pick one.
-- The R4–R7 content differs between [MVP_SCOPE.md](MVP_SCOPE.md) and [LT-008](LT-008.md).
-- The position of the R3 pushable box is not part of session state; it resets when the room reloads.
+- The GDD is a review draft (LT-012). IDs and rules may change at the December 4 review.
+- [STATE_MODEL.md](STATE_MODEL.md) section 7 shows gates reading flags and abilities only; the R2 passage also reads the tide, as in section 4 here.
+- Checkpoint activation by touch is the GDD's proposed default, pending review.
 - The `[autoload]` entry in `project.godot` needs approval from TANG NAKRY.

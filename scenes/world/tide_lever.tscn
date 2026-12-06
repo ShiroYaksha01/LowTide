@@ -10,6 +10,7 @@ collision_layer = 4
 collision_mask = 0
 monitoring = false
 script = ExtResource("1_lever")
+prompt = "Change tide"
 
 [node name="Reach" type="CollisionShape2D" parent="."]
 position = Vector2(0, -25)

@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/interactables/tide_anchor.tscn" id="4_anchor"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/release_lever.tscn" id="5_release"]
 [ext_resource type="Script" path="res://scripts/tests/tide_test_controller.gd" id="6_controller"]
+[ext_resource type="PackedScene" path="res://scenes/ui/tide_badge.tscn" id="7_badge"]
 
 [sub_resource type="RectangleShape2D" id="WestQuay"]
 size = Vector2(580, 200)
@@ -179,26 +180,8 @@ mouse_filter = 2
 position = Vector2(427, 360)
 tide_controller = NodePath("../TideController")
 
-[node name="AnchorLabel" type="Label" parent="."]
-offset_left = 347.0
-offset_top = 225.0
-offset_right = 507.0
-theme_override_colors/font_color = Color(0.52, 0.84, 0.8, 1)
-text = "E  Tide Anchor"
-horizontal_alignment = 1
-mouse_filter = 2
-
 [node name="ReleaseLever" parent="." instance=ExtResource("5_release")]
 position = Vector2(220, 500)
-
-[node name="ReleaseLabel" type="Label" parent="."]
-offset_left = 120.0
-offset_top = 345.0
-offset_right = 320.0
-theme_override_colors/font_color = Color(1, 0.76, 0.54, 1)
-text = "E  R3 release lever"
-horizontal_alignment = 1
-mouse_filter = 2
 
 [node name="Player" parent="." instance=ExtResource("2_player")]
 position = Vector2(150, 500)
@@ -221,15 +204,10 @@ theme_override_font_sizes/font_size = 25
 text = "Tide test"
 
 [node name="Controls" type="Label" parent="HUD/Panel/Rows"]
-text = "A / D  Move     W  Jump     E  Interact"
+text = "A / D  Move     Right Shift  Jump"
 
 [node name="WaterControls" type="Label" parent="HUD/Panel/Rows"]
 text = "W / S  Swim up or down     R  Reset"
 
-[node name="TideStatus" type="Label" parent="HUD/Panel/Rows"]
+[node name="TideBadge" parent="HUD" instance=ExtResource("7_badge")]
 unique_name_in_owner = true
-theme_override_colors/font_color = Color(0.52, 0.84, 0.8, 1)
-text = "Low tide"
-
-[connection signal="transition_started" from="TideController" to="." method="_on_tide_started"]
-[connection signal="tide_settled" from="TidePool" to="." method="_on_tide_settled"]

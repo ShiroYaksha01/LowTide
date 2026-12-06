@@ -1,7 +1,7 @@
-extends Interactable
+extends Area2D
 
-@export var room_id: StringName = &"r2"
-@export var spawn_id: StringName = &"checkpoint"
+@export var room_id: StringName = Ids.R2
+@export var spawn_id: StringName = Ids.SPAWN_CHECKPOINT
 
 @onready var _flame: Polygon2D = $Flame
 @onready var _halo: Polygon2D = $Halo
@@ -9,6 +9,7 @@ extends Interactable
 
 
 func _ready() -> void:
+	body_entered.connect(_on_body_entered)
 	WorldState.checkpoint_changed.connect(_on_checkpoint_changed)
 	WorldState.state_reset.connect(_update_presentation)
 	_update_presentation()
@@ -18,11 +19,9 @@ func is_active_checkpoint() -> bool:
 	return WorldState.checkpoint_room == room_id and WorldState.checkpoint_spawn == spawn_id
 
 
-func can_interact() -> bool:
-	return not is_active_checkpoint()
-
-
-func _on_interact() -> void:
+func _on_body_entered(body: Node2D) -> void:
+	if not (body is CharacterBody2D):
+		return
 	WorldState.set_checkpoint(room_id, spawn_id)
 
 

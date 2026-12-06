@@ -6,11 +6,10 @@
 size = Vector2(36, 68)
 
 [node name="CheckpointLamp" type="Area2D"]
-collision_layer = 4
-collision_mask = 0
-monitoring = false
+collision_layer = 0
+collision_mask = 32
+monitorable = false
 script = ExtResource("1_lamp")
-prompt = "Light checkpoint"
 
 [node name="Reach" type="CollisionShape2D" parent="."]
 position = Vector2(0, -34)

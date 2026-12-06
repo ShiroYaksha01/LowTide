@@ -27,6 +27,7 @@ const SWIM_VISUAL_SPEED := 320.0
 @onready var _grab_prompt: PanelContainer = $GrabPrompt
 
 var _action: StringName = &""
+var _transition_locked := false
 var _attack_queued := false
 var _swing_resolved := false
 var _slash_started := false
@@ -39,8 +40,13 @@ var _interaction: Interactable
 var _held_body: Pushable
 
 
+func set_transition_locked(locked: bool) -> void:
+	_transition_locked = locked
+	_attack_queued = false
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"player_hook"):
+	if not _transition_locked and event.is_action_pressed(&"player_hook"):
 		_attack_queued = true
 
 
@@ -56,6 +62,8 @@ func _process(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _transition_locked:
+		return
 	var move := Input.get_axis(&"player_left", &"player_right")
 	var up := Input.is_action_pressed(&"player_up")
 	var down := Input.is_action_pressed(&"player_down")

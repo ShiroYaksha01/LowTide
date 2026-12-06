@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/props/puzzle_switch.gd" id="1_switch"]
+
+[sub_resource type="RectangleShape2D" id="SwitchReach"]
+size = Vector2(36, 56)
+
+[node name="PuzzleSwitch" type="Area2D"]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_switch")
+prompt = "Activate switch"
+
+[node name="Reach" type="CollisionShape2D" parent="."]
+position = Vector2(0, -28)
+shape = SubResource("SwitchReach")
+
+[node name="Base" type="Polygon2D" parent="."]
+color = Color(0.21, 0.33, 0.37, 1)
+polygon = PackedVector2Array(-18, 0, -18, -14, -12, -22, 12, -22, 18, -14, 18, 0)
+
+[node name="Lever" type="Polygon2D" parent="."]
+position = Vector2(0, -20)
+rotation = -0.453786
+color = Color(0.68, 0.78, 0.8, 1)
+polygon = PackedVector2Array(-3, 0, -3, -34, 3, -34, 3, 0)
+
+[node name="Indicator" type="Polygon2D" parent="."]
+position = Vector2(0, -10)
+color = Color(1, 0.765, 0.541, 1)
+polygon = PackedVector2Array(-7, -5, 7, -5, 7, 5, -7, 5)
+
+[node name="Status" type="Label" parent="."]
+offset_left = -64.0
+offset_top = -82.0
+offset_right = 64.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 13
+text = "Switch Ready"
+horizontal_alignment = 1

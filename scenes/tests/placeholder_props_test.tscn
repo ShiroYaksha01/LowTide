@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/tests/placeholder_props_test.gd" id="1_test"]
+[ext_resource type="TileSet" path="res://resources/placeholder_tileset.tres" id="2_tileset"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://scenes/props/checkpoint_lamp.tscn" id="4_lamp"]
+[ext_resource type="PackedScene" path="res://scenes/props/puzzle_switch.tscn" id="5_switch"]
+[ext_resource type="PackedScene" path="res://scenes/props/diving_bell_pedestal.tscn" id="6_bell"]
+[ext_resource type="PackedScene" path="res://scenes/props/placeholder_gate.tscn" id="7_gate"]
+
+[node name="PlaceholderPropsTest" type="Node2D"]
+script = ExtResource("1_test")
+
+[node name="Backdrop" type="CanvasLayer" parent="."]
+layer = -1
+
+[node name="Color" type="ColorRect" parent="Backdrop"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.052, 0.076, 0.088, 1)
+
+[node name="PlaceholderTiles" type="TileMapLayer" parent="."]
+texture_filter = 1
+tile_set = ExtResource("2_tileset")
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+position = Vector2(112, 448)
+
+[node name="CheckpointLamp" parent="." instance=ExtResource("4_lamp")]
+position = Vector2(360, 448)
+
+[node name="PuzzleSwitch" parent="." instance=ExtResource("5_switch")]
+position = Vector2(520, 448)
+flag_id = &"r4.switch_high.activated"
+require_tide = true
+required_tide = 1
+
+[node name="DivingBellPedestal" parent="." instance=ExtResource("6_bell")]
+position = Vector2(680, 448)
+
+[node name="PlaceholderGate" parent="." instance=ExtResource("7_gate")]
+position = Vector2(820, 448)
+required_flags = Array[StringName]([&"r4.switch_high.activated"])
+require_diving_bell = true

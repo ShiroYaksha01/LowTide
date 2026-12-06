@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/props/checkpoint_lamp.gd" id="1_lamp"]
+
+[sub_resource type="RectangleShape2D" id="LampReach"]
+size = Vector2(36, 68)
+
+[node name="CheckpointLamp" type="Area2D"]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_lamp")
+prompt = "Light checkpoint"
+
+[node name="Reach" type="CollisionShape2D" parent="."]
+position = Vector2(0, -34)
+shape = SubResource("LampReach")
+
+[node name="Post" type="Polygon2D" parent="."]
+color = Color(0.22, 0.31, 0.34, 1)
+polygon = PackedVector2Array(-10, 0, -10, -8, -4, -12, -4, -54, 4, -54, 4, -12, 10, -8, 10, 0)
+
+[node name="LanternFrame" type="Line2D" parent="."]
+points = PackedVector2Array(-12, -54, 12, -54, 10, -76, -10, -76)
+width = 2.5
+default_color = Color(0.55, 0.72, 0.76, 1)
+closed = true
+
+[node name="Halo" type="Polygon2D" parent="."]
+visible = false
+position = Vector2(0, -65)
+color = Color(1, 0.78, 0.38, 0.24)
+polygon = PackedVector2Array(-24, 0, -17, -17, 0, -24, 17, -17, 24, 0, 17, 17, 0, 24, -17, 17)
+
+[node name="Flame" type="Polygon2D" parent="."]
+position = Vector2(0, -65)
+color = Color(0.325, 0.392, 0.408, 1)
+polygon = PackedVector2Array(-6, 7, -7, -2, 0, -9, 7, -2, 6, 7)
+
+[node name="Status" type="Label" parent="."]
+offset_left = -64.0
+offset_top = -108.0
+offset_right = 64.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 13
+text = "Unlit Lamp"
+horizontal_alignment = 1

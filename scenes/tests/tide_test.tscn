@@ -221,7 +221,7 @@ theme_override_font_sizes/font_size = 25
 text = "Tide test"
 
 [node name="Controls" type="Label" parent="HUD/Panel/Rows"]
-text = "A / D  Move     Right Shift  Jump     E  Interact"
+text = "A / D  Move     W  Jump     E  Interact"
 
 [node name="WaterControls" type="Label" parent="HUD/Panel/Rows"]
 text = "W / S  Swim up or down     R  Reset"

@@ -420,7 +420,7 @@ offset_right = 1440.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.63, 0.79, 0.76, 1)
 theme_override_font_sizes/font_size = 18
-text = "/  Slash    W / S  Aim    Q  Boat hook\nDown-slash the ground dummy to pogo."
+text = "Shift  Slash    W / S  Aim    Q  Boat hook\nDown-slash the ground dummy to pogo."
 horizontal_alignment = 1
 
 [node name="ReleaseControls" type="Label" parent="Signs"]
@@ -550,7 +550,7 @@ theme_override_font_sizes/font_size = 25
 text = "Component test"
 
 [node name="Controls" type="Label" parent="HUD/Panel/Rows"]
-text = "A / D  Move     Right Shift  Jump     Space  Sprint"
+text = "A / D  Move     W  Jump     Space  Sprint"
 
 [node name="TestControls" type="Label" parent="HUD/Panel/Rows"]
 text = "H  Test hurt     R  Restart test"

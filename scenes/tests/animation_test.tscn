@@ -132,13 +132,13 @@ theme_override_font_sizes/font_size = 24
 text = "Animation test"
 
 [node name="Movement" type="Label" parent="HUD/Panel/Margin/Rows"]
-text = "A / D  Move    Right Shift  Jump    Space (hold)  Sprint    R  Reset"
+text = "A / D  Move    W  Jump    Space (hold)  Sprint    R  Reset"
 
 [node name="Interactions" type="Label" parent="HUD/Panel/Margin/Rows"]
 text = "E  Use switch    Q  Boat hook    F + A / D  Push or pull crate    H  Test hurt"
 
 [node name="Combat" type="Label" parent="HUD/Panel/Margin/Rows"]
-text = "/  Attack    W + /  Upward slash    S + /  Downward slash"
+text = "Shift  Attack    W + Shift  Upward slash    S + Shift  Downward slash"
 
 [node name="Practice" type="Label" parent="HUD/Panel/Margin/Rows"]
 text = "Slash down to bounce. Swim with W / S. Swim up toward a bank to climb out."

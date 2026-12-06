@@ -36,7 +36,7 @@ player_right={
 }
 player_jump={
 "deadzone": 0.2,
-"events": [Object(InputEventKey,"physical_keycode":4194325,"location":2)]
+"events": [Object(InputEventKey,"physical_keycode":87)]
 }
 player_up={
 "deadzone": 0.2,
@@ -52,7 +52,7 @@ player_sprint={
 }
 player_hook={
 "deadzone": 0.2,
-"events": [Object(InputEventKey,"physical_keycode":47)]
+"events": [Object(InputEventKey,"physical_keycode":4194325), Object(InputEventKey,"physical_keycode":47)]
 }
 player_use_hook={
 "deadzone": 0.2,

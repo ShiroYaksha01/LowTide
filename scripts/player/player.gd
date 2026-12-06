@@ -138,10 +138,15 @@ func _move_held_body(move: float, delta: float) -> void:
 
 
 func _begin_interaction() -> void:
+	_interaction = null
 	var nearest_distance := INF
 	for area in _reach.get_overlapping_areas():
+		if not area.has_method(&"can_interact") or not area.has_method(&"interact"):
+			continue
+		if not bool(area.call(&"can_interact")):
+			continue
 		var distance := global_position.distance_squared_to(area.global_position)
-		if area.has_method(&"interact") and distance < nearest_distance:
+		if distance < nearest_distance:
 			nearest_distance = distance
 			_interaction = area
 	if is_instance_valid(_interaction):

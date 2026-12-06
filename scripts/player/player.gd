@@ -228,6 +228,8 @@ func _move_held_body(move: float, delta: float) -> void:
 		return
 
 	var crate_side := signf(_held_body.global_position.x - global_position.x)
+	if _held_body.push_on_grab and is_zero_approx(move):
+		move = crate_side
 	_face(crate_side)
 	velocity.x = _held_body.slide_by(move * grab_speed * delta) / delta
 	if is_zero_approx(velocity.x):
@@ -285,7 +287,8 @@ func _update_interaction_prompts() -> void:
 	var crate := _get_grab_target()
 	_grab_prompt.visible = crate != null
 	if crate != null:
-		_place_prompt(_grab_prompt, crate, crate.prompt_height, "[F] Grab")
+		var prompt := "Hold [F] to push" if crate.push_on_grab else "[F] Grab"
+		_place_prompt(_grab_prompt, crate, crate.prompt_height, prompt)
 
 
 func _place_prompt(card: PanelContainer, target: Node2D, height: float, text: String) -> void:

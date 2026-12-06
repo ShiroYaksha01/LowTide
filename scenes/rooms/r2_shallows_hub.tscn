@@ -9,6 +9,13 @@
 [sub_resource type="GDScript" id="RoomScript"]
 script/source = "extends Node2D
 
+const DOCK_STOP_X := 1140.0
+const BOAT_SPEED := 350.0
+const DOCK_LANDING := Vector2(1162, 676)
+
+var arrival: StringName
+var riding_boat := false
+
 const CAMERA_LOOK_AHEAD := 72.0
 const CAMERA_LOOK_SPEED := 320.0
 
@@ -22,6 +29,17 @@ func _ready() -> void:
 	if WorldState.checkpoint_room == Ids.R2 and WorldState.checkpoint_spawn == Ids.SPAWN_CHECKPOINT:
 		$CheckpointLamp.light()
 		respawn_position = $CheckpointLamp.position
+	if arrival == Ids.SPAWN_FROM_R4:
+		WorldState.tide = GameTypes.Tide.LOW
+		riding_boat = true
+		player.set_physics_process(false)
+		player.position = $Boat.position + Vector2(0, -17)
+	elif arrival == Ids.SPAWN_FROM_R3:
+		WorldState.tide = GameTypes.Tide.LOW
+		player.position = Vector2(1390, 262)
+	elif arrival == Ids.SPAWN_CHECKPOINT:
+		player.position = respawn_position
+	camera.reset_smoothing()
 	$R3Zone.collision_mask = player.collision_layer
 	$R6Exit.collision_mask = player.collision_layer
 	$R3Zone.body_entered.connect(on_r3_entered)
@@ -32,6 +50,15 @@ func _ready() -> void:
 	refresh_gate()
 
 func _physics_process(delta: float) -> void:
+	if riding_boat:
+		$Boat.position.x = move_toward($Boat.position.x, DOCK_STOP_X, BOAT_SPEED * delta)
+		player.position = $Boat.position + Vector2(0, -17)
+		if $Boat.position.x >= DOCK_STOP_X:
+			riding_boat = false
+			player.position = DOCK_LANDING
+			player.velocity = Vector2.ZERO
+			player.set_physics_process(true)
+		return
 	if player.position.y > 830.0:
 		player.position = respawn_position
 		player.velocity = Vector2.ZERO
@@ -41,6 +68,10 @@ func _physics_process(delta: float) -> void:
 
 	var look_direction := signf(player.velocity.x)
 	camera.position.x = move_toward(camera.position.x, look_direction * CAMERA_LOOK_AHEAD, CAMERA_LOOK_SPEED * delta)
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&\"player_interact\") and $R3Zone.overlaps_body(player):
+		get_tree().change_scene_to_file(\"res://scenes/rooms/r3_flooded_street.tscn\")
 
 func on_lamp_activated() -> void:
 	WorldState.set_checkpoint(Ids.R2, Ids.SPAWN_CHECKPOINT)
@@ -268,7 +299,7 @@ offset_left = 1190.0
 offset_right = 1440.0
 horizontal_alignment = 2
 offset_top = 111.0
-text = "To R3 · Flooded Street →"
+text = "[E] R3 · Flooded Street →"
 
 [node name="TideAnchorMarker" type="Marker2D" parent="."]
 position = Vector2(895, 700)

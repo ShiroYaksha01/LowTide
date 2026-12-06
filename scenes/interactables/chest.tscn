@@ -11,10 +11,13 @@ func can_interact() -> bool:
 	return not used
 
 func _on_interact() -> void:
+	set_opened()
+	activated.emit()
+
+func set_opened() -> void:
 	used = true
 	$Lid.rotation = deg_to_rad(-62)
 	$Hint.text = \"Opened\"
-	activated.emit()
 "
 
 [sub_resource type="RectangleShape2D" id="InteractionShape"]

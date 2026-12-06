@@ -2,6 +2,7 @@ extends Node
 ## Drives a prototype pool in the test scenes using the Tide Anchor contract.
 
 signal transition_started(high: bool)
+signal change_refused(target: GameTypes.Tide)
 
 const TidePool = preload("res://scripts/world/tide_pool.gd")
 
@@ -17,10 +18,24 @@ func _ready() -> void:
 	tide_pool.tide_settled.connect(_on_tide_settled)
 
 
+func can_change_tide(target: GameTypes.Tide) -> bool:
+	if is_changing:
+		return false
+	for blocker in get_tree().get_nodes_in_group(&"tide_blockers"):
+		if is_instance_valid(blocker) and blocker.has_method(&"can_change_tide"):
+			if not bool(blocker.call(&"can_change_tide", target)):
+				return false
+	return true
+
+
 func request_toggle() -> bool:
 	if is_changing:
 		return false
-	WorldState.tide = GameTypes.Tide.HIGH if WorldState.tide == GameTypes.Tide.LOW else GameTypes.Tide.LOW
+	var target := GameTypes.Tide.HIGH if WorldState.tide == GameTypes.Tide.LOW else GameTypes.Tide.LOW
+	if not can_change_tide(target):
+		change_refused.emit(target)
+		return false
+	WorldState.tide = target
 	return true
 
 

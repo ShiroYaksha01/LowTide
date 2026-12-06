@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/interactables/tide_anchor.gd" id="1_anchor"]
+
+[sub_resource type="RectangleShape2D" id="AnchorReach"]
+size = Vector2(32, 54)
+
+[node name="TideAnchor" type="Area2D"]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_anchor")
+prompt = "Switch tide"
+
+[node name="Reach" type="CollisionShape2D" parent="."]
+position = Vector2(0, -25)
+shape = SubResource("AnchorReach")
+
+[node name="Pedestal" type="Polygon2D" parent="."]
+color = Color(0.19, 0.34, 0.37, 1)
+polygon = PackedVector2Array(-22, 0, -22, -8, -11, -15, -11, -32, 11, -32, 11, -15, 22, -8, 22, 0)
+
+[node name="Wheel" type="Line2D" parent="."]
+position = Vector2(0, -35)
+points = PackedVector2Array(-14, -6, -6, -14, 6, -14, 14, -6, 14, 6, 6, 14, -6, 14, -14, 6)
+width = 3.0
+default_color = Color(0.52, 0.84, 0.8, 1)
+closed = true
+
+[node name="Hub" type="Polygon2D" parent="."]
+position = Vector2(0, -35)
+color = Color(0.52, 0.84, 0.8, 1)
+polygon = PackedVector2Array(-6, 0, 0, -6, 6, 0, 0, 6)

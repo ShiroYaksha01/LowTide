@@ -1,0 +1,109 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/rooms/r1_shallows_tutorial.gd" id="1_room"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/tests/practice_lamp.tscn" id="4_switch"]
+[ext_resource type="PackedScene" path="res://scenes/tests/practice_dummy.tscn" id="5_dummy"]
+
+[sub_resource type="RectangleShape2D" id="MainFloor"]
+size = Vector2(555, 188)
+
+[sub_resource type="RectangleShape2D" id="FarBank"]
+size = Vector2(457, 188)
+
+[sub_resource type="RectangleShape2D" id="PoolBed"]
+size = Vector2(140, 124)
+
+[sub_resource type="RectangleShape2D" id="RoomWall"]
+size = Vector2(16, 648)
+
+[node name="R1ShallowsTutorial" type="Node2D"]
+script = ExtResource("1_room")
+
+[node name="Backdrop" type="CanvasLayer" parent="."]
+layer = -1
+
+[node name="Color" type="ColorRect" parent="Backdrop"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.047, 0.075, 0.102, 1)
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(576, 324)
+
+[node name="Terrain" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="MainFloor" type="CollisionShape2D" parent="Terrain"]
+position = Vector2(277.5, 554)
+shape = SubResource("MainFloor")
+
+[node name="FarBank" type="CollisionShape2D" parent="Terrain"]
+position = Vector2(923.5, 554)
+shape = SubResource("FarBank")
+
+[node name="PoolBed" type="CollisionShape2D" parent="Terrain"]
+position = Vector2(625, 586)
+shape = SubResource("PoolBed")
+
+[node name="LeftWall" type="CollisionShape2D" parent="Terrain"]
+position = Vector2(-8, 324)
+shape = SubResource("RoomWall")
+
+[node name="RightWall" type="CollisionShape2D" parent="Terrain"]
+position = Vector2(1160, 324)
+shape = SubResource("RoomWall")
+
+[node name="Ground" type="Polygon2D" parent="Terrain"]
+color = Color(0.085, 0.134, 0.158, 1)
+polygon = PackedVector2Array(0, 460, 555, 460, 555, 524, 695, 524, 695, 460, 1152, 460, 1152, 648, 0, 648)
+
+[node name="GroundEdge" type="Line2D" parent="Terrain"]
+points = PackedVector2Array(0, 460, 555, 460, 555, 524, 695, 524, 695, 460, 1152, 460)
+width = 2.0
+default_color = Color(0.28, 0.42, 0.44, 1)
+
+[node name="FerryDoor" type="Polygon2D" parent="."]
+z_index = -1
+position = Vector2(1048, 460)
+polygon = PackedVector2Array(-35, 0, -35, -109, -21, -126, 21, -126, 35, -109, 35, 0)
+color = Color(0.19, 0.32, 0.34, 1)
+
+[node name="Switch" parent="." instance=ExtResource("4_switch")]
+position = Vector2(1048, 431)
+prompt = "Open Ferry Hall door"
+
+[node name="PracticeEnemy" parent="." instance=ExtResource("5_dummy")]
+position = Vector2(374, 428)
+
+[node name="EnemyLabel" parent="PracticeEnemy" index="4"]
+text = "Shift   Hit dummy"
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+position = Vector2(120, 460)
+
+[node name="MoveSign" type="Label" parent="."]
+offset_left = 64.0
+offset_top = 254.0
+text = "Shallows Tutorial\nA / D   Move"
+
+[node name="JumpSign" type="Label" parent="."]
+offset_left = 435.0
+offset_top = 291.0
+text = "W   Jump across →"
+
+[node name="ExitSign" type="Label" parent="."]
+offset_left = 930.0
+offset_right = 1145.0
+offset_top = 265.0
+horizontal_alignment = 1
+text = "R2 · Ferry Hall\nE   Use the door switch"
+
+[connection signal="animation_finished" from="Switch/LampAnimation" to="." method="_on_lamp_animation_finished"]
+[connection signal="target_hit" from="Player" to="." method="_on_target_hit"]
+
+[editable path="PracticeEnemy"]

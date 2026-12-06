@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/tide_badge.gd" id="1_badge"]
+
+[sub_resource type="StyleBoxFlat" id="TideCard"]
+content_margin_left = 12.0
+content_margin_top = 7.0
+content_margin_right = 12.0
+content_margin_bottom = 7.0
+bg_color = Color(0.065, 0.105, 0.13, 0.98)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 6
+corner_radius_bottom_right = 6
+
+[node name="TideBadge" type="PanelContainer"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -224.0
+offset_top = 22.0
+offset_right = -24.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("TideCard")
+script = ExtResource("1_badge")
+
+[node name="Text" type="Label" parent="."]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.835, 0.612, 1)
+theme_override_font_sizes/font_size = 18
+text = "↓  LOW TIDE"
+horizontal_alignment = 1

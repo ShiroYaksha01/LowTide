@@ -1,0 +1,98 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/tests/placeholder_props_test.gd" id="1_test"]
+[ext_resource type="TileSet" path="res://resources/placeholder_tileset.tres" id="2_tileset"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://scenes/props/checkpoint_lamp.tscn" id="4_lamp"]
+[ext_resource type="PackedScene" path="res://scenes/props/puzzle_switch.tscn" id="5_switch"]
+[ext_resource type="PackedScene" path="res://scenes/props/diving_bell_pedestal.tscn" id="6_bell"]
+[ext_resource type="PackedScene" path="res://scenes/props/placeholder_gate.tscn" id="7_gate"]
+[ext_resource type="Script" path="res://scripts/tests/tide_test_controller.gd" id="8_tide_ctrl"]
+[ext_resource type="PackedScene" path="res://scenes/world/tide_pool.tscn" id="9_pool"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/tide_anchor.tscn" id="10_anchor"]
+
+[sub_resource type="RectangleShape2D" id="SpikeHazardShape"]
+size = Vector2(92, 22)
+
+[node name="PlaceholderPropsTest" type="Node2D"]
+script = ExtResource("1_test")
+
+[node name="Backdrop" type="CanvasLayer" parent="."]
+layer = -1
+
+[node name="Color" type="ColorRect" parent="Backdrop"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.052, 0.076, 0.088, 1)
+
+[node name="TideController" type="Node" parent="." node_paths=PackedStringArray("tide_pool")]
+script = ExtResource("8_tide_ctrl")
+tide_pool = NodePath("../TidePool")
+
+[node name="PlaceholderTiles" type="TileMapLayer" parent="."]
+texture_filter = 1
+tile_set = ExtResource("2_tileset")
+
+[node name="TidePool" parent="." instance=ExtResource("9_pool")]
+position = Vector2(928, 576)
+pool_width = 192.0
+low_depth = 36.0
+high_depth = 132.0
+transition_seconds = 0.35
+
+[node name="TideLabel" type="Label" parent="."]
+offset_left = 928.0
+offset_top = 412.0
+offset_right = 1120.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.45, 0.82, 0.84, 1)
+theme_override_font_sizes/font_size = 13
+text = "Tide Basin (Low)"
+horizontal_alignment = 1
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+position = Vector2(112, 448)
+
+[node name="CheckpointLamp" parent="." instance=ExtResource("4_lamp")]
+position = Vector2(340, 448)
+
+[node name="TideAnchor" parent="." node_paths=PackedStringArray("tide_controller") instance=ExtResource("10_anchor")]
+position = Vector2(450, 448)
+tide_controller = NodePath("../TideController")
+
+[node name="PuzzleSwitch" parent="." instance=ExtResource("5_switch")]
+position = Vector2(560, 448)
+flag_id = &"r4.switch_high.activated"
+require_tide = true
+required_tide = 1
+
+[node name="DivingBellPedestal" parent="." instance=ExtResource("6_bell")]
+position = Vector2(670, 448)
+
+[node name="PlaceholderGate" parent="." instance=ExtResource("7_gate")]
+position = Vector2(770, 448)
+required_flags = Array[StringName]([&"r4.switch_high.activated"])
+require_diving_bell = true
+
+[node name="SpikeHazard" type="Area2D" parent="."]
+position = Vector2(880, 436)
+collision_layer = 0
+collision_mask = 32
+monitorable = false
+
+[node name="Shape" type="CollisionShape2D" parent="SpikeHazard"]
+shape = SubResource("SpikeHazardShape")
+
+[node name="HazardLabel" type="Label" parent="SpikeHazard"]
+offset_left = -48.0
+offset_top = -36.0
+offset_right = 48.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95, 0.45, 0.38, 1)
+theme_override_font_sizes/font_size = 13
+text = "Spike Hazard"
+horizontal_alignment = 1

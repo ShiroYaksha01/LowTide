@@ -1,0 +1,12 @@
+extends Node2D
+
+
+func _on_target_hit(target: Area2D, _pogo: bool) -> void:
+	if target == $PracticeEnemy:
+		$PracticeEnemy.flash()
+
+
+func _on_lamp_animation_finished(animation: StringName) -> void:
+	if animation == &"lamp_on":
+		WorldState.tide = GameTypes.Tide.LOW
+		get_tree().change_scene_to_file("res://scenes/rooms/r2_shallows_hub.tscn")

@@ -3,8 +3,6 @@ extends CharacterBody2D
 signal target_hit(target: Area2D, pogo: bool)
 
 const Pushable = preload("res://scripts/player/pushable_body.gd")
-const ATTACK_STRIKE_FRAME := 1
-const SLASH_HIT_FRAME := 1
 const SWIM_SURFACE_DEPTH := 48.0
 const SWIM_VISUAL_SPEED := 320.0
 
@@ -30,6 +28,10 @@ var _action: StringName = &""
 var _attack_queued := false
 var _swing_resolved := false
 var _slash_started := false
+var _swing_elapsed := 0.0
+var _swing_duration := 0.0
+var _slash_fx_time := 0.0
+var _swing_hit_time := 0.0
 var _swam_upward := false
 var _interaction: Area2D
 var _held_body: Pushable
@@ -125,7 +127,7 @@ func _physics_process(delta: float) -> void:
 
 	var vertical_speed := velocity.y
 	move_and_slide()
-	_check_swing()
+	_check_swing(delta)
 	if is_on_floor():
 		if _action == &"":
 			if _swam_upward and not is_zero_approx(move):
@@ -163,6 +165,25 @@ func _begin_swing(clip: StringName) -> void:
 	_held_body = null
 	_swing_resolved = false
 	_start_action(clip)
+	if clip == &"slash_down":
+		return
+	# Read the authored timing once. Physics owns the strike and recovery even
+	# when rendering skips a frame or finishes the animation between ticks.
+	var frames := sprite.sprite_frames
+	_swing_elapsed = 0.0
+	_swing_duration = _frame_start(frames, clip, frames.get_frame_count(clip))
+	if clip == &"hook_use":
+		_swing_hit_time = _frame_start(frames, clip, 3)
+	else:
+		_slash_fx_time = _frame_start(frames, clip, 1)
+		_swing_hit_time = _slash_fx_time + _frame_start(_slash_fx.sprite_frames, &"fx_attack_slash", 1)
+
+
+func _frame_start(frames: SpriteFrames, clip: StringName, index: int) -> float:
+	var duration := 0.0
+	for frame in index:
+		duration += frames.get_frame_duration(clip, frame)
+	return duration / frames.get_animation_speed(clip)
 
 
 func _face(direction: float) -> void:
@@ -205,28 +226,26 @@ func _begin_interaction() -> void:
 		_start_action(&"interact")
 
 
-func _check_swing() -> void:
-	if _swing_resolved:
+func _is_timed_swing() -> bool:
+	return _action in [&"attack_side", &"slash_up", &"hook_use"]
+
+
+func _check_swing(delta: float) -> void:
+	if _action == &"slash_down":
+		if not _swing_resolved and is_on_floor() and _slash_fx.visible:
+			_resolve_swing_hit(_down_cast)
 		return
-	var reach: ShapeCast2D
-	match _action:
-		&"attack_side", &"slash_up":
-			if sprite.frame == ATTACK_STRIKE_FRAME and not _slash_started:
-				_start_slash(_action)
-			if not _slash_fx.visible or _slash_fx.frame != SLASH_HIT_FRAME:
-				return
-			reach = _up_cast if _action == &"slash_up" else _hook_cast
-		&"hook_use":
-			if sprite.frame != 3:
-				return
-			reach = _hook_cast
-		&"slash_down":
-			if not is_on_floor() or not _slash_fx.visible:
-				return
-			reach = _down_cast
-		_:
-			return
-	_resolve_swing_hit(reach)
+	if not _is_timed_swing():
+		return
+
+	_swing_elapsed += delta
+	if _action != &"hook_use" and not _slash_started and _swing_elapsed >= _slash_fx_time:
+		_start_slash(_action)
+	if not _swing_resolved and _swing_elapsed >= _swing_hit_time:
+		_swing_resolved = true
+		_resolve_swing_hit(_up_cast if _action == &"slash_up" else _hook_cast)
+	if _swing_elapsed >= _swing_duration:
+		_action = &""
 
 
 func _resolve_swing_hit(reach: ShapeCast2D, pogo := false) -> void:
@@ -319,6 +338,6 @@ func _on_sprite_animation_changed() -> void:
 
 
 func _on_animation_finished() -> void:
-	if sprite.animation == _action:
+	if sprite.animation == _action and not _is_timed_swing():
 		_action = &""
 		_interaction = null

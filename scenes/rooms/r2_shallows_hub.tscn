@@ -1,0 +1,378 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/components/graybox_platform.tscn" id="1_platform"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+
+[ext_resource type="PackedScene" path="res://scenes/interactables/chest.tscn" id="3_chest"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/checkpoint_lamp.tscn" id="4_lamp"]
+
+[sub_resource type="GDScript" id="GateInteraction"]
+script/source = "extends Interactable
+
+signal unlocked
+
+func can_interact() -> bool:
+	return WorldState.has_flag(Ids.R4_SIGIL_COLLECTED) and not WorldState.has_flag(Ids.R2_TIDE_GATE_OPENED)
+
+func _on_interact() -> void:
+	WorldState.set_flag(Ids.R2_TIDE_GATE_OPENED)
+	unlocked.emit()
+"
+
+[sub_resource type="GDScript" id="RoomScript"]
+script/source = "extends Node2D
+
+const BOAT_START := Vector2(104, 774)
+const DOCK_STOP_X := 1140.0
+const CURRENT_SPEED := 350.0
+const DOCK_LANDING := Vector2(1162, 676)
+const CAMERA_LOOK_AHEAD := 72.0
+const CAMERA_LOOK_SPEED := 320.0
+
+@onready var player: CharacterBody2D = $Player
+@onready var boat: Node2D = $Boat
+@onready var gate: StaticBody2D = $GateR5
+@onready var camera: Camera2D = $Player/RoomCamera
+
+@onready var respawn_position: Vector2 = player.position
+var checkpoint_lit := false
+var at_r3 := false
+var riding_boat := false
+var finished := false
+
+func _ready() -> void:
+	$CheckpointLamp.activated.connect(on_lamp_activated)
+	if WorldState.checkpoint_room == Ids.R2 and WorldState.checkpoint_spawn == Ids.SPAWN_CHECKPOINT:
+		$CheckpointLamp.light()
+		set_lamp_respawn()
+	$R3Zone.body_entered.connect(on_r3_entered)
+	$R3Zone.body_exited.connect(on_r3_exited)
+	$GateZone.unlocked.connect(refresh_gate)
+	refresh_gate()
+	$R5Exit.body_entered.connect(on_r5_entered)
+	# Match the existing player scene's collision layer.
+	for zone in [$R3Zone, $R5Exit]:
+		zone.collision_mask = player.collision_layer
+
+func _physics_process(delta: float) -> void:
+	if riding_boat:
+		boat.position.x = move_toward(boat.position.x, DOCK_STOP_X, CURRENT_SPEED * delta)
+		player.global_position = boat.global_position + Vector2(0, -17)
+		if boat.position.x >= DOCK_STOP_X:
+			riding_boat = false
+			player.global_position = DOCK_LANDING
+			player.velocity = Vector2.ZERO
+			player.set_physics_process(true)
+	elif player.position.y > 830.0:
+		player.position = respawn_position
+		player.velocity = Vector2.ZERO
+		camera.position.x = 0.0
+		camera.align()
+		camera.reset_smoothing()
+
+	var look_direction := signf(player.velocity.x)
+	camera.position.x = move_toward(camera.position.x, look_direction * CAMERA_LOOK_AHEAD, CAMERA_LOOK_SPEED * delta)
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_T and at_r3 and not riding_boat and not WorldState.has_flag(Ids.R2_TIDE_GATE_OPENED):
+			start_return_trip()
+			get_viewport().set_input_as_handled()
+
+func on_lamp_activated() -> void:
+	WorldState.set_checkpoint(Ids.R2, Ids.SPAWN_CHECKPOINT)
+	set_lamp_respawn()
+
+func set_lamp_respawn() -> void:
+	checkpoint_lit = true
+	respawn_position = $CheckpointLamp.position
+
+func on_r3_entered(body: Node2D) -> void:
+	if body == player:
+		at_r3 = true
+		if not WorldState.has_flag(Ids.R2_TIDE_GATE_OPENED):
+			$R3Marker.text = \"To R3 → R4\\n[T] Test R4 key + boat return\"
+		print(\"Reached R3 entrance. Press T here to test the return from R4 with the Tide Sigil.\")
+
+func on_r3_exited(body: Node2D) -> void:
+	if body == player:
+		at_r3 = false
+		$R3Marker.text = \"To R3\"
+
+func start_return_trip() -> void:
+	WorldState.set_flag(Ids.R4_SIGIL_COLLECTED)
+	refresh_gate()
+	riding_boat = true
+	at_r3 = false
+	boat.position = BOAT_START
+	player.velocity = Vector2.ZERO
+	player.set_physics_process(false)
+	player.global_position = boat.global_position + Vector2(0, -17)
+	camera.position.x = 0.0
+	camera.align()
+	camera.reset_smoothing()
+	print(\"R4 return test: the current carries the boat right to the R2 dock.\")
+
+func refresh_gate() -> void:
+	var opened := WorldState.has_flag(Ids.R2_TIDE_GATE_OPENED)
+	gate.set_deferred(\"collision_layer\", 0 if opened else 1)
+	gate.visible = not opened
+	if opened:
+		$R5Marker.text = \"To R5 →\"
+	elif WorldState.has_flag(Ids.R4_SIGIL_COLLECTED):
+		$R5Marker.text = \"[E] Unlock R5\"
+	else:
+		$R5Marker.text = \"R5 locked · Key in R4\"
+
+func on_r5_entered(body: Node2D) -> void:
+	if body == player and WorldState.has_flag(Ids.R2_TIDE_GATE_OPENED) and not finished:
+		finished = true
+		print(\"Reached the R5 entrance. R2 graybox test complete.\")
+"
+
+[node name="R2ShallowsHub" type="Node2D"]
+script = SubResource("RoomScript")
+
+[node name="Backdrop" type="Polygon2D" parent="."]
+z_index = -10
+position = Vector2(0, 0)
+color = Color(0.055, 0.09, 0.105, 1)
+polygon = PackedVector2Array(0, 0, 1465, 0, 1465, 819, 0, 819)
+
+[node name="ViewpointOpening" type="Polygon2D" parent="."]
+z_index = -5
+position = Vector2(37, 118)
+color = Color(0.12, 0.19, 0.21, 1)
+polygon = PackedVector2Array(0, 0, 292, 0, 292, 186, 0, 186)
+
+[node name="TicketBooth" type="Polygon2D" parent="."]
+z_index = -4
+position = Vector2(178, 480)
+color = Color(0.14, 0.17, 0.18, 1)
+polygon = PackedVector2Array(0, 0, 259, 0, 259, 220, 0, 220)
+
+[node name="TicketWindow" type="Polygon2D" parent="."]
+z_index = -3
+position = Vector2(278, 570)
+color = Color(0.07, 0.10, 0.11, 1)
+polygon = PackedVector2Array(0, 0, 92, 0, 92, 68, 0, 68)
+
+[node name="R1Door" type="Polygon2D" parent="."]
+z_index = -2
+position = Vector2(52, 595)
+color = Color(0.25, 0.34, 0.34, 1)
+polygon = PackedVector2Array(0, 0, 62, 0, 62, 105, 0, 105)
+
+[node name="R3Door" type="Polygon2D" parent="."]
+z_index = -2
+position = Vector2(1354, 162)
+color = Color(0.25, 0.34, 0.34, 1)
+polygon = PackedVector2Array(0, 0, 55, 0, 55, 100, 0, 100)
+
+[node name="R5Door" type="Polygon2D" parent="."]
+z_index = -2
+position = Vector2(1353, 582)
+color = Color(0.18, 0.24, 0.25, 1)
+polygon = PackedVector2Array(0, 0, 92, 0, 92, 118, 0, 118)
+
+[node name="Water" type="Polygon2D" parent="."]
+z_index = -4
+position = Vector2(10, 750)
+color = Color(0.09, 0.27, 0.30, 1)
+polygon = PackedVector2Array(0, 0, 1444, 0, 1444, 54, 0, 54)
+
+[node name="DockPost1" type="Polygon2D" parent="."]
+z_index = -2
+position = Vector2(976, 707)
+color = Color(0.20, 0.25, 0.26, 1)
+polygon = PackedVector2Array(0, 0, 17, 0, 17, 56, 0, 56)
+
+[node name="DockPost2" type="Polygon2D" parent="."]
+z_index = -2
+position = Vector2(1090, 707)
+color = Color(0.20, 0.25, 0.26, 1)
+polygon = PackedVector2Array(0, 0, 17, 0, 17, 56, 0, 56)
+
+[node name="DockPost3" type="Polygon2D" parent="."]
+z_index = -2
+position = Vector2(1202, 707)
+color = Color(0.20, 0.25, 0.26, 1)
+polygon = PackedVector2Array(0, 0, 17, 0, 17, 56, 0, 56)
+
+[node name="DockPost4" type="Polygon2D" parent="."]
+z_index = -2
+position = Vector2(1314, 707)
+color = Color(0.20, 0.25, 0.26, 1)
+polygon = PackedVector2Array(0, 0, 17, 0, 17, 56, 0, 56)
+
+[node name="DockPost5" type="Polygon2D" parent="."]
+z_index = -2
+position = Vector2(1417, 707)
+color = Color(0.20, 0.25, 0.26, 1)
+polygon = PackedVector2Array(0, 0, 17, 0, 17, 56, 0, 56)
+
+[node name="Boat" type="Polygon2D" parent="."]
+z_index = -2
+position = Vector2(104, 774)
+color = Color(0.62, 0.49, 0.34, 1)
+polygon = PackedVector2Array(-65, -4, 65, -4, 53, 14, -53, 14)
+
+[node name="Geometry" type="Node2D" parent="."]
+
+[node name="LowerFloor" parent="Geometry" instance=ExtResource("1_platform")]
+position = Vector2(10, 700)
+block_size = Vector2(948, 15)
+
+[node name="DockFloor" parent="Geometry" instance=ExtResource("1_platform")]
+position = Vector2(958, 700)
+block_size = Vector2(496, 15)
+
+[node name="LeftWall" parent="Geometry" instance=ExtResource("1_platform")]
+position = Vector2(0, 0)
+block_size = Vector2(10, 715)
+
+[node name="RightWall" parent="Geometry" instance=ExtResource("1_platform")]
+position = Vector2(1454, 0)
+block_size = Vector2(11, 715)
+
+[node name="Crate" parent="Geometry" instance=ExtResource("1_platform")]
+position = Vector2(232, 660)
+block_size = Vector2(39, 40)
+one_way = true
+
+[node name="TicketCounter" parent="Geometry" instance=ExtResource("1_platform")]
+position = Vector2(272, 639)
+block_size = Vector2(108, 10)
+one_way = true
+
+[node name="TicketSign" parent="Geometry" instance=ExtResource("1_platform")]
+position = Vector2(260, 546)
+block_size = Vector2(147, 13)
+one_way = true
+
+[node name="BoothRoof" parent="Geometry" instance=ExtResource("1_platform")]
+position = Vector2(170, 464)
+block_size = Vector2(276, 23)
+one_way = true
+
+[node name="LowLedge" parent="Geometry" instance=ExtResource("1_platform")]
+position = Vector2(366, 439)
+block_size = Vector2(106, 16)
+one_way = true
+
+[node name="StoneLanding" parent="Geometry" instance=ExtResource("1_platform")]
+position = Vector2(423, 353)
+block_size = Vector2(122, 18)
+one_way = true
+
+[node name="ViewpointBalcony" parent="Geometry" instance=ExtResource("1_platform")]
+position = Vector2(38, 304)
+block_size = Vector2(292, 14)
+one_way = true
+
+[node name="LeftBridge" parent="Geometry" instance=ExtResource("1_platform")]
+position = Vector2(504, 262)
+block_size = Vector2(524, 16)
+one_way = true
+
+[node name="RightBridge" parent="Geometry" instance=ExtResource("1_platform")]
+position = Vector2(1104, 262)
+block_size = Vector2(350, 16)
+one_way = true
+
+[node name="GateLintel" parent="Geometry" instance=ExtResource("1_platform")]
+position = Vector2(1352, 278)
+block_size = Vector2(18, 296)
+
+[node name="GateR5" parent="." instance=ExtResource("1_platform")]
+position = Vector2(1352, 574)
+block_size = Vector2(18, 126)
+
+[node name="Chest" parent="." instance=ExtResource("3_chest")]
+position = Vector2(487, 700)
+
+[node name="CheckpointLamp" parent="." instance=ExtResource("4_lamp")]
+position = Vector2(622, 700)
+
+[node name="R3Zone" type="Area2D" parent="."]
+collision_layer = 0
+
+[node name="Trigger" type="CollisionPolygon2D" parent="R3Zone"]
+polygon = PackedVector2Array(1330, 152, 1453, 152, 1453, 264, 1330, 264)
+
+[node name="GateZone" type="Area2D" parent="."]
+position = Vector2(1352, 665)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = SubResource("GateInteraction")
+prompt = "Unlock R5"
+
+[node name="Trigger" type="CollisionPolygon2D" parent="GateZone"]
+polygon = PackedVector2Array(-23, -37, 9, -37, 9, 35, -23, 35)
+
+[node name="R5Exit" type="Area2D" parent="."]
+collision_layer = 0
+
+[node name="Trigger" type="CollisionPolygon2D" parent="R5Exit"]
+polygon = PackedVector2Array(1385, 565, 1453, 565, 1453, 702, 1385, 702)
+
+[node name="R1Marker" type="Label" parent="."]
+offset_left = 56.0
+offset_top = 535.0
+text = "R1"
+
+[node name="TicketLabel" type="Label" parent="."]
+offset_left = 297.0
+offset_top = 512.0
+text = "Tickets"
+
+[node name="BridgeMarker" type="Label" parent="."]
+offset_left = 817.0
+offset_top = 145.0
+text = "Flooded Street  →"
+
+[node name="R3Marker" type="Label" parent="."]
+offset_left = 1190.0
+offset_right = 1440.0
+horizontal_alignment = 2
+offset_top = 111.0
+text = "To R3"
+
+[node name="TideAnchorMarker" type="Marker2D" parent="."]
+position = Vector2(895, 700)
+
+[node name="Symbol" type="Line2D" parent="TideAnchorMarker"]
+width = 3.0
+default_color = Color(0.5, 0.83, 0.96, 1)
+points = PackedVector2Array(0,-34, 0,-4, -12,-15, 0,-4, 12,-15)
+
+[node name="Label" type="Label" parent="TideAnchorMarker"]
+offset_left = -50.0
+offset_top = -68.0
+text = "Tide Anchor"
+
+[node name="R5Marker" type="Label" parent="."]
+offset_left = 1195.0
+offset_right = 1442.0
+horizontal_alignment = 2
+offset_top = 535.0
+text = "R5 locked · Key in R4"
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+position = Vector2(84, 676)
+
+[node name="RoomCamera" type="Camera2D" parent="Player"]
+position = Vector2(0, -64)
+zoom = Vector2(1.12, 1.12)
+process_callback = 0
+limit_left = 0
+limit_top = 0
+limit_right = 1465
+limit_bottom = 819
+position_smoothing_enabled = true
+position_smoothing_speed = 7.0
+drag_top_margin = 0.11
+drag_bottom_margin = 0.14
+drag_vertical_enabled = true
+editor_draw_limits = true

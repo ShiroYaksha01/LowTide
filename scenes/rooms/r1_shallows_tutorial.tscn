@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/ui/input_hint.gd" id="input_hint"]
 [ext_resource type="Script" path="res://scripts/rooms/r1_shallows_tutorial.gd" id="1_room"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://scenes/tests/practice_lamp.tscn" id="4_switch"]
@@ -81,27 +82,45 @@ prompt = "Open Ferry Hall door"
 position = Vector2(374, 428)
 
 [node name="EnemyLabel" parent="PracticeEnemy" index="4"]
-text = "Shift   Hit dummy"
+prompt_text = "{slash} Hit dummy"
 
 [node name="Player" parent="." instance=ExtResource("2_player")]
 position = Vector2(120, 460)
 
-[node name="MoveSign" type="Label" parent="."]
+[node name="MoveSign" type="RichTextLabel" parent="."]
 offset_left = 64.0
 offset_top = 254.0
-text = "Shallows Tutorial\nA / D   Move"
+mouse_filter = 2
+texture_filter = 1
+fit_content = true
+scroll_active = false
+autowrap_mode = 0
+script = ExtResource("input_hint")
+prompt_text = "Shallows Tutorial\n{move} Move"
 
-[node name="JumpSign" type="Label" parent="."]
+[node name="JumpSign" type="RichTextLabel" parent="."]
 offset_left = 435.0
 offset_top = 291.0
-text = "W   Jump across →"
+mouse_filter = 2
+texture_filter = 1
+fit_content = true
+scroll_active = false
+autowrap_mode = 0
+script = ExtResource("input_hint")
+prompt_text = "{jump} Jump across →"
 
-[node name="ExitSign" type="Label" parent="."]
+[node name="ExitSign" type="RichTextLabel" parent="."]
 offset_left = 930.0
 offset_right = 1145.0
 offset_top = 265.0
 horizontal_alignment = 1
-text = "R2 · Ferry Hall\nE   Use the door switch"
+mouse_filter = 2
+texture_filter = 1
+fit_content = true
+scroll_active = false
+autowrap_mode = 0
+script = ExtResource("input_hint")
+prompt_text = "R2 · Ferry Hall\n{interact} Use the door switch"
 
 [connection signal="animation_finished" from="Switch/LampAnimation" to="." method="_on_lamp_animation_finished"]
 [connection signal="target_hit" from="Player" to="." method="_on_target_hit"]

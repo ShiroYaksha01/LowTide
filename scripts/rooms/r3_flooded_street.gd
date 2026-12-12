@@ -20,7 +20,7 @@ func _collect_handle() -> void:
 	$TideSocket.refresh()
 
 
-func _unhandled_key_input(event: InputEvent) -> void:
+func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"practice_reset"):
 		if WorldState.checkpoint_room == Ids.R2:
 			_enter_hub(Ids.SPAWN_CHECKPOINT)

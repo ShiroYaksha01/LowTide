@@ -97,6 +97,19 @@ func _run() -> void:
 	Input.action_release(&"player_right")
 	_check(player.position.x > restored_x + 10.0, "destination cancellation restores source control")
 
+	tree.node_added.connect(_rename_spawn_when_ready)
+	_check(transitions.go_to(Ids.R4, Ids.SPAWN_FROM_R3), "request accepted before destination renames its spawn")
+	await _physics_ticks(4)
+	tree.node_added.disconnect(_rename_spawn_when_ready)
+	_check(tree.current_scene == source and WorldState.tide == GameTypes.Tide.LOW
+			and _cancelled.size() == 3 and _completed.size() == 1,
+			"spawn renamed during destination ready restores source and tide and reports cancellation")
+	var renamed_x := player.position.x
+	Input.action_press(&"player_right")
+	await _physics_ticks(8)
+	Input.action_release(&"player_right")
+	_check(player.position.x > renamed_x + 10.0, "renamed-spawn cancellation restores source control")
+
 	exit.set("departure_enabled", false)
 	var before_exit := player.global_position
 	player.global_position = exit.global_position
@@ -182,6 +195,11 @@ func _on_cancelled(room_id: StringName, spawn_id: StringName, reason: String) ->
 func _remove_destination_player(node: Node) -> void:
 	if node.name == &"Player" and node.get_parent().scene_file_path == ROOM_B:
 		node.queue_free()
+
+
+func _rename_spawn_when_ready(node: Node) -> void:
+	if node.scene_file_path == ROOM_B:
+		node.ready.connect(func(): node.get_node("Spawns/from_r3").name = &"renamed_during_ready")
 
 
 func _delay_return_exit(node: Node) -> void:

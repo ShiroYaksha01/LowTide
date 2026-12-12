@@ -90,7 +90,8 @@ func _commit(room_id: StringName, spawn_id: StringName, source_id: int, source_p
 
 	if (room.is_queued_for_deletion() or not _has_room_player(room)
 			or room.player.get_instance_id() != arrival_player_id or not is_instance_valid(spawn)
-			or spawn.is_queued_for_deletion() or not room.is_ancestor_of(spawn)):
+			or spawn.is_queued_for_deletion() or not room.is_ancestor_of(spawn)
+			or room.find_spawn(spawn_id) != spawn):
 		tree.root.remove_child(room)
 		room.queue_free()
 		WorldState.tide = source_tide

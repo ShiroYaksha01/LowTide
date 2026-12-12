@@ -1,5 +1,20 @@
 # LT-029 review and test record
 
+## Follow-up on `b6cece6`
+
+Verified PR #41 head `b6cece68036f6bf36895741d77dacc1683dce6b9` on `2026-12-12T15:00:49+07:00` with Godot 4.7.2. The P2 finding from the initial review is resolved. The service now resolves the requested spawn ID again after destination initialization and cancels if it no longer identifies the original marker. [Fix commit](https://github.com/ShiroYaksha01/LowTide/commit/b6cece68036f6bf36895741d77dacc1683dce6b9)
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Renamed-spawn rollback | Pass | The independent reproduction started at High Tide and targeted a Low Tide spawn. Renaming the spawn during destination initialization emitted a cancellation without a completion and restored the original room at High Tide. The updated PR suite also verified that movement resumed. |
+| Room transitions and WorldState | Pass | All 43 transition checks passed on the PR head and on a test tree combining it with `dev` at `934381b68d0ca5c9d73f5e774ef7532a7f9f6d22`. All 100 WorldState checks passed on the PR head. |
+| Main scene and fixture demo startup | Pass | The configured `component_test.tscn` started through Godot MCP with no errors or warnings. The headless transition demo exited 0. |
+| Independent Windows startup | Pass | Rebuilt the Windows x86-64 executable from `b6cece6`. It opened a responsive `LoWTide` window on the RTX 3050 review machine, then exited 0. The startup log was clean. SHA-256 `02E521ECB7468A878CE008FD40F239B15E6E6652D10ADABFD781E5BCA194B723`. |
+
+The Docker daemon was unavailable, so the headless checks used the configured Windows Godot executable. The headless commands emitted the same root certificate store diagnostic as the initial review. Local evidence is saved in `.godot/LT-029-b6cece6-named-spawn-repro.log`, `.godot/LT-029-b6cece6-room_transition_test.log`, and `.godot/LT-029-windows-b6cece6/windows-startup-evidence.json`.
+
+## Initial review on `99f7cba`
+
 Reviewed on December 12, 2026 (UTC+07:00). PR #41 head `99f7cba0442f9cd0b48e657ea3854fdb69d288cb` was tested with Godot `4.7.2.stable.official.ed1daf0bf`. The room-transition suite was also run on a test tree combining the PR with `dev` at `cb2456fd721225a6f4d514f0329cb5b7e8dba378`. [PR #41](https://github.com/ShiroYaksha01/LowTide/pull/41) · [LT-018 contract](https://github.com/ShiroYaksha01/LowTide/blob/99f7cba0442f9cd0b48e657ea3854fdb69d288cb/docs/LT-018.md)
 
 ## Results

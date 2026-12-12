@@ -1,5 +1,6 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
+[ext_resource type="Script" path="res://scripts/ui/input_hint.gd" id="input_hint"]
 [ext_resource type="PackedScene" path="res://scenes/components/graybox_platform.tscn" id="1_platform"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
 
@@ -69,7 +70,7 @@ func _physics_process(delta: float) -> void:
 	var look_direction := signf(player.velocity.x)
 	camera.position.x = move_toward(camera.position.x, look_direction * CAMERA_LOOK_AHEAD, CAMERA_LOOK_SPEED * delta)
 
-func _unhandled_key_input(event: InputEvent) -> void:
+func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&\"player_interact\") and $R3Zone.overlaps_body(player):
 		get_tree().change_scene_to_file(\"res://scenes/rooms/r3_flooded_street.tscn\")
 
@@ -294,12 +295,18 @@ offset_left = 817.0
 offset_top = 145.0
 text = "Flooded Street  →"
 
-[node name="R3Marker" type="Label" parent="."]
+[node name="R3Marker" type="RichTextLabel" parent="."]
 offset_left = 1190.0
 offset_right = 1440.0
 horizontal_alignment = 2
 offset_top = 111.0
-text = "[E] R3 · Flooded Street →"
+mouse_filter = 2
+texture_filter = 1
+fit_content = true
+scroll_active = false
+autowrap_mode = 0
+script = ExtResource("input_hint")
+prompt_text = "{interact} R3 · Flooded Street →"
 
 [node name="TideAnchorMarker" type="Marker2D" parent="."]
 position = Vector2(895, 700)

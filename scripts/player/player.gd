@@ -3,6 +3,7 @@ extends CharacterBody2D
 signal target_hit(target: Area2D, pogo: bool)
 
 const Pushable = preload("res://scripts/player/pushable_body.gd")
+const InputHint = preload("res://scripts/ui/input_hint.gd")
 const SWIM_SURFACE_DEPTH := 48.0
 const SWIM_VISUAL_SPEED := 320.0
 
@@ -282,20 +283,21 @@ func _update_interaction_prompts() -> void:
 	var interactable := _find_interactable()
 	_interact_prompt.visible = interactable != null
 	if interactable != null:
-		_place_prompt(_interact_prompt, interactable, interactable.prompt_height, "[E] " + interactable.prompt)
+		_place_prompt(_interact_prompt, interactable, interactable.prompt_height, "{interact} " + interactable.prompt)
 
 	var crate := _get_grab_target()
 	_grab_prompt.visible = crate != null
 	if crate != null:
-		var prompt := "Hold [F] to push" if crate.push_on_grab else "[F] Grab"
+		var prompt := "Hold {grab} to push" if crate.push_on_grab else "{grab} Grab"
 		_place_prompt(_grab_prompt, crate, crate.prompt_height, prompt)
 
 
 func _place_prompt(card: PanelContainer, target: Node2D, height: float, text: String) -> void:
-	var label: Label = card.get_node(^"Text")
-	if label.text != text:
-		label.text = text
-		card.size = card.get_combined_minimum_size()
+	var label: InputHint = card.get_node(^"Text")
+	label.prompt_text = text
+	var minimum_size := card.get_combined_minimum_size()
+	if card.size != minimum_size:
+		card.size = minimum_size
 	card.global_position = target.global_position - Vector2(card.size.x * 0.5, height + card.size.y)
 
 

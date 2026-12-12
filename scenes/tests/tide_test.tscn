@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/ui/input_hint.gd" id="input_hint"]
 [ext_resource type="Script" path="res://scripts/tests/tide_test.gd" id="1_test"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://scenes/world/tide_pool.tscn" id="3_pool"]
@@ -203,11 +204,23 @@ theme_override_colors/font_color = Color(0.98, 0.79, 0.6, 1)
 theme_override_font_sizes/font_size = 25
 text = "Tide test"
 
-[node name="Controls" type="Label" parent="HUD/Panel/Rows"]
-text = "A / D  Move     Right Shift  Jump"
+[node name="Controls" type="RichTextLabel" parent="HUD/Panel/Rows"]
+mouse_filter = 2
+texture_filter = 1
+fit_content = true
+scroll_active = false
+autowrap_mode = 0
+script = ExtResource("input_hint")
+prompt_text = "{move} Move    {jump} Jump"
 
-[node name="WaterControls" type="Label" parent="HUD/Panel/Rows"]
-text = "W / S  Swim up or down     R  Reset"
+[node name="WaterControls" type="RichTextLabel" parent="HUD/Panel/Rows"]
+mouse_filter = 2
+texture_filter = 1
+fit_content = true
+scroll_active = false
+autowrap_mode = 0
+script = ExtResource("input_hint")
+prompt_text = "{vertical} Swim up or down    R  Reset"
 
 [node name="TideBadge" parent="HUD" instance=ExtResource("7_badge")]
 unique_name_in_owner = true

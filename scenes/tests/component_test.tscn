@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/ui/input_hint.gd" id="input_hint"]
 [ext_resource type="Script" path="res://scripts/tests/component_test.gd" id="1_room"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://scenes/tests/practice_lamp.tscn" id="3_lamp"]
@@ -383,7 +384,7 @@ position = Vector2(1340, 608)
 [node name="EnemyLabel" parent="RaisedDummy" index="4"]
 offset_top = -60.0
 offset_bottom = -36.0
-text = "Overhead target"
+prompt_text = "Overhead target"
 
 [node name="ReleaseLever" parent="." instance=ExtResource("9_release")]
 position = Vector2(1500, 704)
@@ -394,35 +395,50 @@ tide_controller = NodePath("../TideController")
 
 [node name="Signs" type="Node2D" parent="."]
 
-[node name="CrateControls" type="Label" parent="Signs"]
+[node name="CrateControls" type="RichTextLabel" parent="Signs"]
 offset_left = 604.0
 offset_top = 742.0
 offset_right = 804.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.98, 0.78, 0.58, 1)
-theme_override_font_sizes/font_size = 18
-text = "Hold F + A / D"
+theme_override_colors/default_color = Color(0.98, 0.78, 0.58, 1)
+theme_override_font_sizes/normal_font_size = 18
 horizontal_alignment = 1
+texture_filter = 1
+fit_content = true
+scroll_active = false
+autowrap_mode = 0
+script = ExtResource("input_hint")
+prompt_text = "Hold {grab} + {move}"
 
-[node name="CombatControls" type="Label" parent="Signs"]
+[node name="CombatControls" type="RichTextLabel" parent="Signs"]
 offset_left = 1000.0
 offset_top = 494.0
 offset_right = 1440.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.63, 0.79, 0.76, 1)
-theme_override_font_sizes/font_size = 18
-text = "Shift  Slash    W / S  Aim    Q  Boat hook\nDown-slash the ground dummy to pogo."
+theme_override_colors/default_color = Color(0.63, 0.79, 0.76, 1)
+theme_override_font_sizes/normal_font_size = 18
 horizontal_alignment = 1
+texture_filter = 1
+fit_content = true
+scroll_active = false
+autowrap_mode = 0
+script = ExtResource("input_hint")
+prompt_text = "{slash} Slash    {vertical} Aim    {hook} Boat hook\nDown-slash the ground dummy to pogo."
 
-[node name="SwimControls" type="Label" parent="Signs"]
+[node name="SwimControls" type="RichTextLabel" parent="Signs"]
 offset_left = 2014.0
 offset_top = 609.0
 offset_right = 2318.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.63, 0.79, 0.76, 1)
-theme_override_font_sizes/font_size = 18
-text = "W / S  Swim  ·  Rise to cross"
+theme_override_colors/default_color = Color(0.63, 0.79, 0.76, 1)
+theme_override_font_sizes/normal_font_size = 18
 horizontal_alignment = 1
+texture_filter = 1
+fit_content = true
+scroll_active = false
+autowrap_mode = 0
+script = ExtResource("input_hint")
+prompt_text = "{vertical} Swim up or down · Rise to cross"
 
 [node name="LookoutSign" type="Label" parent="Signs"]
 offset_left = 2732.0
@@ -520,8 +536,14 @@ theme_override_colors/font_color = Color(0.98, 0.78, 0.58, 1)
 theme_override_font_sizes/font_size = 25
 text = "Component test"
 
-[node name="Controls" type="Label" parent="HUD/Panel/Rows"]
-text = "A / D  Move     W  Jump     Space  Sprint"
+[node name="Controls" type="RichTextLabel" parent="HUD/Panel/Rows"]
+mouse_filter = 2
+texture_filter = 1
+fit_content = true
+scroll_active = false
+autowrap_mode = 0
+script = ExtResource("input_hint")
+prompt_text = "{move} Move    {jump} Jump    {sprint} Sprint"
 
 [node name="TestControls" type="Label" parent="HUD/Panel/Rows"]
 text = "H  Test hurt     R  Restart test"

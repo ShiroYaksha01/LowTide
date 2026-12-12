@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/ui/input_hint.gd" id="input_hint"]
 [ext_resource type="PackedScene" path="res://scenes/world/tide_pool.tscn" id="1_pool"]
 [ext_resource type="PackedScene" path="res://scenes/world/tide_lever.tscn" id="2_lever"]
 [ext_resource type="PackedScene" path="res://scenes/world/tide_raft.tscn" id="3_raft"]
@@ -238,15 +239,20 @@ theme_override_font_sizes/font_size = 26
 text = "Cargo bay"
 horizontal_alignment = 1
 
-[node name="CargoControls" type="Label" parent="Signs"]
+[node name="CargoControls" type="RichTextLabel" parent="Signs"]
 offset_left = 1710.0
 offset_top = 334.0
 offset_right = 2104.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.87, 0.77, 0.63, 1)
-theme_override_font_sizes/font_size = 18
-text = "Hold F + A / D to move the crate\nUse it to reach the higher ledge"
+theme_override_colors/default_color = Color(0.87, 0.77, 0.63, 1)
+theme_override_font_sizes/normal_font_size = 18
 horizontal_alignment = 1
+texture_filter = 1
+fit_content = true
+scroll_active = false
+autowrap_mode = 0
+script = ExtResource("input_hint")
+prompt_text = "Hold {grab} + {move} to move the crate\nUse it to reach the higher ledge"
 
 [node name="ParkingSpot" type="Label" parent="Signs"]
 offset_left = 1638.0

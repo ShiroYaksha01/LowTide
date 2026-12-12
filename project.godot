@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 
 WorldState="*res://scripts/state/world_state.gd"
 InputPrompts="*res://scripts/ui/input_prompts.gd"
+RoomTransitions="*res://scripts/world/room_transitions.gd"
 
 [display]
 

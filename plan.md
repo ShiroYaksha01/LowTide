@@ -65,7 +65,7 @@ Keep this file at the root of the repository (or in `docs/`) and update it every
 - [x] LT-017: Build world-state schema and signal contracts · 2026-12-01 to 2026-12-01 · SRENG SOPHEAKANHA
 - [x] LT-019: Graybox R2 hub and two entrances · 2026-12-01 to 2026-12-01 · TAK TOEK
 - [x] LT-014: [Conduct design review and update backlog](docs/LT-014.md) · 2026-12-04 to 2026-12-04 · TEK CHANSETHA
-- [ ] **Milestone: Design reviewed** · 2026-12-04
+- [x] **Milestone: Design reviewed** · 2026-12-04
 
 **December 4 gate disposition, recorded December 6.** LT-014 recorded a Sprint 1 no-go and identified missing tide and R2 graybox evidence, Sana’s independent tide fix, instructor scope approval, and owner-confirmed effort and availability. Nakry and Tek subsequently approved LT-014 and LT-023. [December 6 decision](docs/LT-014.md) · [Approval and follow-up](docs/LT-025.md#decisions-and-changes)
 
@@ -82,25 +82,25 @@ Keep this file at the root of the repository (or in `docs/`) and update it every
 - [ ] LT-029: Implement room transition service and perform first PC export smoke test · 2026-12-08 to 2026-12-08 · SRENG SOPHEAKANHA
 - [x] LT-030: Build R1 tutorial graybox · 2026-12-08 to 2026-12-08 · TAK TOEK
 - [x] LT-032: Create functional placeholder tiles and props · 2026-12-09 to 2026-12-09 · SOK SANA
-- [ ] LT-031: Connect R2 hub graybox to R1/R3 · 2026-12-09 to 2026-12-09 · TAK TOEK
+- [x] LT-031: Connect R2 hub graybox to R1/R3 · 2026-12-09 to 2026-12-09 · TAK TOEK
 - [x] LT-033: Implement tide/interact visual indicators · 2026-12-09 to 2026-12-09 · TEK CHANSETHA
 - [x] LT-024: [Prepare R3 test script and tutorial observation checklist](docs/LT-024.md) · 2026-12-10 to 2026-12-10 · SRENG SOPHEAKANHA
 - [x] LT-020: Graybox R3 tide puzzle geometry · 2026-12-10 to 2026-12-10 · TAK TOEK
-- [ ] LT-025: [Weekly review and risk log](docs/LT-025.md) · 2026-12-11 to 2026-12-11 · TEK CHANSETHA
+- [x] LT-025: [Weekly review and risk log](docs/LT-025.md) · 2026-12-11 to 2026-12-11 · TEK CHANSETHA
 - [x] LT-037: Implement two-position floating platform · 2026-12-14 to 2026-12-14 · TANG NAKRY
-- [ ] LT-039: Implement checkpoint storage and player-triggered hazard/reset respawn · 2026-12-14 to 2026-12-14 · SRENG SOPHEAKANHA
+- [x] LT-039: Implement checkpoint storage and player-triggered hazard/reset respawn · 2026-12-14 to 2026-12-14 · SRENG SOPHEAKANHA
 - [ ] LT-043: Integrate R1–R3 early visuals · 2026-12-14 to 2026-12-14 · SOK SANA
-- [ ] LT-038: Add tide-switch collision/softlock guards · 2026-12-15 to 2026-12-15 · SOK SANA
+- [x] LT-038: Add tide-switch collision/softlock guards · 2026-12-15 to 2026-12-15 · SOK SANA
 - [ ] LT-040: Implement room entry state rules · 2026-12-15 to 2026-12-15 · SRENG SOPHEAKANHA
-- [ ] LT-041: Build R3 Rising Platform room · 2026-12-15 to 2026-12-15 · TAK TOEK
-- [ ] LT-044: Add checkpoint and interaction icon feedback · 2026-12-15 to 2026-12-15 · TEK CHANSETHA
+- [x] LT-041: Build R3 Rising Platform room · 2026-12-15 to 2026-12-15 · TAK TOEK
+- [x] LT-044: Add checkpoint and interaction icon feedback · 2026-12-15 to 2026-12-15 · TEK CHANSETHA
 - [ ] LT-042: Assemble and fix first puzzle playthrough · 2026-12-16 to 2026-12-16 · TAK TOEK
-- [ ] LT-021: Create minimum viable art/style guide · 2026-12-16 to 2026-12-16 · TANG NAKRY
-- [ ] LT-022: Define sound/UI feedback requirements · 2026-12-16 to 2026-12-16 · SOK SANA
-- [ ] LT-034: Run R3 tutorial playtest and capture issues · 2026-12-17 to 2026-12-17 · SOK SANA
+- [x] LT-021: Create minimum viable art/style guide · 2026-12-16 to 2026-12-16 · TANG NAKRY
+- [x] LT-022: Define sound/UI feedback requirements · 2026-12-16 to 2026-12-16 · SOK SANA
+- [x] LT-034: Run R3 tutorial playtest and capture issues · 2026-12-17 to 2026-12-17 · SOK SANA
 - [ ] LT-036: Sprint 1 review and progress update · 2026-12-18 to 2026-12-18 · TEK CHANSETHA
-- [ ] LT-035: Review acceptance criteria and reprioritize defects · 2026-12-21 to 2026-12-21 · TANG NAKRY
-- [ ] **Milestone: Core mechanics demonstration** · 2026-12-11
+- [x] LT-035: Review acceptance criteria and reprioritize defects · 2026-12-21 to 2026-12-21 · TANG NAKRY
+- [x] **Milestone: Core mechanics demonstration** · 2026-12-11
 - [ ] **Milestone: Sprint 1 review** · 2026-12-18
 
 ## 4. Sprint 2 (weeks 5–6, 2026-12-21 to 2027-01-04; development ends Dec 31, closeout Jan 4)
@@ -109,7 +109,7 @@ Keep this file at the root of the repository (or in `docs/`) and update it every
 - [ ] LT-050: Build reusable switches and conditional gates · 2026-12-21 to 2026-12-21 · TEK CHANSETHA
 - [ ] LT-045: Specify R4/R5 acceptance and logic paths · 2026-12-22 to 2026-12-22 · SRENG SOPHEAKANHA
 - [ ] LT-049: Implement Diving Bell water access checks · 2026-12-22 to 2026-12-22 · SOK SANA
-- [ ] LT-055: Add switch/gate feedback cues · 2026-12-22 to 2026-12-22 · TEK CHANSETHA
+- [x] LT-055: Add switch/gate feedback cues · 2026-12-22 to 2026-12-22 · TEK CHANSETHA
 - [ ] LT-051: Persist puzzle flags across room transitions · 2026-12-23 to 2026-12-23 · SRENG SOPHEAKANHA
 - [ ] LT-046: Review capacity, risk triggers and blockers · 2026-12-23 to 2026-12-23 · TEK CHANSETHA
 - [ ] LT-052: Graybox R4 lower and upper routes · 2026-12-23 to 2026-12-23 · TAK TOEK

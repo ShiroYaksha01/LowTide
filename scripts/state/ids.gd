@@ -26,6 +26,8 @@ const SPAWN_FROM_R7 := &"from_r7"
 
 # Flags. All are permanent for the session.
 const R3_LEVER_RELEASED := &"r3.release_lever.released"
+const R3_HANDLE_COLLECTED := &"r3.lift_handle.collected"
+const R3_HANDLE_INSTALLED := &"r3.lift_handle.installed"
 const R4_SWITCH_LOW := &"r4.switch_low.activated"
 const R4_SWITCH_HIGH := &"r4.switch_high.activated"
 const R7_SWITCH_A := &"r7.switch_a.activated"

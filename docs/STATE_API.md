@@ -104,7 +104,7 @@ Add new IDs to `ids.gd` and this table in the same pull request.
 | `R7_SWITCH_C` | `r7.switch_c.activated` | R7 SW3, Diving Bell route |
 | `ENDING_TRIGGERED` | `game.ending.triggered` | Engine completion interaction |
 
-The box, brass handle, socket and Tide Sigil are optional in the GDD and have no IDs. Earlier IDs for them were removed in v0.2.
+The LT-020 workshop uses `Ids.R3_HANDLE_COLLECTED` for the opened maintenance chest and `Ids.R3_HANDLE_INSTALLED` for the repaired socket. The movable box resets on room entry.
 
 Rooms are `r1`–`r7`. Checkpoints use spawn `checkpoint`: R1 start, then CP1 in R2, CP2 in R5 and CP3 in R6. Door spawns are `from_<room>`.
 

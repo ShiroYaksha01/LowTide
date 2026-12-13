@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/ui/input_hint.gd" id="1_hint"]
+
 [sub_resource type="StyleBoxFlat" id="PromptCard"]
 content_margin_left = 8.0
 content_margin_top = 4.0
@@ -17,7 +19,13 @@ z_index = 5
 mouse_filter = 2
 theme_override_styles/panel = SubResource("PromptCard")
 
-[node name="Text" type="Label" parent="."]
+[node name="Text" type="RichTextLabel" parent="."]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.94, 0.8, 1)
-theme_override_font_sizes/font_size = 18
+mouse_filter = 2
+texture_filter = 1
+theme_override_colors/default_color = Color(1, 0.94, 0.8, 1)
+theme_override_font_sizes/normal_font_size = 18
+fit_content = true
+scroll_active = false
+autowrap_mode = 0
+script = ExtResource("1_hint")

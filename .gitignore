@@ -1,3 +1,29 @@
-# Godot 4+ specific ignores
+# Godot cache, generated builds and export credentials
 .godot/
 /android/
+/build/
+/exports/
+/export_credentials.cfg
+
+# Install these add-ons locally before importing the project (see README.md).
+/addons/godot_ai/
+/addons/godot_omni/
+/addons/gut/
+
+# Local Python tooling and environment secrets
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+
+# Local AI assistant workspaces
+/.agent/
+/.agents/
+/.codex/
+
+# OS metadata
+.DS_Store
+Thumbs.db
+Desktop.ini

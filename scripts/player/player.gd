@@ -3,6 +3,7 @@ extends CharacterBody2D
 signal target_hit(target: Area2D, pogo: bool)
 
 const Pushable = preload("res://scripts/player/pushable_body.gd")
+const InputHint = preload("res://scripts/ui/input_hint.gd")
 const SWIM_SURFACE_DEPTH := 48.0
 const SWIM_VISUAL_SPEED := 320.0
 
@@ -30,6 +31,7 @@ const SWIM_VISUAL_SPEED := 320.0
 @onready var _grab_prompt: PanelContainer = $GrabPrompt
 
 var _action: StringName = &""
+var _transition_locked := false
 var _attack_queued := false
 var _swing_resolved := false
 var _slash_started := false
@@ -44,8 +46,13 @@ var _interaction: Interactable
 var _held_body: Pushable
 
 
+func set_transition_locked(locked: bool) -> void:
+	_transition_locked = locked
+	_attack_queued = false
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"player_hook"):
+	if not _transition_locked and event.is_action_pressed(&"player_hook"):
 		_attack_queued = true
 
 
@@ -61,6 +68,8 @@ func _process(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _transition_locked:
+		return
 	var move := Input.get_axis(&"player_left", &"player_right")
 	var up := Input.is_action_pressed(&"player_up")
 	var down := Input.is_action_pressed(&"player_down")
@@ -228,6 +237,8 @@ func _move_held_body(move: float, delta: float) -> void:
 		return
 
 	var crate_side := signf(_held_body.global_position.x - global_position.x)
+	if _held_body.push_on_grab and is_zero_approx(move):
+		move = crate_side
 	_face(crate_side)
 	velocity.x = _held_body.slide_by(move * grab_speed * delta) / delta
 	if is_zero_approx(velocity.x):
@@ -280,19 +291,21 @@ func _update_interaction_prompts() -> void:
 	var interactable := _find_interactable()
 	_interact_prompt.visible = interactable != null
 	if interactable != null:
-		_place_prompt(_interact_prompt, interactable, interactable.prompt_height, "[E] " + interactable.prompt)
+		_place_prompt(_interact_prompt, interactable, interactable.prompt_height, "{interact} " + interactable.prompt)
 
 	var crate := _get_grab_target()
 	_grab_prompt.visible = crate != null
 	if crate != null:
-		_place_prompt(_grab_prompt, crate, crate.prompt_height, "[F] Grab")
+		var prompt := "Hold {grab} to push" if crate.push_on_grab else "{grab} Grab"
+		_place_prompt(_grab_prompt, crate, crate.prompt_height, prompt)
 
 
 func _place_prompt(card: PanelContainer, target: Node2D, height: float, text: String) -> void:
-	var label: Label = card.get_node(^"Text")
-	if label.text != text:
-		label.text = text
-		card.size = card.get_combined_minimum_size()
+	var label: InputHint = card.get_node(^"Text")
+	label.prompt_text = text
+	var minimum_size := card.get_combined_minimum_size()
+	if card.size != minimum_size:
+		card.size = minimum_size
 	card.global_position = target.global_position - Vector2(card.size.x * 0.5, height + card.size.y)
 
 

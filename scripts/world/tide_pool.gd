@@ -41,6 +41,13 @@ func _ready() -> void:
 	set_physics_process(false)
 
 
+## Apply the arrival state without starting a gameplay tide change.
+func initialize_tide(tide: GameTypes.Tide) -> void:
+	_high_tide = tide == GameTypes.Tide.HIGH
+	set_physics_process(false)
+	_fit_water(high_depth if _high_tide else low_depth)
+
+
 func get_surface_y() -> float:
 	return to_global(Vector2(0.0, -_depth)).y
 

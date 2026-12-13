@@ -1,0 +1,858 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/input_hint.gd" id="input_hint"]
+[ext_resource type="PackedScene" path="res://scenes/components/graybox_platform.tscn" id="1_platform"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+
+[ext_resource type="PackedScene" path="res://scenes/interactables/chest.tscn" id="3_chest"]
+[ext_resource type="PackedScene" path="res://scenes/props/checkpoint_lamp.tscn" id="4_lamp"]
+[ext_resource type="Script" path="res://scripts/world/room_spawn.gd" id="6_spawn"]
+[ext_resource type="Script" path="res://scripts/world/respawn_zone.gd" id="7_respawn"]
+
+[sub_resource type="RectangleShape2D" id="OutOfBoundsShape"]
+size = Vector2(1800, 160)
+
+[sub_resource type="RectangleShape2D" id="AnchorReach"]
+size = Vector2(52, 60)
+
+[sub_resource type="GDScript" id="GateAnchor"]
+script/source = "extends Interactable
+
+func can_interact() -> bool:
+	return WorldState.has_ability(Ids.DIVING_BELL)
+
+func _on_interact() -> void:
+	WorldState.tide = GameTypes.Tide.LOW if WorldState.tide == GameTypes.Tide.HIGH else GameTypes.Tide.HIGH
+"
+
+[sub_resource type="GDScript" id="OakDoor"]
+script/source = "@tool
+extends Node2D
+
+func _draw() -> void:
+	var spring := Vector2(0, -78)
+	var stone := [Color(\"59666a\"), Color(\"48575c\"), Color(\"627074\")]
+	var boards := [Color(\"97603d\"), Color(\"805034\"), Color(\"8a5735\")]
+	var iron := Color(\"303232\")
+	# Stone surround with separate arch blocks and a deeper keystone.
+	draw_rect(Rect2(-46, -78, 92, 78), Color(\"1e282c\"))
+	draw_arc(spring, 40, PI, TAU, 28, Color(\"1e282c\"), 15)
+	for i in 9:
+		var a := PI + i * PI / 9
+		draw_arc(spring, 40, a + 0.026, a + PI / 9 - 0.026, 5, stone[i % 3], 18 if i == 4 else 13)
+	for i in 4:
+		for x in [-47, 34]:
+			draw_rect(Rect2(x, -78 + 20 * i, 13, 18), stone[(i + int(x > 0)) % 3])
+	# Top edges of the planks follow the inner arch.
+	for i in 6:
+		var x := -30 + i * 10
+		var y := -78 - sqrt(900.0 - (x + 5) * (x + 5))
+		draw_rect(Rect2(x, y, 9, -y - 4), boards[i % 3])
+		draw_line(Vector2(x, y), Vector2(x, -5), Color(\"ac794f\"))
+	for y in [-74, -23]:
+		draw_rect(Rect2(-31, y, 52, 7), iron)
+		for x in [-25, 13]:
+			draw_circle(Vector2(x, y + 3), 1.6, Color(\"ada588\"))
+	draw_circle(Vector2(17, -51), 5, iron)
+	draw_arc(Vector2(17, -45), 5, 0, TAU, 12, Color(\"c3a66e\"), 2)
+	draw_rect(Rect2(-49, -4, 98, 4), Color(\"85908a\"))
+"
+
+[sub_resource type="GDScript" id="JumpGuide"]
+script/source = "@tool
+extends Node2D
+
+@export var end := Vector2(100, 0):
+	set(value):
+		end = value
+		queue_redraw()
+@export var lift := 40.0:
+	set(value):
+		lift = value
+		queue_redraw()
+
+func _draw() -> void:
+	var ink := Color(1, 0.8, 0.47, 0.85)
+	var curve := Curve2D.new()
+	curve.add_point(Vector2.ZERO, Vector2.ZERO, Vector2(end.x * 0.2, minf(end.y, 0) - lift))
+	curve.add_point(end, Vector2(-end.x * 0.35, -lift))
+	var length := curve.get_baked_length()
+	for d in range(0, int(length) - 8, 13):
+		draw_line(curve.sample_baked(d), curve.sample_baked(d + 7), ink, 2.5, true)
+	var tip := (end - curve.sample_baked(length - 6)).normalized() * 11
+	draw_polyline(PackedVector2Array([end - tip.rotated(0.6), end, end - tip.rotated(-0.6)]), ink, 2.5, true)
+"
+
+[sub_resource type="StyleBoxFlat" id="Wayfinding"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 5.0
+bg_color = Color(0.09, 0.16, 0.19, 1)
+border_width_bottom = 2
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_color = Color(0.56, 0.56, 0.5, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="GDScript" id="RoomScript"]
+script/source = "extends \"res://scripts/rooms/shallows_room.gd\"
+
+@onready var gate: StaticBody2D = $GateR6
+
+func _ready() -> void:
+	super._ready()
+	WorldState.state_reset.connect(_refresh_chest)
+	_refresh_chest()
+	$Chest/Hint.hide()
+	$Chest.activated.connect(on_chest_opened)
+	$R3Zone.collision_mask = player.collision_layer
+	$R6Exit.collision_mask = player.collision_layer
+	$R6Exit.body_entered.connect(on_r6_entered)
+	WorldState.ability_gained.connect(refresh_gate.unbind(1))
+	WorldState.tide_changed.connect(refresh_gate.unbind(1))
+	WorldState.state_reset.connect(refresh_gate)
+	refresh_gate()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not player.is_on_floor() or not event.is_action_pressed(&\"player_interact\"):
+		return
+	if $R3Zone.overlaps_body(player):
+		RoomTransitions.go_to(Ids.R3, Ids.SPAWN_FROM_R2)
+	elif player.position.distance_to($Spawns/from_r1.position) < 52:
+		RoomTransitions.go_to(Ids.R1, Ids.SPAWN_FROM_R2)
+
+func on_chest_opened() -> void:
+	hub_chest_opened = true
+
+func _refresh_chest() -> void:
+	if hub_chest_opened:
+		$Chest.set_opened()
+	else:
+		$Chest.used = false
+		$Chest/Lid.rotation = 0.0
+
+func refresh_gate() -> void:
+	var high := WorldState.tide == GameTypes.Tide.HIGH
+	$TideAnchorMarker.prompt = \"Lower tide\" if high else \"Raise tide\"
+	# The dock stays dry. Move the skiff with the surface below it.
+	$Geometry/BoatRoute.visible = not high
+	$Water.position.y = 720 if high else 750
+	$Water.scale.y = 84.0 / 54.0 if high else 1.0
+	$Boat.position.y = $Water.position.y + 24
+	var open := Rules.can_depart_r2_to_r6()
+	gate.set_deferred(\"collision_layer\", 0 if open else 1)
+	gate.visible = not open
+	var requirements: PackedStringArray = []
+	if not WorldState.has_ability(Ids.DIVING_BELL):
+		requirements.append(\"Diving Bell\")
+	if WorldState.tide != GameTypes.Tide.HIGH:
+		requirements.append(\"High Tide\")
+	var status := \"Passage open →\" if open else \"Requires \" + \" + \".join(requirements)
+	$R6Marker.text = \"R6 · Drowned Conduit\\n\" + status
+
+func on_r6_entered(body: Node2D) -> void:
+	if body == player and Rules.can_depart_r2_to_r6():
+		print(\"Reached the R6 Drowned Conduit entrance.\")
+"
+
+[node name="R2ShallowsHub" type="Node2D" node_paths=PackedStringArray("player", "spawns")]
+script = SubResource("RoomScript")
+player = NodePath("Player")
+spawns = NodePath("Spawns")
+
+[node name="JumpHints" type="Node2D" parent="."]
+z_index = -1
+
+[node name="RoofToLedge" type="Node2D" parent="JumpHints"]
+position = Vector2(301, 453)
+script = SubResource("JumpGuide")
+end = Vector2(78, -24)
+lift = 40.0
+
+[node name="LedgeToLanding" type="Node2D" parent="JumpHints"]
+position = Vector2(396, 429)
+script = SubResource("JumpGuide")
+end = Vector2(57, -88)
+lift = 34.0
+
+[node name="LandingToGallery" type="Node2D" parent="JumpHints"]
+position = Vector2(474, 341)
+script = SubResource("JumpGuide")
+end = Vector2(59, -91)
+lift = 41.0
+
+[node name="BridgeGap" type="Node2D" parent="JumpHints"]
+position = Vector2(1015, 251)
+script = SubResource("JumpGuide")
+end = Vector2(102, 0)
+lift = 51.0
+
+[node name="Spawns" type="Node2D" parent="."]
+
+[node name="from_r4" type="Marker2D" parent="Spawns"]
+position = Vector2(1162, 700)
+script = ExtResource("6_spawn")
+
+[node name="checkpoint" type="Marker2D" parent="Spawns"]
+position = Vector2(622, 699)
+script = ExtResource("6_spawn")
+
+[node name="from_r1" type="Marker2D" parent="Spawns"]
+position = Vector2(84, 700)
+script = ExtResource("6_spawn")
+
+[node name="from_r3" type="Marker2D" parent="Spawns"]
+position = Vector2(1390, 262)
+script = ExtResource("6_spawn")
+
+[node name="Backdrop" type="Polygon2D" parent="."]
+z_index = -10
+position = Vector2(0, 0)
+color = Color(0.055, 0.09, 0.105, 1)
+polygon = PackedVector2Array(0, 0, 1465, 0, 1465, 819, 0, 819)
+
+[node name="ViewpointOpening" type="Node2D" parent="."]
+position = Vector2(37, 118)
+z_index = -5
+
+[node name="LighthouseView" type="Node2D" parent="ViewpointOpening"]
+
+[node name="Sky" type="Polygon2D" parent="ViewpointOpening/LighthouseView"]
+polygon = PackedVector2Array(292, 186, 292, 68, 282, 42, 258, 22, 223, 7, 184, 0, 108, 0, 69, 7, 34, 22, 10, 42, 0, 68, 0, 186)
+vertex_colors = PackedColorArray(0.208, 0.369, 0.396, 1.0, 0.125, 0.267, 0.322, 1.0, 0.102, 0.224, 0.278, 1.0, 0.078, 0.192, 0.231, 1.0, 0.063, 0.169, 0.208, 1.0, 0.051, 0.145, 0.188, 1.0, 0.051, 0.145, 0.188, 1.0, 0.063, 0.169, 0.208, 1.0, 0.078, 0.192, 0.231, 1.0, 0.102, 0.224, 0.278, 1.0, 0.125, 0.267, 0.322, 1.0, 0.208, 0.369, 0.396, 1.0)
+
+[node name="Headland" type="Polygon2D" parent="ViewpointOpening/LighthouseView"]
+polygon = PackedVector2Array(292, 111, 257, 105, 235, 112, 199, 106, 158, 105, 115, 114, 77, 108, 53, 100, 22, 103, 0, 95, 0, 144, 292, 144)
+color = Color(0.098, 0.224, 0.263, 1.0)
+
+[node name="Harbour" type="Polygon2D" parent="ViewpointOpening/LighthouseView"]
+polygon = PackedVector2Array(292, 126, 0, 126, 0, 186, 292, 186)
+vertex_colors = PackedColorArray(0.102, 0.231, 0.275, 1.0, 0.102, 0.231, 0.275, 1.0, 0.043, 0.118, 0.157, 1.0, 0.043, 0.118, 0.157, 1.0)
+
+[node name="Reef" type="Polygon2D" parent="ViewpointOpening/LighthouseView"]
+polygon = PackedVector2Array(292, 141, 247, 135, 186, 139, 154, 132, 139, 125, 107, 114, 82, 113, 26, 126, 0, 127, 0, 146, 292, 146)
+color = Color(0.063, 0.176, 0.224, 1.0)
+
+[node name="Tower" type="Polygon2D" parent="ViewpointOpening/LighthouseView"]
+polygon = PackedVector2Array(116, 123, 109, 65, 91, 65, 83, 123)
+color = Color(0.071, 0.176, 0.227, 1.0)
+
+[node name="Stripe" type="Polygon2D" parent="ViewpointOpening/LighthouseView"]
+polygon = PackedVector2Array(112, 91, 110, 78, 89, 78, 87, 91)
+color = Color(0.059, 0.153, 0.196, 1.0)
+
+[node name="ShadedFace" type="Polygon2D" parent="ViewpointOpening/LighthouseView"]
+polygon = PackedVector2Array(99, 66, 91, 66, 83, 124, 96, 124)
+color = Color(0.039, 0.125, 0.161, 0.769)
+
+[node name="Porthole" type="Polygon2D" parent="ViewpointOpening/LighthouseView"]
+polygon = PackedVector2Array(105, 99, 100, 99, 100, 109, 105, 109)
+color = Color(0.153, 0.267, 0.29, 1.0)
+
+[node name="Gallery" type="Polygon2D" parent="ViewpointOpening/LighthouseView"]
+polygon = PackedVector2Array(116, 62, 84, 62, 91, 70, 109, 70)
+color = Color(0.043, 0.125, 0.165, 1.0)
+
+[node name="Lantern" type="Polygon2D" parent="ViewpointOpening/LighthouseView"]
+polygon = PackedVector2Array(111, 45, 89, 45, 89, 62, 111, 62)
+color = Color(0.043, 0.106, 0.141, 1.0)
+
+[node name="Beam" type="Polygon2D" parent="ViewpointOpening/LighthouseView"]
+polygon = PackedVector2Array(214, 33, 108, 49, 108, 58, 214, 79)
+vertex_colors = PackedColorArray(0.937, 0.718, 0.337, 0.0, 0.965, 0.694, 0.325, 0.651, 1.0, 0.776, 0.471, 0.651, 0.914, 0.69, 0.322, 0.0)
+
+[node name="Light" type="Polygon2D" parent="ViewpointOpening/LighthouseView"]
+polygon = PackedVector2Array(108, 48, 93, 48, 93, 59, 108, 59)
+color = Color(0.875, 0.631, 0.345, 1.0)
+
+[node name="Core" type="Polygon2D" parent="ViewpointOpening/LighthouseView"]
+polygon = PackedVector2Array(106, 49, 100, 49, 100, 58, 106, 58)
+color = Color(1.0, 0.898, 0.639, 1.0)
+
+[node name="Roof" type="Polygon2D" parent="ViewpointOpening/LighthouseView"]
+polygon = PackedVector2Array(116, 46, 100, 33, 84, 46)
+color = Color(0.043, 0.106, 0.141, 1.0)
+
+[node name="Finial" type="Line2D" parent="ViewpointOpening/LighthouseView"]
+points = PackedVector2Array(100, 34, 100, 26)
+width = 3.0
+default_color = Color(0.043, 0.106, 0.141, 1.0)
+
+[node name="NearRocks" type="Polygon2D" parent="ViewpointOpening/LighthouseView"]
+polygon = PackedVector2Array(182, 148, 141, 130, 128, 130, 113, 114, 92, 119, 83, 113, 37, 127, 0, 130, 0, 152, 174, 152)
+color = Color(0.043, 0.133, 0.18, 1.0)
+
+[node name="Gull" type="Line2D" parent="ViewpointOpening/LighthouseView"]
+points = PackedVector2Array(220, 37, 212, 40, 208, 45, 204, 40, 195, 37)
+width = 2.0
+default_color = Color(0.055, 0.145, 0.18, 1.0)
+
+[node name="Gull2" type="Line2D" parent="ViewpointOpening/LighthouseView"]
+points = PackedVector2Array(190, 49, 184, 53, 178, 49)
+width = 2.0
+default_color = Color(0.055, 0.145, 0.18, 1.0)
+
+[node name="Frame" type="Line2D" parent="ViewpointOpening/LighthouseView"]
+points = PackedVector2Array(292, 186, 292, 68, 282, 42, 258, 22, 223, 7, 184, 0, 108, 0, 69, 7, 34, 22, 10, 42, 0, 68, 0, 186)
+width = 13.0
+default_color = Color(0.149, 0.231, 0.263, 1.0)
+
+[node name="InnerRim" type="Line2D" parent="ViewpointOpening/LighthouseView"]
+points = PackedVector2Array(280, 185, 280, 70, 270, 45, 248, 26, 220, 14, 182, 7, 110, 7, 72, 14, 44, 26, 22, 45, 12, 70, 12, 185)
+width = 4.0
+default_color = Color(0.051, 0.133, 0.165, 1.0)
+
+[node name="Keystone" type="Polygon2D" parent="ViewpointOpening/LighthouseView"]
+polygon = PackedVector2Array(157, -9, 135, -9, 135, 10, 157, 10)
+color = Color(0.263, 0.325, 0.341, 1.0)
+
+[node name="Sill" type="Polygon2D" parent="ViewpointOpening/LighthouseView"]
+polygon = PackedVector2Array(304, 178, -12, 178, -12, 188, 304, 188)
+color = Color(0.212, 0.278, 0.294, 1.0)
+
+[node name="Rail" type="Line2D" parent="ViewpointOpening"]
+position = Vector2(0, 186)
+points = PackedVector2Array(18, 0, 18, -42, 79, -42, 79, 0, 79, -42, 140, -42, 140, 0, 140, -42, 202, -42, 202, 0, 202, -42, 263, -42, 263, 0)
+width = 5.0
+default_color = Color(0.192, 0.282, 0.306, 1.0)
+
+[node name="Handrail" type="Line2D" parent="ViewpointOpening"]
+position = Vector2(0, 186)
+points = PackedVector2Array(13, -43, 268, -43)
+width = 4.0
+default_color = Color(0.314, 0.396, 0.416, 1.0)
+
+[node name="TicketBooth" type="Polygon2D" parent="."]
+z_index = -4
+position = Vector2(178, 480)
+color = Color(0.14, 0.17, 0.18, 1)
+polygon = PackedVector2Array(0, 0, 259, 0, 259, 220, 0, 220)
+
+[node name="LifeRing" type="Line2D" parent="TicketBooth"]
+z_index = 1
+points = PackedVector2Array(242, 68, 255, 74, 261, 87, 255, 100, 242, 106, 229, 100, 223, 87, 229, 74, 242, 68)
+width = 8.0
+default_color = Color(0.733, 0.525, 0.38, 1.0)
+
+[node name="RingBand" type="Line2D" parent="TicketBooth"]
+z_index = 1
+points = PackedVector2Array(242, 64, 242, 73)
+width = 7.0
+default_color = Color(0.937, 0.878, 0.722, 1.0)
+
+[node name="LowerBand" type="Line2D" parent="TicketBooth"]
+z_index = 1
+points = PackedVector2Array(242, 101, 242, 111)
+width = 7.0
+default_color = Color(0.937, 0.878, 0.722, 1.0)
+
+[node name="BoothFrame" type="Line2D" parent="TicketBooth"]
+points = PackedVector2Array(12, 220, 12, 9, 246, 9, 246, 220)
+width = 10.0
+default_color = Color(0.243, 0.314, 0.329, 1.0)
+
+[node name="Awning" type="Polygon2D" parent="TicketBooth"]
+polygon = PackedVector2Array(-6, -10, 260, -10, 278, 20, -22, 20)
+color = Color(0.341, 0.278, 0.322, 1.0)
+
+[node name="RoofSeams" type="Line2D" parent="TicketBooth"]
+points = PackedVector2Array(-10, 18, 6, -6, 43, -6, 32, 18, 43, -6, 78, -6, 72, 18, 78, -6, 115, -6, 113, 18, 115, -6, 149, -6, 152, 18, 149, -6, 186, -6, 192, 18, 186, -6, 222, -6, 232, 18, 222, -6, 255, -6, 269, 18)
+width = 4.0
+default_color = Color(0.255, 0.243, 0.286, 1.0)
+
+[node name="Trim" type="Line2D" parent="TicketBooth"]
+points = PackedVector2Array(-22, 21, 278, 21)
+width = 4.0
+default_color = Color(0.561, 0.447, 0.455, 1.0)
+
+[node name="TicketWindow" type="Polygon2D" parent="."]
+z_index = -3
+position = Vector2(278, 570)
+color = Color(0.07, 0.10, 0.11, 1)
+polygon = PackedVector2Array(0, 0, 92, 0, 92, 68, 0, 68)
+
+[node name="Shutter" type="Polygon2D" parent="TicketWindow"]
+polygon = PackedVector2Array(28, 3, 64, 3, 64, 26, 28, 26)
+color = Color(0.471, 0.38, 0.247, 1.0)
+
+[node name="Till" type="Polygon2D" parent="TicketWindow"]
+polygon = PackedVector2Array(32, 47, 60, 47, 60, 64, 32, 64)
+color = Color(0.392, 0.318, 0.235, 1.0)
+
+[node name="Counter" type="Line2D" parent="TicketWindow"]
+points = PackedVector2Array(0, 67, 0, 0, 92, 0, 92, 67)
+width = 4.0
+default_color = Color(0.451, 0.431, 0.357, 1.0)
+
+[node name="R1Door" type="Node2D" parent="."]
+z_index = -2
+position = Vector2(84, 700)
+
+[node name="StoneArch" type="Node2D" parent="R1Door"]
+script = SubResource("OakDoor")
+
+[node name="R3Door" type="Node2D" parent="."]
+z_index = -2
+position = Vector2(1382, 262)
+
+[node name="StoneArch" type="Node2D" parent="R3Door"]
+script = SubResource("OakDoor")
+
+[node name="R6Door" type="Polygon2D" parent="."]
+z_index = -2
+position = Vector2(1353, 582)
+color = Color(0.06, 0.13, 0.17, 1)
+polygon = PackedVector2Array(0, 0, 92, 0, 92, 118, 0, 118)
+
+[node name="Water" type="Polygon2D" parent="."]
+z_index = -4
+position = Vector2(10, 750)
+color = Color(0.09, 0.27, 0.30, 1)
+polygon = PackedVector2Array(0, 0, 1444, 0, 1444, 54, 0, 54)
+
+[node name="Surface" type="Line2D" parent="Water"]
+points = PackedVector2Array(0, 0, 1444, 0)
+width = 2.0
+default_color = Color(0.2, 0.49, 0.502, 1.0)
+
+[node name="DockPost1" type="Polygon2D" parent="."]
+z_index = -2
+position = Vector2(976, 707)
+color = Color(0.20, 0.25, 0.26, 1)
+polygon = PackedVector2Array(0, 0, 17, 0, 17, 56, 0, 56)
+
+[node name="DockPost2" type="Polygon2D" parent="."]
+z_index = -2
+position = Vector2(1090, 707)
+color = Color(0.20, 0.25, 0.26, 1)
+polygon = PackedVector2Array(0, 0, 17, 0, 17, 56, 0, 56)
+
+[node name="DockPost3" type="Polygon2D" parent="."]
+z_index = -2
+position = Vector2(1202, 707)
+color = Color(0.20, 0.25, 0.26, 1)
+polygon = PackedVector2Array(0, 0, 17, 0, 17, 56, 0, 56)
+
+[node name="DockPost4" type="Polygon2D" parent="."]
+z_index = -2
+position = Vector2(1314, 707)
+color = Color(0.20, 0.25, 0.26, 1)
+polygon = PackedVector2Array(0, 0, 17, 0, 17, 56, 0, 56)
+
+[node name="DockPost5" type="Polygon2D" parent="."]
+z_index = -2
+position = Vector2(1417, 707)
+color = Color(0.20, 0.25, 0.26, 1)
+polygon = PackedVector2Array(0, 0, 17, 0, 17, 56, 0, 56)
+
+[node name="DockBrace" type="Line2D" parent="DockPost5"]
+points = PackedVector2Array(-324, 43, -267, 2, -212, 43, -156, 2, -99, 43, -45, 2, 7, 43)
+width = 7.0
+default_color = Color(0.176, 0.259, 0.275, 1.0)
+
+[node name="Boat" type="Polygon2D" parent="."]
+z_index = -2
+position = Vector2(104, 774)
+color = Color(0.62, 0.49, 0.34, 1)
+polygon = PackedVector2Array(-65, -4, 65, -4, 53, 14, -53, 14)
+
+[node name="Gunwale" type="Line2D" parent="Boat"]
+points = PackedVector2Array(-65, -4, -41, 1, 41, 1, 65, -4)
+width = 4.0
+default_color = Color(0.898, 0.722, 0.471, 1.0)
+
+[node name="Keel" type="Line2D" parent="Boat"]
+points = PackedVector2Array(-57, 9, 57, 9)
+width = 4.0
+default_color = Color(0.329, 0.263, 0.224, 1.0)
+
+[node name="Geometry" type="Node2D" parent="."]
+
+[node name="BoatRoute" type="Label" parent="Geometry"]
+offset_left = 34.0
+offset_top = 719.0
+offset_right = 188.0
+theme_override_colors/font_color = Color(1.0, 0.863, 0.596, 1.0)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("Wayfinding")
+text = "Boat from R4"
+horizontal_alignment = 1
+
+[node name="LowerFloor" parent="Geometry" instance=ExtResource("1_platform")]
+position = Vector2(10, 700)
+block_size = Vector2(948, 15)
+
+[node name="DockFloor" parent="Geometry" instance=ExtResource("1_platform")]
+position = Vector2(958, 700)
+block_size = Vector2(496, 15)
+
+[node name="Rail" type="Line2D" parent="Geometry/DockFloor"]
+z_index = -1
+points = PackedVector2Array(39, 0, 39, -42, 117, -42, 117, 0, 117, -42, 194, -42, 194, 0, 194, -42, 272, -42, 272, 0, 272, -42, 350, -42, 350, 0)
+width = 5.0
+default_color = Color(0.192, 0.282, 0.306, 1.0)
+
+[node name="Handrail" type="Line2D" parent="Geometry/DockFloor"]
+z_index = -1
+points = PackedVector2Array(34, -43, 355, -43)
+width = 4.0
+default_color = Color(0.314, 0.396, 0.416, 1.0)
+
+[node name="LeftWall" parent="Geometry" instance=ExtResource("1_platform")]
+position = Vector2(0, 0)
+block_size = Vector2(10, 715)
+
+[node name="RightWall" parent="Geometry" instance=ExtResource("1_platform")]
+position = Vector2(1454, 0)
+block_size = Vector2(11, 715)
+
+[node name="Crate" parent="Geometry" instance=ExtResource("1_platform")]
+position = Vector2(232, 660)
+block_size = Vector2(39, 40)
+one_way = true
+
+[node name="CrossBrace" type="Line2D" parent="Geometry/Crate"]
+points = PackedVector2Array(5, 34, 34, 6, 34, 34, 5, 6)
+width = 3.0
+default_color = Color(0.518, 0.576, 0.584, 1.0)
+
+[node name="LandingEdge" type="Line2D" parent="Geometry/Crate"]
+points = PackedVector2Array(0, 2, 39, 2)
+width = 4.0
+default_color = Color(0.945, 0.749, 0.471, 1.0)
+
+[node name="TicketCounter" parent="Geometry" instance=ExtResource("1_platform")]
+position = Vector2(272, 639)
+block_size = Vector2(108, 10)
+one_way = true
+
+[node name="LandingEdge" type="Line2D" parent="Geometry/TicketCounter"]
+points = PackedVector2Array(0, 2, 108, 2)
+width = 4.0
+default_color = Color(0.945, 0.749, 0.471, 1.0)
+
+[node name="TicketSign" parent="Geometry" instance=ExtResource("1_platform")]
+position = Vector2(260, 546)
+block_size = Vector2(147, 13)
+one_way = true
+
+[node name="LandingEdge" type="Line2D" parent="Geometry/TicketSign"]
+points = PackedVector2Array(0, 2, 147, 2)
+width = 4.0
+default_color = Color(0.945, 0.749, 0.471, 1.0)
+
+[node name="BoothRoof" parent="Geometry" instance=ExtResource("1_platform")]
+position = Vector2(170, 464)
+block_size = Vector2(276, 23)
+one_way = true
+
+[node name="LandingEdge" type="Line2D" parent="Geometry/BoothRoof"]
+points = PackedVector2Array(0, 2, 276, 2)
+width = 4.0
+default_color = Color(0.945, 0.749, 0.471, 1.0)
+
+[node name="LowLedge" parent="Geometry" instance=ExtResource("1_platform")]
+position = Vector2(366, 439)
+block_size = Vector2(106, 16)
+one_way = true
+
+[node name="LandingEdge" type="Line2D" parent="Geometry/LowLedge"]
+points = PackedVector2Array(0, 2, 106, 2)
+width = 4.0
+default_color = Color(0.945, 0.749, 0.471, 1.0)
+
+[node name="StoneLanding" parent="Geometry" instance=ExtResource("1_platform")]
+position = Vector2(423, 353)
+block_size = Vector2(122, 18)
+one_way = true
+
+[node name="LandingEdge" type="Line2D" parent="Geometry/StoneLanding"]
+points = PackedVector2Array(0, 2, 122, 2)
+width = 4.0
+default_color = Color(0.945, 0.749, 0.471, 1.0)
+
+[node name="Brackets" type="Line2D" parent="Geometry/StoneLanding"]
+z_index = -1
+points = PackedVector2Array(6, 4, 6, 24, 30, 4, 92, 4, 116, 24, 116, 4)
+width = 6.0
+default_color = Color(0.204, 0.286, 0.31, 1.0)
+
+[node name="ViewpointBalcony" parent="Geometry" instance=ExtResource("1_platform")]
+position = Vector2(38, 304)
+block_size = Vector2(292, 14)
+one_way = true
+
+[node name="Brackets" type="Line2D" parent="Geometry/ViewpointBalcony"]
+z_index = -1
+points = PackedVector2Array(6, 4, 6, 36, 42, 4, 250, 4, 286, 36, 286, 4)
+width = 6.0
+default_color = Color(0.204, 0.286, 0.31, 1.0)
+
+[node name="LeftBridge" parent="Geometry" instance=ExtResource("1_platform")]
+position = Vector2(504, 262)
+block_size = Vector2(524, 16)
+one_way = true
+
+[node name="Rail" type="Line2D" parent="Geometry/LeftBridge"]
+z_index = -1
+points = PackedVector2Array(52, 0, 52, -42, 134, -42, 134, 0, 134, -42, 216, -42, 216, 0, 216, -42, 298, -42, 298, 0, 298, -42, 380, -42, 380, 0, 380, -42, 462, -42, 462, 0)
+width = 5.0
+default_color = Color(0.192, 0.282, 0.306, 1.0)
+
+[node name="Handrail" type="Line2D" parent="Geometry/LeftBridge"]
+z_index = -1
+points = PackedVector2Array(47, -43, 467, -43)
+width = 4.0
+default_color = Color(0.314, 0.396, 0.416, 1.0)
+
+[node name="Brackets" type="Line2D" parent="Geometry/LeftBridge"]
+z_index = -1
+points = PackedVector2Array(6, 4, 6, 56, 62, 4, 462, 4, 518, 56, 518, 4)
+width = 6.0
+default_color = Color(0.204, 0.286, 0.31, 1.0)
+
+[node name="LeftLandingEdge" type="Line2D" parent="Geometry/LeftBridge"]
+points = PackedVector2Array(0, 2, 47, 2)
+width = 4.0
+default_color = Color(0.945, 0.749, 0.471, 1.0)
+
+[node name="RightLandingEdge" type="Line2D" parent="Geometry/LeftBridge"]
+points = PackedVector2Array(485, 2, 524, 2)
+width = 4.0
+default_color = Color(0.945, 0.749, 0.471, 1.0)
+
+[node name="RightBridge" parent="Geometry" instance=ExtResource("1_platform")]
+position = Vector2(1104, 262)
+block_size = Vector2(350, 16)
+one_way = true
+
+[node name="Rail" type="Line2D" parent="Geometry/RightBridge"]
+z_index = -1
+points = PackedVector2Array(48, 0, 48, -42, 125, -42, 125, 0, 125, -42, 202, -42, 202, 0)
+width = 5.0
+default_color = Color(0.192, 0.282, 0.306, 1.0)
+
+[node name="Handrail" type="Line2D" parent="Geometry/RightBridge"]
+z_index = -1
+points = PackedVector2Array(43, -43, 207, -43)
+width = 4.0
+default_color = Color(0.314, 0.396, 0.416, 1.0)
+
+[node name="Brackets" type="Line2D" parent="Geometry/RightBridge"]
+z_index = -1
+points = PackedVector2Array(6, 4, 6, 48, 54, 4, 296, 4, 344, 48, 344, 4)
+width = 6.0
+default_color = Color(0.204, 0.286, 0.31, 1.0)
+
+[node name="LandingEdge" type="Line2D" parent="Geometry/RightBridge"]
+points = PackedVector2Array(0, 2, 39, 2)
+width = 4.0
+default_color = Color(0.945, 0.749, 0.471, 1.0)
+
+[node name="GateLintel" parent="Geometry" instance=ExtResource("1_platform")]
+position = Vector2(1352, 278)
+block_size = Vector2(18, 296)
+
+[node name="SconceArm" type="Line2D" parent="Geometry/GateLintel"]
+points = PackedVector2Array(-4, 350, -40, 350, -40, 332, -8, 332)
+width = 4.0
+default_color = Color(0.502, 0.376, 0.286, 1.0)
+
+[node name="Lantern" type="Polygon2D" parent="Geometry/GateLintel"]
+polygon = PackedVector2Array(-46, 320, -29, 320, -29, 345, -46, 345)
+color = Color(1.0, 0.804, 0.482, 1.0)
+
+[node name="Hood" type="Polygon2D" parent="Geometry/GateLintel"]
+polygon = PackedVector2Array(-50, 316, -25, 316, -25, 322, -50, 322)
+color = Color(0.455, 0.337, 0.22, 1.0)
+
+[node name="GateR6" parent="." instance=ExtResource("1_platform")]
+position = Vector2(1352, 574)
+block_size = Vector2(18, 126)
+
+[node name="Arch" type="Line2D" parent="GateR6"]
+points = PackedVector2Array(14, 124, 14, 39, 23, 20, 39, 8, 70, 8, 86, 20, 96, 39, 96, 124)
+width = 7.0
+default_color = Color(0.35, 0.46, 0.51, 1.0)
+
+[node name="Grille" type="Polygon2D" parent="GateR6"]
+position = Vector2(18, 8)
+color = Color(0.15, 0.26, 0.29, 1)
+polygon = PackedVector2Array(0, 29, 16, 5, 58, 5, 75, 29, 75, 118, 68, 118, 68, 29, 53, 12, 53, 118, 46, 118, 46, 10, 31, 10, 31, 118, 24, 118, 24, 12, 7, 29, 7, 118, 0, 118)
+
+[node name="Crossbar" type="Line2D" parent="GateR6"]
+points = PackedVector2Array(18, 63, 93, 63)
+width = 9.0
+default_color = Color(0.31, 0.38, 0.37, 1.0)
+
+[node name="LockPlate" type="Polygon2D" parent="GateR6"]
+polygon = PackedVector2Array(36, 63, 55, 44, 74, 63, 55, 82)
+color = Color(0.341, 0.184, 0.161, 1.0)
+
+[node name="LockOutline" type="Line2D" parent="GateR6"]
+points = PackedVector2Array(36, 63, 55, 44, 74, 63, 55, 82, 36, 63)
+width = 3.0
+default_color = Color(0.945, 0.596, 0.42, 1.0)
+
+[node name="Chest" parent="." instance=ExtResource("3_chest")]
+z_index = 1
+position = Vector2(487, 700)
+
+[node name="Clasp" type="Polygon2D" parent="Chest"]
+polygon = PackedVector2Array(-4, -20, 4, -20, 4, -10, -4, -10)
+color = Color(0.949, 0.773, 0.475, 1.0)
+
+[node name="LeftBand" type="Polygon2D" parent="Chest"]
+polygon = PackedVector2Array(-21, -20, -17, -20, -17, 0, -21, 0)
+color = Color(0.259, 0.208, 0.184, 1.0)
+
+[node name="RightBand" type="Polygon2D" parent="Chest"]
+polygon = PackedVector2Array(17, -20, 21, -20, 21, 0, 17, 0)
+color = Color(0.259, 0.208, 0.184, 1.0)
+
+[node name="CheckpointLamp" parent="." instance=ExtResource("4_lamp")]
+position = Vector2(622, 700)
+
+[node name="OutOfBounds" type="Area2D" parent="."]
+position = Vector2(732, 910)
+collision_layer = 0
+collision_mask = 32
+monitorable = false
+script = ExtResource("7_respawn")
+reason = "out_of_bounds"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="OutOfBounds"]
+shape = SubResource("OutOfBoundsShape")
+
+[node name="R3Zone" type="Area2D" parent="."]
+collision_layer = 0
+
+[node name="Trigger" type="CollisionPolygon2D" parent="R3Zone"]
+polygon = PackedVector2Array(1330, 152, 1453, 152, 1453, 264, 1330, 264)
+
+[node name="R6Exit" type="Area2D" parent="."]
+collision_layer = 0
+
+[node name="Trigger" type="CollisionPolygon2D" parent="R6Exit"]
+polygon = PackedVector2Array(1385, 565, 1453, 565, 1453, 702, 1385, 702)
+
+[node name="R1Marker" type="RichTextLabel" parent="."]
+offset_left = 37.0
+offset_top = 531.0
+offset_right = 131.0
+theme_override_colors/default_color = Color(1.0, 0.863, 0.596, 1.0)
+theme_override_font_sizes/normal_font_size = 16
+theme_override_styles/normal = SubResource("Wayfinding")
+mouse_filter = 2
+texture_filter = 1
+fit_content = true
+scroll_active = false
+autowrap_mode = 0
+script = ExtResource("input_hint")
+prompt_text = "{interact} R1"
+horizontal_alignment = 1
+
+[node name="TicketLabel" type="Label" parent="."]
+offset_left = 265.0
+offset_top = 510.0
+offset_right = 402.0
+theme_override_colors/font_color = Color(1.0, 0.871, 0.667, 1.0)
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("Wayfinding")
+text = "Tickets"
+horizontal_alignment = 1
+
+[node name="BridgeMarker" type="Label" parent="."]
+offset_left = 758.0
+offset_top = 112.0
+offset_right = 954.0
+theme_override_colors/font_color = Color(1.0, 0.863, 0.596, 1.0)
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("Wayfinding")
+text = "Flooded Street  →"
+horizontal_alignment = 1
+
+[node name="Cable" type="Line2D" parent="BridgeMarker"]
+z_index = -1
+points = PackedVector2Array(-157, -115, -69, -55, 17, -23, 98, -17, 178, -23, 248, -45, 353, -115)
+width = 4.0
+default_color = Color(0.224, 0.298, 0.322, 1.0)
+
+[node name="Hangers" type="Line2D" parent="BridgeMarker"]
+z_index = -1
+points = PackedVector2Array(19, 0, 19, -22, 98, -17, 177, -22, 177, 0)
+width = 3.0
+default_color = Color(0.263, 0.318, 0.349, 1.0)
+
+[node name="R3Marker" type="RichTextLabel" parent="."]
+offset_left = 1316.0
+offset_top = 92.0
+offset_right = 1448.0
+theme_override_colors/default_color = Color(1.0, 0.863, 0.596, 1.0)
+theme_override_font_sizes/normal_font_size = 16
+theme_override_styles/normal = SubResource("Wayfinding")
+mouse_filter = 2
+texture_filter = 1
+fit_content = true
+scroll_active = false
+autowrap_mode = 0
+script = ExtResource("input_hint")
+prompt_text = "{interact} To R3"
+horizontal_alignment = 1
+
+[node name="TideAnchorMarker" type="Area2D" parent="."]
+position = Vector2(1288, 700)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = SubResource("GateAnchor")
+prompt_height = 104.0
+
+[node name="Reach" type="CollisionShape2D" parent="TideAnchorMarker"]
+position = Vector2(0, -34)
+shape = SubResource("AnchorReach")
+
+[node name="Stone" type="Polygon2D" parent="TideAnchorMarker"]
+z_index = -1
+polygon = PackedVector2Array(-20, -45, 20, -45, 20, -16, -20, -16)
+color = Color(0.263, 0.329, 0.345, 1.0)
+
+[node name="Wave" type="Line2D" parent="TideAnchorMarker"]
+z_index = -1
+points = PackedVector2Array(-15, -31, -8, -27, 0, -32, 8, -27, 15, -31)
+width = 3.0
+default_color = Color(0.58, 0.729, 0.733, 1.0)
+
+[node name="R6Marker" type="Label" parent="."]
+offset_left = 1051.0
+offset_top = 511.0
+offset_right = 1339.0
+theme_override_colors/font_color = Color(1.0, 0.706, 0.541, 1.0)
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("Wayfinding")
+text = "R6 · Drowned Conduit\nRequires Diving Bell + High Tide"
+horizontal_alignment = 1
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+position = Vector2(84, 676)
+
+[node name="RoomCamera" type="Camera2D" parent="Player"]
+position = Vector2(0, -64)
+zoom = Vector2(1.12, 1.12)
+process_callback = 0
+limit_left = 0
+limit_top = 0
+limit_right = 1465
+limit_bottom = 819
+drag_horizontal_enabled = true
+drag_vertical_enabled = true
+drag_left_margin = 0.05
+drag_right_margin = 0.05
+drag_top_margin = 0.38
+drag_bottom_margin = 0.24
+editor_draw_limits = true

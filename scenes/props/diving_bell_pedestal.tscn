@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/props/diving_bell_pedestal.gd" id="1_bell"]
+
+[sub_resource type="RectangleShape2D" id="BellReach"]
+size = Vector2(44, 68)
+
+[node name="DivingBellPedestal" type="Area2D"]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_bell")
+prompt = "Take Diving Bell"
+
+[node name="Reach" type="CollisionShape2D" parent="."]
+position = Vector2(0, -34)
+shape = SubResource("BellReach")
+
+[node name="Pedestal" type="Polygon2D" parent="."]
+color = Color(0.24, 0.35, 0.39, 1)
+polygon = PackedVector2Array(-24, 0, -24, -10, -16, -16, -16, -34, 16, -34, 16, -16, 24, -10, 24, 0)
+
+[node name="BellDome" type="Polygon2D" parent="."]
+position = Vector2(0, -34)
+color = Color(0.95, 0.78, 0.36, 1)
+polygon = PackedVector2Array(-14, 0, -14, -18, -9, -28, 0, -32, 9, -28, 14, -18, 14, 0)
+
+[node name="BellRim" type="Line2D" parent="BellDome"]
+points = PackedVector2Array(-16, 0, 16, 0)
+width = 3.0
+default_color = Color(1, 0.92, 0.65, 1)
+
+[node name="Status" type="Label" parent="."]
+offset_left = -64.0
+offset_top = -96.0
+offset_right = 64.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 13
+text = "Diving Bell"
+horizontal_alignment = 1

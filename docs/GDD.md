@@ -54,7 +54,7 @@ The early game teaches the effect of changing tide. The Market asks the player t
 | Traverse deep water | With the Diving Bell, navigate the underwater route. R5 gives the player a safe place to learn the movement before R6. |
 | Reset to checkpoint | Invoke the same recovery path as a hazard or out-of-bounds event using a player-accessible action. |
 
-Practice bindings are A/D for movement, W for jump, E for interact, and W/S for vertical swim in the practice pool. R currently reloads the practice scene. Release key bindings and the player-facing reset presentation are to be verified with the implemented controls and documented for delivery. [Project input map](../project.godot) · [LT-039 and LT-098](../plan.md)
+Practice bindings are A/D for movement, W for jump, E for interact, and W/S for vertical swim in the practice pool. R reloads the practice scene and triggers shared checkpoint recovery in the playable R1–R3 rooms. Release key bindings and the player-facing reset presentation are to be verified with the implemented controls and documented for delivery. [Project input map](../project.godot) · [LT-039 and LT-098](../plan.md)
 
 ## 7. Gameplay mechanics
 
@@ -119,6 +119,8 @@ Use Toek's lower entrance, broken stone platforms, upper gallery, lighthouse vie
 ### R3 · Flooded Street
 
 Teach the tide puzzle in Toek's workshop and basin. The Low Tide entry exposes the lower workshop, stairs, and maintenance chest. The upper control and elevated exit make the intended crossing visible. Use a release lever to free the log, then raise the tide at the nearby Tide Anchor. The log moves to its raised position so the player can cross to R4. The Low Tide position leaves it below the crossing. The box, brass handle, and socket are optional variations on the release interaction.
+
+The repeatable R3 playtest procedure and observation template are in [LT-024](LT-024.md).
 
 The return from R4 lands on the east ledge at High Tide. The release flag persists from the initial crossing, so the log is already raised. Cross it back to the west walkway and the R2 door. A missed crossing must offer a dry landing or catch ledge leading down to the workshop stairs, back to the west walkway and anchor. The same recovery route lets the player leave the east side if the log is lowered. Graybox validation under LT-020, LT-037, and LT-042 must prove the reverse jump, catch ledge, stair clearance at both waterlines, and anchor access. Keep the east-side recovery descent from providing an early climb to the R4 exit before the required puzzle.
 

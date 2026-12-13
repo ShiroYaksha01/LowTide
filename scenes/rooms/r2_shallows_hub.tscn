@@ -102,13 +102,6 @@ corner_radius_bottom_left = 3
 [sub_resource type="GDScript" id="RoomScript"]
 script/source = "extends \"res://scripts/rooms/shallows_room.gd\"
 
-const DOCK_STOP_X := 1140.0
-const BOAT_SPEED := 350.0
-const DOCK_LANDING := Vector2(1162, 676)
-
-var arrival: StringName
-var riding_boat := false
-
 @onready var gate: StaticBody2D = $GateR6
 
 func _ready() -> void:
@@ -117,11 +110,6 @@ func _ready() -> void:
 	_refresh_chest()
 	$Chest/Hint.hide()
 	$Chest.activated.connect(on_chest_opened)
-	if arrival == Ids.SPAWN_FROM_R4:
-		WorldState.tide = GameTypes.Tide.LOW
-		riding_boat = true
-		player.set_physics_process(false)
-		player.position = $Boat.position + Vector2(0, -17)
 	$R3Zone.collision_mask = player.collision_layer
 	$R6Exit.collision_mask = player.collision_layer
 	$R6Exit.body_entered.connect(on_r6_entered)
@@ -130,20 +118,8 @@ func _ready() -> void:
 	WorldState.state_reset.connect(refresh_gate)
 	refresh_gate()
 
-func _physics_process(delta: float) -> void:
-	if riding_boat:
-		$Boat.position.x = move_toward($Boat.position.x, DOCK_STOP_X, BOAT_SPEED * delta)
-		player.position = $Boat.position + Vector2(0, -17)
-		if $Boat.position.x >= DOCK_STOP_X:
-			riding_boat = false
-			$Geometry/BoatRoute.show()
-			player.position = DOCK_LANDING
-			player.velocity = Vector2.ZERO
-			player.set_physics_process(true)
-		return
-
 func _unhandled_input(event: InputEvent) -> void:
-	if riding_boat or not player.is_on_floor() or not event.is_action_pressed(&\"player_interact\"):
+	if not player.is_on_floor() or not event.is_action_pressed(&\"player_interact\"):
 		return
 	if $R3Zone.overlaps_body(player):
 		RoomTransitions.go_to(Ids.R3, Ids.SPAWN_FROM_R2)
@@ -164,7 +140,7 @@ func refresh_gate() -> void:
 	var high := WorldState.tide == GameTypes.Tide.HIGH
 	$TideAnchorMarker.prompt = \"Lower tide\" if high else \"Raise tide\"
 	# The dock stays dry. Move the skiff with the surface below it.
-	$Geometry/BoatRoute.visible = not high and not riding_boat
+	$Geometry/BoatRoute.visible = not high
 	$Water.position.y = 720 if high else 750
 	$Water.scale.y = 84.0 / 54.0 if high else 1.0
 	$Boat.position.y = $Water.position.y + 24
@@ -217,6 +193,10 @@ end = Vector2(102, 0)
 lift = 51.0
 
 [node name="Spawns" type="Node2D" parent="."]
+
+[node name="from_r4" type="Marker2D" parent="Spawns"]
+position = Vector2(1162, 700)
+script = ExtResource("6_spawn")
 
 [node name="checkpoint" type="Marker2D" parent="Spawns"]
 position = Vector2(622, 699)

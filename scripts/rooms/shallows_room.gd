@@ -3,6 +3,7 @@ extends TransitionRoom
 const R1_SCENE := "res://scenes/rooms/r1_shallows_tutorial.tscn"
 const R2_SCENE := "res://scenes/rooms/r2_shallows_hub.tscn"
 const R3_SCENE := "res://scenes/rooms/r3_flooded_street.tscn"
+const R4_SCENE := "res://scenes/rooms/r4_market_entrance.tscn"
 
 # Keep the optional chest open across room changes and checkpoint recovery.
 static var hub_chest_opened: bool = false
@@ -13,6 +14,7 @@ func _enter_tree() -> void:
 	RoomTransitions.register_room(Ids.R1, R1_SCENE)
 	RoomTransitions.register_room(Ids.R2, R2_SCENE)
 	RoomTransitions.register_room(Ids.R3, R3_SCENE)
+	RoomTransitions.register_room(Ids.R4, R4_SCENE)
 
 
 func _ready() -> void:

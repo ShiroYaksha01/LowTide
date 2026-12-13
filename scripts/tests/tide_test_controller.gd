@@ -1,5 +1,5 @@
 extends Node
-## Drives a prototype pool in the test scenes using the Tide Anchor contract.
+## Initialize room water immediately and animate gameplay changes from the Tide Anchor.
 
 signal transition_started(high: bool)
 signal change_refused(target: GameTypes.Tide)
@@ -12,8 +12,10 @@ var is_changing := false
 
 
 func _ready() -> void:
-	# Both test scenes load with their prototype pool already at Low Tide.
-	WorldState.tide = GameTypes.Tide.LOW
+	if tide_pool.is_node_ready():
+		tide_pool.initialize_tide(WorldState.tide)
+	else:
+		tide_pool.ready.connect(tide_pool.initialize_tide.bind(WorldState.tide), CONNECT_ONE_SHOT)
 	WorldState.tide_changed.connect(_on_tide_changed)
 	tide_pool.tide_settled.connect(_on_tide_settled)
 
@@ -40,6 +42,9 @@ func request_toggle() -> bool:
 
 
 func _on_tide_changed(tide: GameTypes.Tide) -> void:
+	if not is_inside_tree():
+		# A detached source may be restored if destination initialization fails.
+		return
 	is_changing = true
 	var high := tide == GameTypes.Tide.HIGH
 	tide_pool.set_high_tide(high)

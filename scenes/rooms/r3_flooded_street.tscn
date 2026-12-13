@@ -87,6 +87,11 @@ spawns = NodePath("Spawns")
 position = Vector2(105, 374)
 script = ExtResource("spawn")
 
+[node name="from_r4" type="Marker2D" parent="Spawns"]
+position = Vector2(1710, 374)
+script = ExtResource("spawn")
+entry_tide = 1
+
 [node name="Backdrop" type="Polygon2D" parent="."]
 position = Vector2(0, 0)
 z_index = -10

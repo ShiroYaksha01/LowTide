@@ -51,7 +51,7 @@ func _run() -> void:
 	var exit := source.get_node("Exit") as Area2D
 	_check(not transitions.go_to(&"", Ids.SPAWN_FROM_R2), "unknown room rejected")
 	_check(not transitions.go_to(Ids.R4, Ids.SPAWN_CHECKPOINT), "missing spawn rejected")
-	transitions.register_room(Ids.R7, "res://scenes/tests/missing.tscn")
+	transitions.register_room(Ids.R7, "res://scenes/tests/missing.tscn")  # lint:ignore res_path
 	_check(not transitions.go_to(Ids.R7, Ids.SPAWN_FROM_R6), "missing resource rejected")
 	transitions.register_room(Ids.R1, "res://scenes/player/player.tscn")
 	_check(not transitions.go_to(Ids.R1, Ids.SPAWN_CHECKPOINT), "wrong scene type rejected")
@@ -109,6 +109,19 @@ func _run() -> void:
 	await _physics_ticks(8)
 	Input.action_release(&"player_right")
 	_check(player.position.x > renamed_x + 10.0, "renamed-spawn cancellation restores source control")
+
+	tree.node_added.connect(_override_entry_tide)
+	_check(transitions.go_to(Ids.R4, Ids.SPAWN_FROM_R3), "request accepted before tide override")
+	await _physics_ticks(4)
+	tree.node_added.disconnect(_override_entry_tide)
+	_check(tree.current_scene == source and WorldState.tide == GameTypes.Tide.LOW
+			and _cancelled.size() == 4 and _completed.size() == 1,
+			"destination tide override cancels and restores source")
+	var rollback_x: float = player.position.x
+	Input.action_press(&"player_right")
+	await _physics_ticks(8)
+	Input.action_release(&"player_right")
+	_check(player.position.x > rollback_x + 10.0, "tide rollback restores control")
 
 	exit.set("departure_enabled", false)
 	var before_exit := player.global_position
@@ -195,6 +208,11 @@ func _on_cancelled(room_id: StringName, spawn_id: StringName, reason: String) ->
 func _remove_destination_player(node: Node) -> void:
 	if node.name == &"Player" and node.get_parent().scene_file_path == ROOM_B:
 		node.queue_free()
+
+
+func _override_entry_tide(node: Node) -> void:
+	if node.scene_file_path == ROOM_B:
+		node.ready.connect(func(): WorldState.tide = GameTypes.Tide.HIGH)
 
 
 func _rename_spawn_when_ready(node: Node) -> void:

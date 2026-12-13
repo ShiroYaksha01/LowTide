@@ -61,6 +61,36 @@ When a request depends on recency (e.g., "latest", "current", "today", "as of no
 - If the repo has no container workflow, create a minimal one.
 - Keep repo-specific container details in the repo’s `AGENTS.md`.
 
+### Godot container and test workflow
+
+- Use the pinned `barichello/godot-ci:4.7.2` image for headless project checks. Do not install Godot or test dependencies system-wide on the host.
+- Build the image from the repository root with `docker build -t lowtide-godot:4.7.2 .`.
+- Initialize resources before the first runtime check of a fresh checkout:
+
+  ```powershell
+  $projectRoot = (Get-Location).Path
+  docker run --rm --mount "type=bind,source=$projectRoot,target=/project" --workdir /project lowtide-godot:4.7.2 --headless --path /project --import
+  ```
+
+- After editing scripts, check syntax and project load with the same container command, replacing `--import` with `--quit`. On Windows with Godot 4.7.2 configured, run `& "$env:GODOT_PATH" --headless --quit`.
+- Run GUT 9.7.1 before finishing a task. On Windows the command is `& "$env:GODOT_PATH" --headless -s addons/gut/gut_cmdln.gd -gdir=res://test -gexit`. For the container, run:
+
+  ```powershell
+  $projectRoot = (Get-Location).Path
+  docker run --rm --mount "type=bind,source=$projectRoot,target=/project" --workdir /project lowtide-godot:4.7.2 --headless --path /project -s addons/gut/gut_cmdln.gd -gdir=res://test -gexit
+  ```
+
+- Existing scene-driven tests remain under `scenes/tests/` and `scripts/tests/`; run the relevant test scene separately when a change affects it.
+- The live editor MCP is Godot MCP 5.0.45 (Asset Library asset #5470), installed in `addons/godot_ai` and `addons/godot_omni`. Keep Godot open while using its tools. The Python backend is isolated in `.venv` and is installed by `scripts/setup_godot_mcp.ps1`.
+
+### GDScript and scene conventions
+
+- Use explicit static types for variables, parameters, and return values. Prefer `@onready` and `@export` over hardcoded `get_node()` paths.
+- Do not hand-edit `.tscn` files while the Godot editor is open; use Godot MCP scene tools or close the editor first.
+- After creating or moving `.gd`, `.tscn`, or `.tres` files, call `mcp__godot__update_project_uids`.
+  Use a disposable project copy for this call. The current tool can strip existing scene UIDs. Compare changes before applying them and verify new sidecars after import.
+- Before finishing, review `git diff` for orphan signal connections, missing `queue_free()`, unhandled null references, and broken resource paths.
+
 ### Secrets and sensitive data
 
 - Never print secrets (tokens, private keys, credentials) to terminal output.

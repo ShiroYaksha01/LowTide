@@ -11,6 +11,15 @@ size = Vector2(640, 32)
 [node name="SwitchGateTest" type="Node2D"]
 script = ExtResource("1_test")
 
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(260, 145)
+zoom = Vector2(1.8, 1.8)
+
+[node name="Backdrop" type="Polygon2D" parent="."]
+z_index = -3
+color = Color(0.06, 0.12, 0.13, 1)
+polygon = PackedVector2Array(-800, -500, 1200, -500, 1200, 800, -800, 800)
+
 [node name="Floor" type="StaticBody2D" parent="."]
 position = Vector2(320, 256)
 collision_mask = 0
@@ -18,12 +27,18 @@ collision_mask = 0
 [node name="Shape" type="CollisionShape2D" parent="Floor"]
 shape = SubResource("Floor")
 
-[node name="LowSwitch" parent="." instance=ExtResource("2_switch")]
+[node name="Platform" type="Polygon2D" parent="Floor"]
+color = Color(0.21, 0.33, 0.37, 1)
+polygon = PackedVector2Array(-320, -16, 320, -16, 320, 16, -320, 16)
+
+[node name="LowSwitch" parent="." node_paths=PackedStringArray("linked_gate") instance=ExtResource("2_switch")]
+linked_gate = NodePath("../Gate")
 position = Vector2(110, 240)
 flag = &"r4.switch_low.activated"
 required_tide = 0
 
-[node name="HighSwitch" parent="." instance=ExtResource("2_switch")]
+[node name="HighSwitch" parent="." node_paths=PackedStringArray("linked_gate") instance=ExtResource("2_switch")]
+linked_gate = NodePath("../Gate")
 position = Vector2(240, 240)
 flag = &"r4.switch_high.activated"
 required_tide = 1

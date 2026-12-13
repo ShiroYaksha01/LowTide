@@ -56,13 +56,12 @@
 **Depends on:** `LT-059`  
 **Done when:** Underwater entrance route works in test scene.
 
+**Recorded evidence** — Implemented on branch `LT-060` and verified in `scenes/tests/r6_entrance_prototype.tscn` on Godot `4.7.2.stable.official.ed1daf0bf` (**7/7 PASS**, 0 new errors, 0 warnings). See [docs/LT-060.md](../../LT-060.md).
+
 ### Action Items
-- [ ] **Build R6 entrance physics test scene:** Prototype the `R2 → R6` submerged entrance chute and `R6 → R2` safe High-Tide return landing (`docs/GDD.md` §10 & `docs/LT-018.md` §7).
-- [ ] **Verify departure & arrival physics:**
-  - `R2 → R6` requires `WorldState.has_ability(Ids.DIVING_BELL)` **and** `WorldState.tide == GameTypes.Tide.HIGH`.
-  - Swimming through the underwater entrance route reaches the transition cleanly without snagging on conduit corners.
-  - Returning `R6 → R2` arrives at a safe High-Tide landing with no repeated Bell/tide departure block and clear access to the hub & Tide Anchor.
-- [ ] **Verify in Godot 4.7.2 & PR:** Run automated entrance & return traversal checks in Godot 4.7.2, commit on branch `LT-060`, and open PR to `dev`.
+- [x] **Build R6 entrance physics test scene:** Created `scenes/tests/r6_entrance_prototype.tscn` & `scripts/tests/r6_entrance_prototype.gd` with `TideController`, `ConduitPool`, `TideAnchor`, `DivingBellPedestal`, `R6Barrier` (`require_high_tide = true`), submerged shaft + conduit, `R6EntranceZone`, and `FromR6Spawn`.
+- [x] **Verify departure & arrival physics:** Verified Bell + `HIGH` tide gating, smooth vertical dive (`y = 499.0`) → submerged conduit traversal (`x = 982.0`), and safe `R6 → R2` High-Tide return with direct route to `TideAnchor`.
+- [ ] **Open reviewed PR to `dev`:** Commit & push branch `LT-060` and open PR to `dev`.
 
 ---
 

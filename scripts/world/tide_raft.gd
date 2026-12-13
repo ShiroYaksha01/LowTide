@@ -12,7 +12,11 @@ const TERRAIN_MASK := 1
 func _ready() -> void:
 	add_to_group(&"tide_blockers")
 	if tide_pool != null:
+		# Place the deck immediately before physics starts carrying riders.
+		var sync_enabled: bool = sync_to_physics
+		sync_to_physics = false
 		_follow_waterline()
+		sync_to_physics = sync_enabled
 	else:
 		set_physics_process(false)
 

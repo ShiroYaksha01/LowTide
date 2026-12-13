@@ -1,4 +1,4 @@
-extends Node2D
+extends "res://scripts/rooms/shallows_room.gd"
 
 var from_market := false
 
@@ -21,12 +21,7 @@ func _collect_handle() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"practice_reset"):
-		if WorldState.checkpoint_room == Ids.R2:
-			_enter_hub(Ids.SPAWN_CHECKPOINT)
-		else:
-			get_tree().reload_current_scene()
-	elif event.is_action_pressed(&"player_interact") and $Player.is_on_floor():
+	if event.is_action_pressed(&"player_interact") and $Player.is_on_floor():
 		if $Player.position.distance_to($HubDoor.position) < 55:
 			_enter_hub(Ids.SPAWN_FROM_R3)
 		elif $Player.position.distance_to($MarketDoor.position) < 55:

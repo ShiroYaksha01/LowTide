@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://scenes/tests/practice_lamp.tscn" id="4_switch"]
 [ext_resource type="PackedScene" path="res://scenes/tests/practice_dummy.tscn" id="5_dummy"]
+[ext_resource type="Script" path="res://scripts/world/room_spawn.gd" id="6_spawn"]
 
 [sub_resource type="RectangleShape2D" id="MainFloor"]
 size = Vector2(555, 188)
@@ -18,8 +19,16 @@ size = Vector2(140, 124)
 [sub_resource type="RectangleShape2D" id="RoomWall"]
 size = Vector2(16, 648)
 
-[node name="R1ShallowsTutorial" type="Node2D"]
+[node name="R1ShallowsTutorial" type="Node2D" node_paths=PackedStringArray("player", "spawns")]
 script = ExtResource("1_room")
+player = NodePath("Player")
+spawns = NodePath("Spawns")
+
+[node name="Spawns" type="Node2D" parent="."]
+
+[node name="checkpoint" type="Marker2D" parent="Spawns"]
+position = Vector2(120, 460)
+script = ExtResource("6_spawn")
 
 [node name="Backdrop" type="CanvasLayer" parent="."]
 layer = -1
@@ -122,7 +131,6 @@ autowrap_mode = 0
 script = ExtResource("input_hint")
 prompt_text = "R2 · Ferry Hall\n{interact} Use the door switch"
 
-[connection signal="animation_finished" from="Switch/LampAnimation" to="." method="_on_lamp_animation_finished"]
 [connection signal="target_hit" from="Player" to="." method="_on_target_hit"]
 
 [editable path="PracticeEnemy"]

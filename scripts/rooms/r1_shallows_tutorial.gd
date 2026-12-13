@@ -1,4 +1,8 @@
-extends Node2D
+extends "res://scripts/rooms/shallows_room.gd"
+
+
+func _ready() -> void:
+	$Switch/LampAnimation.animation_finished.connect(_on_lamp_animation_finished)
 
 
 func _on_target_hit(target: Area2D, _pogo: bool) -> void:

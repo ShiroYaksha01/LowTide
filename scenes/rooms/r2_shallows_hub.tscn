@@ -1,14 +1,19 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/input_hint.gd" id="input_hint"]
 [ext_resource type="PackedScene" path="res://scenes/components/graybox_platform.tscn" id="1_platform"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
 
 [ext_resource type="PackedScene" path="res://scenes/interactables/chest.tscn" id="3_chest"]
-[ext_resource type="PackedScene" path="res://scenes/interactables/checkpoint_lamp.tscn" id="4_lamp"]
+[ext_resource type="PackedScene" path="res://scenes/props/checkpoint_lamp.tscn" id="4_lamp"]
+[ext_resource type="Script" path="res://scripts/world/room_spawn.gd" id="6_spawn"]
+[ext_resource type="Script" path="res://scripts/world/respawn_zone.gd" id="7_respawn"]
+
+[sub_resource type="RectangleShape2D" id="OutOfBoundsShape"]
+size = Vector2(1800, 160)
 
 [sub_resource type="GDScript" id="RoomScript"]
-script/source = "extends Node2D
+script/source = "extends \"res://scripts/rooms/shallows_room.gd\"
 
 const DOCK_STOP_X := 1140.0
 const BOAT_SPEED := 350.0
@@ -20,16 +25,10 @@ var riding_boat := false
 const CAMERA_LOOK_AHEAD := 72.0
 const CAMERA_LOOK_SPEED := 320.0
 
-@onready var player: CharacterBody2D = $Player
 @onready var gate: StaticBody2D = $GateR6
 @onready var camera: Camera2D = $Player/RoomCamera
-@onready var respawn_position: Vector2 = player.position
 
 func _ready() -> void:
-	$CheckpointLamp.activated.connect(on_lamp_activated)
-	if WorldState.checkpoint_room == Ids.R2 and WorldState.checkpoint_spawn == Ids.SPAWN_CHECKPOINT:
-		$CheckpointLamp.light()
-		respawn_position = $CheckpointLamp.position
 	if arrival == Ids.SPAWN_FROM_R4:
 		WorldState.tide = GameTypes.Tide.LOW
 		riding_boat = true
@@ -38,8 +37,6 @@ func _ready() -> void:
 	elif arrival == Ids.SPAWN_FROM_R3:
 		WorldState.tide = GameTypes.Tide.LOW
 		player.position = Vector2(1390, 262)
-	elif arrival == Ids.SPAWN_CHECKPOINT:
-		player.position = respawn_position
 	camera.reset_smoothing()
 	$R3Zone.collision_mask = player.collision_layer
 	$R6Exit.collision_mask = player.collision_layer
@@ -60,23 +57,12 @@ func _physics_process(delta: float) -> void:
 			player.velocity = Vector2.ZERO
 			player.set_physics_process(true)
 		return
-	if player.position.y > 830.0:
-		player.position = respawn_position
-		player.velocity = Vector2.ZERO
-		camera.position.x = 0.0
-		camera.align()
-		camera.reset_smoothing()
-
 	var look_direction := signf(player.velocity.x)
 	camera.position.x = move_toward(camera.position.x, look_direction * CAMERA_LOOK_AHEAD, CAMERA_LOOK_SPEED * delta)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&\"player_interact\") and $R3Zone.overlaps_body(player):
 		get_tree().change_scene_to_file(\"res://scenes/rooms/r3_flooded_street.tscn\")
-
-func on_lamp_activated() -> void:
-	WorldState.set_checkpoint(Ids.R2, Ids.SPAWN_CHECKPOINT)
-	respawn_position = $CheckpointLamp.position
 
 func on_r3_entered(body: Node2D) -> void:
 	if body == player:
@@ -99,8 +85,16 @@ func on_r6_entered(body: Node2D) -> void:
 		print(\"Reached the R6 Drowned Conduit entrance.\")
 "
 
-[node name="R2ShallowsHub" type="Node2D"]
+[node name="R2ShallowsHub" type="Node2D" node_paths=PackedStringArray("player", "spawns")]
 script = SubResource("RoomScript")
+player = NodePath("Player")
+spawns = NodePath("Spawns")
+
+[node name="Spawns" type="Node2D" parent="."]
+
+[node name="checkpoint" type="Marker2D" parent="Spawns"]
+position = Vector2(622, 699)
+script = ExtResource("6_spawn")
 
 [node name="Backdrop" type="Polygon2D" parent="."]
 z_index = -10
@@ -267,6 +261,17 @@ position = Vector2(487, 700)
 
 [node name="CheckpointLamp" parent="." instance=ExtResource("4_lamp")]
 position = Vector2(622, 700)
+
+[node name="OutOfBounds" type="Area2D" parent="."]
+position = Vector2(732, 910)
+collision_layer = 0
+collision_mask = 32
+monitorable = false
+script = ExtResource("7_respawn")
+reason = "out_of_bounds"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="OutOfBounds"]
+shape = SubResource("OutOfBoundsShape")
 
 [node name="R3Zone" type="Area2D" parent="."]
 collision_layer = 0

@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/input_hint.gd" id="input_hint"]
 [ext_resource type="PackedScene" path="res://scenes/components/graybox_platform.tscn" id="platform"]
@@ -20,9 +20,14 @@
 [ext_resource type="Script" path="res://scripts/rooms/r3_flooded_street.gd" id="room"]
 
 [ext_resource type="Script" path="res://scripts/interactables/r3_tide_socket.gd" id="socket"]
+[ext_resource type="Script" path="res://scripts/world/respawn_zone.gd" id="respawn"]
 
-[node name="R3FloodedStreet" type="Node2D"]
+[sub_resource type="RectangleShape2D" id="WorkshopSpikesShape"]
+size = Vector2(30, 18)
+
+[node name="R3FloodedStreet" type="Node2D" node_paths=PackedStringArray("player")]
 script = ExtResource("room")
+player = NodePath("Player")
 
 [node name="Backdrop" type="Polygon2D" parent="."]
 position = Vector2(0, 0)
@@ -173,6 +178,20 @@ position = Vector2(570, 643)
 travel_left = 0.0
 travel_right = 306.0
 push_on_grab = true
+
+[node name="WorkshopSpikes" type="Area2D" parent="."]
+position = Vector2(1007, 671)
+collision_layer = 0
+collision_mask = 32
+monitorable = false
+script = ExtResource("respawn")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WorkshopSpikes"]
+shape = SubResource("WorkshopSpikesShape")
+
+[node name="Spikes" type="Polygon2D" parent="WorkshopSpikes"]
+color = Color(0.92, 0.36, 0.25, 1)
+polygon = PackedVector2Array(-15, 9, -10, -9, -5, 9, 0, -9, 5, 9, 10, -9, 15, 9)
 
 [node name="MaintenanceChest" parent="." instance=ExtResource("chest")]
 position = Vector2(947, 530)

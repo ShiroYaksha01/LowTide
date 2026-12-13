@@ -100,14 +100,43 @@ Keep the plan's one-line `date to date` checklist format for import. Preview 99 
 
 ## Developer setup
 
-Install the Godot 4 version agreed under LT-004 (see [Godot documentation](https://docs.godotengine.org/en/stable/)). Clone the repository:
+Use Godot 4.7.2, the version currently reported by the project. Clone the repository:
 
 ```bash
 git clone https://github.com/ShiroYaksha01/LowTide.git
 cd LowTide
 ```
 
-Once `dev` exists, use `git switch dev` and `git pull --ff-only origin dev`. Once LT-004 delivers the base project, import `project.godot` in Godot and run the agreed main scene. Do not assume a `dev` branch, project file or playable scene already exists just because this workflow describes them. Build/export instructions will be documented by the relevant task owners.
+**Before opening or importing the project**, install both add-ons locally. Git ignores their directories. Extract the following folders into the project's `addons/` directory, with `plugin.cfg` directly inside each folder.
+
+- Godot MCP 5.0.45 (Godot Asset Library #5470) supplies `godot_ai/` and `godot_omni/`. The project loads `godot_ai/runtime/game_helper.gd` at startup.
+- [GUT 9.7.1](https://github.com/bitwes/Gut/releases) supplies `gut/`, including the test runner `gut_cmdln.gd`.
+
+The Windows setup script installs only the MCP Python backend in an isolated project virtual environment.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup_godot_mcp.ps1
+```
+
+Import `project.godot` in Godot and run the configured main scene. The add-ons are enabled in project settings. For Codex, configure the `godot-ai` server from the Godot MCP dock and restart Codex. The MCP bridge is local to the machine running Godot.
+
+Headless checks use the pinned Godot container:
+
+```powershell
+docker build -t lowtide-godot:4.7.2 .
+$projectRoot = (Get-Location).Path
+docker run --rm --mount "type=bind,source=$projectRoot,target=/project" --workdir /project lowtide-godot:4.7.2 --headless --path /project --import
+docker run --rm --mount "type=bind,source=$projectRoot,target=/project" --workdir /project lowtide-godot:4.7.2 --headless --path /project -s addons/gut/gut_cmdln.gd -gdir=res://test -gexit
+```
+
+GUT unit suites live in `test/`. Existing scene-driven checks remain under `scenes/tests/` and `scripts/tests/`.
+
+If the editor cannot find the backend, launch it from PowerShell with the project environment on its search path. Set `GODOT_PATH` to the Godot 4.7.2 executable first.
+
+```powershell
+$env:Path = (Resolve-Path .\.venv\Scripts).Path + [IO.Path]::PathSeparator + $env:Path
+& "$env:GODOT_PATH" --editor --path .
+```
 
 ## Branching and contribution workflow
 

@@ -4,6 +4,8 @@ extends Node
 signal transition_completed(room_id: StringName, spawn_id: StringName, room: TransitionRoom)
 signal transition_cancelled(room_id: StringName, spawn_id: StringName, reason: String)
 
+const CANCEL_SOURCE_CHANGED := "source scene changed before handoff"
+const CANCEL_DESTINATION_INVALID := "destination lost its room, player, or spawn during initialization"
 const PlayerController = preload("res://scripts/player/player.gd")
 
 var _rooms: Dictionary[StringName, String] = {}
@@ -77,7 +79,7 @@ func _commit(room_id: StringName, spawn_id: StringName, source_id: int, source_p
 	var source := instance_from_id(source_id) as Node if is_instance_id_valid(source_id) else null
 	if not is_instance_valid(source) or tree.current_scene != source or source.is_queued_for_deletion():
 		room.free()
-		_cancel(room_id, spawn_id, source_player_id, "source scene changed before handoff")
+		_cancel(room_id, spawn_id, source_player_id, CANCEL_SOURCE_CHANGED)
 		return
 
 	var arrival_player_id := room.player.get_instance_id()
@@ -95,12 +97,14 @@ func _commit(room_id: StringName, spawn_id: StringName, source_id: int, source_p
 		tree.root.remove_child(room)
 		room.queue_free()
 		WorldState.tide = source_tide
-		if is_instance_valid(source) and not source.is_queued_for_deletion():
-			tree.root.add_child(source)
-			tree.current_scene = source
-			if source is TransitionRoom and _has_room_player(source):
-				_protect_occupied_exits(source)
-		_cancel(room_id, spawn_id, source_player_id, "destination lost its room, player, or spawn during initialization")
+		if not is_instance_valid(source) or source.is_queued_for_deletion():
+			_cancel(room_id, spawn_id, source_player_id, CANCEL_SOURCE_CHANGED)
+			return
+		tree.root.add_child(source)
+		tree.current_scene = source
+		if source is TransitionRoom and _has_room_player(source):
+			_protect_occupied_exits(source)
+		_cancel(room_id, spawn_id, source_player_id, CANCEL_DESTINATION_INVALID)
 		return
 
 	tree.current_scene = room

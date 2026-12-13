@@ -1,0 +1,86 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/tests/room_transition_fixture.gd" id="1_fixture"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="Script" path="res://scripts/world/room_spawn.gd" id="3_spawn"]
+[ext_resource type="Script" path="res://scripts/world/respawn_zone.gd" id="4_zone"]
+
+[sub_resource type="RectangleShape2D" id="FloorShape"]
+size = Vector2(960, 40)
+
+[sub_resource type="RectangleShape2D" id="WallShape"]
+size = Vector2(32, 450)
+
+[sub_resource type="RectangleShape2D" id="SpikeShape"]
+size = Vector2(96, 24)
+
+[sub_resource type="RectangleShape2D" id="VoidShape"]
+size = Vector2(2400, 120)
+
+[node name="RespawnRoomB" type="Node2D" node_paths=PackedStringArray("player", "spawns")]
+script = ExtResource("1_fixture")
+player = NodePath("Player")
+spawns = NodePath("Spawns")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(480, 270)
+
+[node name="Terrain" type="StaticBody2D" parent="."]
+position = Vector2(480, 440)
+collision_mask = 0
+
+[node name="Floor" type="CollisionShape2D" parent="Terrain"]
+shape = SubResource("FloorShape")
+
+[node name="LeftWall" type="CollisionShape2D" parent="Terrain"]
+position = Vector2(-480, -225)
+shape = SubResource("WallShape")
+
+[node name="FloorVisual" type="Polygon2D" parent="Terrain"]
+color = Color(0.25, 0.32, 0.34, 1)
+polygon = PackedVector2Array(-480, -20, 480, -20, 480, 20, -480, 20)
+
+[node name="Spawns" type="Node2D" parent="."]
+
+[node name="from_r2" type="Marker2D" parent="Spawns"]
+position = Vector2(180, 418)
+script = ExtResource("3_spawn")
+entry_tide = 1
+
+[node name="Spikes" type="Area2D" parent="."]
+position = Vector2(600, 408)
+collision_layer = 0
+collision_mask = 32
+monitorable = false
+script = ExtResource("4_zone")
+
+[node name="Shape" type="CollisionShape2D" parent="Spikes"]
+shape = SubResource("SpikeShape")
+
+[node name="Visual" type="Polygon2D" parent="Spikes"]
+color = Color(0.85, 0.2, 0.2, 1)
+polygon = PackedVector2Array(-48, 12, -36, -12, -24, 12, -12, -12, 0, 12, 12, -12, 24, 12, 36, -12, 48, 12)
+
+[node name="OutOfBounds" type="Area2D" parent="."]
+position = Vector2(480, 760)
+collision_layer = 0
+collision_mask = 32
+monitorable = false
+script = ExtResource("4_zone")
+reason = "out_of_bounds"
+
+[node name="Shape" type="CollisionShape2D" parent="OutOfBounds"]
+shape = SubResource("VoidShape")
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+position = Vector2(180, 418)
+
+[node name="Title" type="Label" parent="."]
+offset_left = 96.0
+offset_top = 80.0
+theme_override_font_sizes/font_size = 32
+text = "Respawn fixture B (spikes, open right edge)"
+
+[node name="Tide" type="Label" parent="."]
+offset_left = 96.0
+offset_top = 125.0

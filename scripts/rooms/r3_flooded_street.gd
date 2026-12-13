@@ -47,16 +47,17 @@ func _physics_process(_delta: float) -> void:
 func _draw() -> void:
 	if $TidePool.is_transitioning or not $TidePool.target_is_high:
 		return
+	var direction := -1 if from_market else 1
 	for start in [Vector2(1048, 358), Vector2(1358, 358)]:
 		var ink: Color = Color(0.93, 0.94, 0.83)
 		for i in range(0, 12, 2):
 			draw_line(_jump_hint(start, i), _jump_hint(start, i + 1), ink, 2.5, true)
 		var tip: Vector2 = _jump_hint(start, 12)
-		draw_polyline(PackedVector2Array([tip - Vector2(12, 3), tip, tip - Vector2(2, 13)]), ink, 2.5, true)
+		draw_polyline(PackedVector2Array([tip - Vector2(12 * direction, 3), tip, tip - Vector2(2 * direction, 13)]), ink, 2.5, true)
 
 
 func _jump_hint(start: Vector2, step: int) -> Vector2:
-	var t: float = step / 12.0
+	var t: float = (12 - step if from_market else step) / 12.0
 	return start + Vector2(138 * t, -156 * t * (1 - t))
 
 
@@ -70,6 +71,8 @@ func _refresh_guide() -> void:
 		guide.text = "Wait for the tide to settle."
 	elif WorldState.tide == GameTypes.Tide.LOW:
 		guide.text = "Pull the lever to raise the log."
+	elif from_market:
+		guide.text = "← Jump across the log to R2"
 	else:
 		guide.text = "Jump across the log to R4 →"
 

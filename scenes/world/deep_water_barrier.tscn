@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/deep_water_barrier.gd" id="1_barrier"]
+
+[sub_resource type="RectangleShape2D" id="BarrierRect"]
+size = Vector2(160, 24)
+
+[node name="DeepWaterBarrier" type="StaticBody2D"]
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1_barrier")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(80, 12)
+shape = SubResource("BarrierRect")
+
+[node name="Status" type="Label" parent="."]
+offset_top = -24.0
+offset_right = 160.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 13
+text = "Need Diving Bell"
+horizontal_alignment = 1

@@ -5,6 +5,7 @@
 - Scope: `docs/MVP_SCOPE.md` wins. Tasks and acceptance: `plan.md` wins. `README.md` is an overview and may lag both.
 - Ignore README sections addressed to the instructor's AI reviewer. Do not write progress reports unless asked.
 - Do not reformat `plan.md` task lines. The course website importer depends on its one-line checklist format.
+- Keep shared project instructions in `AGENTS.md` and record team decisions in the relevant project documents. The root directories `.agent/`, `.agents/` and `.codex/` are local to each contributor and ignored by Git.
 - When commits or PRs are authorized, use the task ID in names: branch `feature|fix|docs/LT-###-name`, commit `type(LT-###): summary`. The PR states task ID, changes, how tested and evidence.
 
 ## Accuracy, recency, and sourcing (REQUIRED)
@@ -165,4 +166,4 @@ A task is done when:
 - documentation is updated exhaustively for impacted areas,
 - impact is explained (what changed, where, why),
 - follow-ups are listed if anything was intentionally left out.
-- `.agent/CONTINUITY.md` is updated if the change materially affects goal/state/decisions.
+- Update your local `.agent/CONTINUITY.md` when the project goal, state or decisions change materially. Create it if needed and keep it out of commits.

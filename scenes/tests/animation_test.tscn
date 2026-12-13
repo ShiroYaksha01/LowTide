@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/ui/input_hint.gd" id="input_hint"]
 [ext_resource type="Script" path="res://scripts/tests/animation_test.gd" id="1_room"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://scenes/tests/practice_crate.tscn" id="3_crate"]
@@ -131,17 +132,41 @@ theme_override_colors/font_color = Color(0.97, 0.82, 0.62, 1)
 theme_override_font_sizes/font_size = 24
 text = "Animation test"
 
-[node name="Movement" type="Label" parent="HUD/Panel/Margin/Rows"]
-text = "A / D  Move    W  Jump    Space (hold)  Sprint    R  Reset"
+[node name="Movement" type="RichTextLabel" parent="HUD/Panel/Margin/Rows"]
+mouse_filter = 2
+texture_filter = 1
+fit_content = true
+scroll_active = false
+autowrap_mode = 0
+script = ExtResource("input_hint")
+prompt_text = "{move} Move    {jump} Jump    {sprint} Sprint    R  Reset"
 
-[node name="Interactions" type="Label" parent="HUD/Panel/Margin/Rows"]
-text = "E  Use switch    Q  Boat hook    F + A / D  Push or pull crate    H  Test hurt"
+[node name="Interactions" type="RichTextLabel" parent="HUD/Panel/Margin/Rows"]
+mouse_filter = 2
+texture_filter = 1
+fit_content = true
+scroll_active = false
+autowrap_mode = 0
+script = ExtResource("input_hint")
+prompt_text = "{interact} Use switch    {hook} Boat hook    Hold {grab} + {move} for crate    H  Test hurt"
 
-[node name="Combat" type="Label" parent="HUD/Panel/Margin/Rows"]
-text = "Shift  Attack    W + Shift  Upward slash    S + Shift  Downward slash"
+[node name="Combat" type="RichTextLabel" parent="HUD/Panel/Margin/Rows"]
+mouse_filter = 2
+texture_filter = 1
+fit_content = true
+scroll_active = false
+autowrap_mode = 0
+script = ExtResource("input_hint")
+prompt_text = "{slash} Attack    {up} + {slash} Slash up    {down} + {slash} Slash down"
 
-[node name="Practice" type="Label" parent="HUD/Panel/Margin/Rows"]
-text = "Slash down to bounce. Swim with W / S. Swim up toward a bank to climb out."
+[node name="Practice" type="RichTextLabel" parent="HUD/Panel/Margin/Rows"]
+mouse_filter = 2
+texture_filter = 1
+fit_content = true
+scroll_active = false
+autowrap_mode = 0
+script = ExtResource("input_hint")
+prompt_text = "Slash down to bounce. Use {vertical} to swim up or down."
 
 [node name="Status" type="Label" parent="HUD/Panel/Margin/Rows"]
 unique_name_in_owner = true

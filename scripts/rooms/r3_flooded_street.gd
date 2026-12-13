@@ -20,7 +20,7 @@ func _collect_handle() -> void:
 	$TideSocket.refresh()
 
 
-func _unhandled_key_input(event: InputEvent) -> void:
+func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"player_interact") and $Player.is_on_floor():
 		if $Player.position.distance_to($HubDoor.position) < 55:
 			_enter_hub(Ids.SPAWN_FROM_R3)

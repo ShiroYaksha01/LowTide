@@ -30,6 +30,10 @@ spawns = NodePath("Spawns")
 position = Vector2(120, 460)
 script = ExtResource("6_spawn")
 
+[node name="from_r2" type="Marker2D" parent="Spawns"]
+position = Vector2(985, 460)
+script = ExtResource("6_spawn")
+
 [node name="Backdrop" type="CanvasLayer" parent="."]
 layer = -1
 
@@ -105,7 +109,7 @@ fit_content = true
 scroll_active = false
 autowrap_mode = 0
 script = ExtResource("input_hint")
-prompt_text = "Shallows Tutorial\n{move} Move"
+prompt_text = "R1 · Shallows Tutorial\n{move} Move\n{player_reset} Return to checkpoint"
 
 [node name="JumpSign" type="RichTextLabel" parent="."]
 offset_left = 435.0

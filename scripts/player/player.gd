@@ -19,6 +19,9 @@ const SWIM_VISUAL_SPEED := 320.0
 @export var swim_accel := 900.0
 @export var swim_drag := 650.0
 @export var swim_exit_boost := 340.0
+@export var max_surface_swim_depth := 72.0
+@export var surface_buoyancy_speed := 160.0
+@export var diving_bell_swim_multiplier := 1.2
 @export var grab_speed := 72.0
 
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
@@ -52,6 +55,14 @@ var _held_body: Pushable
 
 func is_underwater() -> bool:
 	return _in_water
+
+
+func has_diving_bell() -> bool:
+	return WorldState.has_ability(Ids.DIVING_BELL)
+
+
+func can_deep_dive() -> bool:
+	return has_diving_bell()
 
 
 func get_water_depth() -> float:
@@ -108,8 +119,15 @@ func _physics_process(delta: float) -> void:
 		_stop_slash()
 		_face(move)
 		var swim_input := Vector2(move, float(down) - float(up))
+		var deep_dive_allowed := can_deep_dive()
+		var depth := get_water_depth()
+		if not deep_dive_allowed and depth >= max_surface_swim_depth and swim_input.y > 0.0:
+			swim_input.y = 0.0
 		_swam_upward = swim_input.y < 0.0
-		var target_velocity := swim_input.limit_length() * swim_speed
+		var active_swim_speed := swim_speed * (diving_bell_swim_multiplier if deep_dive_allowed else 1.0)
+		var target_velocity := swim_input.limit_length() * active_swim_speed
+		if not deep_dive_allowed and depth > max_surface_swim_depth + 4.0 and swim_input.y >= 0.0:
+			target_velocity.y = -surface_buoyancy_speed
 		var rate := swim_accel if not swim_input.is_zero_approx() else swim_drag
 		velocity = velocity.move_toward(target_velocity, rate * delta)
 		_play_swim(swim_input)

@@ -32,6 +32,8 @@ func _set_action(action: StringName, pressed: bool) -> void:
 
 func _run_all_tests() -> void:
 	print("=== LT-048 Deep-Water Movement Verification ===")
+	WorldState.new_game()
+	WorldState.gain_ability(Ids.DIVING_BELL)
 	await _wait_physics(6)
 
 	# 1. Starts dry on left deck

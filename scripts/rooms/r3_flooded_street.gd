@@ -1,6 +1,8 @@
 extends "res://scripts/rooms/shallows_room.gd"
 
-var from_market := false
+var from_market: bool:
+	get:
+		return arrival_spawn_id == Ids.SPAWN_FROM_R4
 
 
 func _ready() -> void:
@@ -17,11 +19,6 @@ func _ready() -> void:
 	$TidePool.tide_started.connect(_refresh_guide.unbind(1))
 	$TidePool.tide_settled.connect(_refresh_guide.unbind(1))
 	$TideController.change_refused.connect(_on_tide_refused)
-	if from_market:
-		player.position = $MarketDoor.position
-		$Player/Camera.align()
-		if WorldState.has_flag(Ids.R3_HANDLE_INSTALLED):
-			$TideController.request_toggle()
 	_refresh_guide()
 
 
@@ -88,4 +85,4 @@ func _unhandled_input(event: InputEvent) -> void:
 		RoomTransitions.go_to(Ids.R2, Ids.SPAWN_FROM_R3)
 	elif player.position.distance_to($MarketDoor.position) < 55:
 		if WorldState.has_flag(Ids.R3_LEVER_RELEASED) and WorldState.tide == GameTypes.Tide.HIGH and not $TidePool.is_transitioning:
-			get_tree().change_scene_to_file("res://scenes/rooms/r4_market_entrance.tscn")
+			RoomTransitions.go_to(Ids.R4, Ids.SPAWN_FROM_R3)

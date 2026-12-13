@@ -1,10 +1,11 @@
 extends Node
-## LT-039 recovery in the R1–R3 room scenes. Uses physics and keyboard events.
+## LT-039 recovery and LT-040 door arrivals in R1-R4. Uses physics and keyboard events.
 
 const R1 := "res://scenes/rooms/r1_shallows_tutorial.tscn"
 const R2 := "res://scenes/rooms/r2_shallows_hub.tscn"
 const R3 := "res://scenes/rooms/r3_flooded_street.tscn"
 
+var _doors: Array[Array] = []
 var _arrivals: Array[Array] = []
 var _checks := 0
 var _failures := 0
@@ -79,7 +80,93 @@ func _run() -> void:
 	_check(WorldState.checkpoint_room == Ids.R2 and WorldState.checkpoint_spawn == Ids.SPAWN_CHECKPOINT
 			and WorldState.has_flag(Ids.R3_HANDLE_COLLECTED) and WorldState.has_ability(Ids.DIVING_BELL),
 			"repeated recovery preserves the active lamp, puzzle flag and ability")
+	await _test_doors()
+	_check(_doors.size() == 10, "nine door trips and one checkpoint return completed")
 	_finish()
+
+
+func _test_doors() -> void:
+	RoomTransitions.transition_completed.connect(_record_door)
+	WorldState.set_flag(Ids.R3_HANDLE_INSTALLED)
+	WorldState.set_flag(Ids.R3_LEVER_RELEASED)
+	var hub: TransitionRoom = get_tree().current_scene
+	hub.get_node("Chest").activated.emit()
+	if not await _door(Vector2(84, 700), Ids.R1, Ids.SPAWN_FROM_R2):
+		return
+	if not await _door(Vector2(1016, 459), Ids.R2, Ids.SPAWN_FROM_R1):
+		return
+	if not await _door(Vector2(1390, 261), Ids.R3, Ids.SPAWN_FROM_R2):
+		return
+	if not await _door(Vector2(84, 374), Ids.R2, Ids.SPAWN_FROM_R3):
+		return
+	if not await _door(Vector2(1390, 261), Ids.R3, Ids.SPAWN_FROM_R2):
+		return
+	var street: TransitionRoom = get_tree().current_scene
+	_check(street.get_node("TideController").request_toggle(), "released log can rise")
+	await _ticks(160)
+	if not await _door(Vector2(1710, 374), Ids.R4, Ids.SPAWN_FROM_R3):
+		return
+	if not await _door(Vector2(240, 405), Ids.R3, Ids.SPAWN_FROM_R4, GameTypes.Tide.HIGH):
+		return
+	if not await _door(Vector2(1710, 374), Ids.R4, Ids.SPAWN_FROM_R3):
+		return
+	if not await _door(Vector2(951, 405), Ids.R2, Ids.SPAWN_FROM_R4):
+		return
+	await _tap_key(KEY_R)
+	await _check_arrival(6, Respawn.REASON_RESET, Ids.R2, R2, "reset after ferry returns to CP1")
+	WorldState.new_game()
+	_check(not WorldState.has_flag(Ids.R3_LEVER_RELEASED) and not WorldState.has_ability(Ids.DIVING_BELL)
+			and WorldState.checkpoint_room == Ids.R1 and not get_tree().current_scene.get_node("Chest").used,
+			"new game clears session progress")
+
+
+func _record_door(id: StringName, spawn: StringName, room: TransitionRoom) -> void:
+	var marker: RoomSpawn = room.find_spawn(spawn)
+	_doors.append([id, spawn, WorldState.tide, room.player.global_position == marker.global_position
+			and room.player.velocity == Vector2.ZERO and room.arrival_spawn_id == spawn])
+	if id == Ids.R3:
+		var pool: Node = room.get_node("TidePool")
+		var high: bool = spawn == Ids.SPAWN_FROM_R4
+		var depth: float = pool.high_depth if high else pool.low_depth
+		var log: Node2D = room.get_node("FloatingLog")
+		_check(not pool.is_transitioning and pool.target_is_high == high
+				and pool.get_node("WaterShape").shape.size.y == depth
+				and is_equal_approx(log.position.y, pool.position.y - depth - log.freeboard),
+				"water, collision and log settled at handoff")
+		_check(room.get_node("MaintenanceChest").used and not room.get_node("BrassHandle").visible
+				and room.get_node("TideSocket/Handle").visible, "workshop progress restored")
+	if id == Ids.R2:
+		_check(room.get_node("Chest").used, "hub chest stays open")
+
+
+func _door(at: Vector2, id: StringName, spawn: StringName,
+		tide: GameTypes.Tide = GameTypes.Tide.LOW) -> bool:
+	var count: int = _doors.size()
+	_place_player(at)
+	await _ticks(8)
+	await _tap_key(KEY_E)
+	for tick in 150:
+		if _doors.size() > count:
+			break
+		await _ticks(1)
+	var arrived: bool = _doors.size() == count + 1 and _doors.back() == [id, spawn, tide, true]
+	_check(arrived, "named arrival %s/%s" % [id, spawn])
+	if not arrived:
+		return false
+	await _ticks(10)
+	var room: TransitionRoom = get_tree().current_scene
+	_check(room.player.is_on_floor() and room.player.position.distance_to(room.find_spawn(spawn).position) < 2
+			and _doors.size() == count + 1 and _arrivals.size() == 5, "stable landing without recovery")
+	_check(WorldState.has_flag(Ids.R3_LEVER_RELEASED) and WorldState.has_flag(Ids.R3_HANDLE_INSTALLED)
+			and WorldState.has_flag(Ids.R3_HANDLE_COLLECTED) and WorldState.has_ability(Ids.DIVING_BELL)
+			and WorldState.checkpoint_room == Ids.R2 and WorldState.checkpoint_spawn == Ids.SPAWN_CHECKPOINT,
+			"flags, Bell and CP1 retained")
+	var start_x: float = room.player.position.x
+	_send_key(KEY_D, true)
+	await _ticks(8)
+	_send_key(KEY_D, false)
+	_check(room.player.position.x > start_x, "movement restored")
+	return true
 
 
 func _enter_r3() -> void:
@@ -153,5 +240,5 @@ func _check(condition: bool, description: String) -> void:
 
 
 func _finish() -> void:
-	print("LT-039 playable rooms: %d checks, %d failed" % [_checks, _failures])
+	print("LT-039 / LT-040 playable rooms: %d checks, %d failed" % [_checks, _failures])
 	get_tree().quit(int(_failures > 0))

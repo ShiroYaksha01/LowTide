@@ -91,7 +91,7 @@ Keep this file at the root of the repository (or in `docs/`) and update it every
 - [x] LT-039: Implement checkpoint storage and player-triggered hazard/reset respawn · 2026-12-14 to 2026-12-14 · SRENG SOPHEAKANHA
 - [ ] LT-043: Integrate R1–R3 early visuals · 2026-12-14 to 2026-12-14 · SOK SANA
 - [x] LT-038: Add tide-switch collision/softlock guards · 2026-12-15 to 2026-12-15 · SOK SANA
-- [ ] LT-040: Implement room entry state rules · 2026-12-15 to 2026-12-15 · SRENG SOPHEAKANHA
+- [x] LT-040: Implement room entry state rules · 2026-12-15 to 2026-12-15 · SRENG SOPHEAKANHA
 - [x] LT-041: Build R3 Rising Platform room · 2026-12-15 to 2026-12-15 · TAK TOEK
 - [x] LT-044: Add checkpoint and interaction icon feedback · 2026-12-15 to 2026-12-15 · TEK CHANSETHA
 - [ ] LT-042: Assemble and fix first puzzle playthrough · 2026-12-16 to 2026-12-16 · TAK TOEK

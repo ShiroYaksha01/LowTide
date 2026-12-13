@@ -95,7 +95,7 @@ func _run() -> void:
 	_check(_respawns.size() == 8, "exactly one respawned signal per accepted request (%d)" % _respawns.size())
 	_check(WorldState.has_flag(Ids.R3_LEVER_RELEASED) and WorldState.has_ability(Ids.DIVING_BELL),
 			"flags and abilities survive repeated recovery")
-	var lit_lamp := tree.current_scene.get_node("CheckpointLamp")
+	var lit_lamp: Area2D = tree.current_scene.get_node("CheckpointLamp")
 	_check(lit_lamp.call(&"is_active_checkpoint")
 			and lit_lamp.get_node("Status").text == "Checkpoint Active", "reloaded lamp shows as active")
 

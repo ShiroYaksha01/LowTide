@@ -5,7 +5,7 @@ signal transition_completed(room_id: StringName, spawn_id: StringName, room: Tra
 signal transition_cancelled(room_id: StringName, spawn_id: StringName, reason: String)
 
 const CANCEL_SOURCE_CHANGED := "source scene changed before handoff"
-const CANCEL_DESTINATION_INVALID := "destination lost its room, player, or spawn during initialization"
+const CANCEL_DESTINATION_INVALID := "destination lost its room, player, spawn, or entry tide during initialization"
 const PlayerController = preload("res://scripts/player/player.gd")
 
 var _rooms: Dictionary[StringName, String] = {}
@@ -32,7 +32,7 @@ func go_to(room_id: StringName, spawn_id: StringName) -> bool:
 	if packed == null or not packed.can_instantiate():
 		return _reject(room_id, spawn_id, "room scene cannot be instantiated")
 
-	var instance := packed.instantiate()
+	var instance: Node = packed.instantiate()
 	if instance == null:
 		return _reject(room_id, spawn_id, "room scene failed to instantiate")
 	var room := instance as TransitionRoom
@@ -84,16 +84,19 @@ func _commit(room_id: StringName, spawn_id: StringName, source_id: int, source_p
 
 	var arrival_player_id := room.player.get_instance_id()
 	room.player.set_transition_locked(true)
+	room.arrival_spawn_id = spawn_id
+	var entry_tide: GameTypes.Tide = spawn.entry_tide
 	var source_tide := WorldState.tide
 	tree.current_scene = null
 	tree.root.remove_child(source)
-	WorldState.tide = spawn.entry_tide
+	WorldState.tide = entry_tide
 	tree.root.add_child(room)
 
 	if (room.is_queued_for_deletion() or not _has_room_player(room)
 			or room.player.get_instance_id() != arrival_player_id or not is_instance_valid(spawn)
 			or spawn.is_queued_for_deletion() or not room.is_ancestor_of(spawn)
-			or room.find_spawn(spawn_id) != spawn):
+			or room.find_spawn(spawn_id) != spawn or spawn.entry_tide != entry_tide
+			or WorldState.tide != entry_tide):
 		tree.root.remove_child(room)
 		room.queue_free()
 		WorldState.tide = source_tide

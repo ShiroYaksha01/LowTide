@@ -128,7 +128,48 @@ func _run() -> void:
 	await _ticks(8)
 	_check(_respawns[-1] == [Respawn.REASON_RESET, Ids.R1, Ids.SPAWN_CHECKPOINT]
 			and WorldState.checkpoint_room == Ids.R7, "invalid checkpoint falls back to R1 start")
+	await _check_cancelled_recovery()
 	_finish()
+
+
+func _check_cancelled_recovery() -> void:
+	var tree := get_tree()
+	WorldState.set_checkpoint(Ids.R2, Ids.SPAWN_CHECKPOINT)
+	await _enter_b()
+	var completed := _respawns.size()
+	tree.node_added.connect(_rename_checkpoint_when_ready)
+	_check(Respawn.respawn(Respawn.REASON_HAZARD), "checkpoint request accepted before initialization")
+	await _ticks(8)
+	_check(_respawns.size() == completed + 1 and _respawns[-1] == [Respawn.REASON_HAZARD, Ids.R1, Ids.SPAWN_CHECKPOINT]
+			and _at_spawn(Ids.SPAWN_CHECKPOINT), "checkpoint invalidated at ready falls back to R1 exactly once")
+	_check(WorldState.checkpoint_room == Ids.R2 and WorldState.has_flag(Ids.R3_LEVER_RELEASED)
+			and WorldState.has_ability(Ids.DIVING_BELL), "deferred fallback retains checkpoint and progress")
+
+	await _enter_b()
+	var source := tree.current_scene
+	completed = _respawns.size()
+	_check(Respawn.respawn(Respawn.REASON_RESET), "recovery accepted before switching away from its source")
+	tree.current_scene = self
+	await _ticks(6)
+	_check(tree.current_scene == self and _respawns.size() == completed and not Respawn.is_respawning(),
+			"a superseded source ends recovery without replacing the new scene")
+	tree.current_scene = source
+
+	WorldState.set_checkpoint(Ids.R1, Ids.SPAWN_CHECKPOINT)
+	tree.node_added.connect(_rename_checkpoint_when_ready)
+	_check(Respawn.respawn(Respawn.REASON_RESET), "R1 recovery accepted before initialization")
+	await _ticks(8)
+	_check(tree.current_scene == source and _respawns.size() == completed and not Respawn.is_respawning(),
+			"invalidated R1 start ends recovery without retrying itself")
+
+
+func _rename_checkpoint_when_ready(node: Node) -> void:
+	if node.scene_file_path != ROOM_A:
+		return
+	get_tree().node_added.disconnect(_rename_checkpoint_when_ready)
+	node.ready.connect(func():
+		(node as TransitionRoom).find_spawn(Ids.SPAWN_CHECKPOINT).name = &"renamed_during_ready"
+	, CONNECT_ONE_SHOT)
 
 
 func _enter_b() -> void:

@@ -20,8 +20,8 @@ func _ready() -> void:
 	RoomTransitions.transition_cancelled.connect(_on_transition_cancelled)
 
 
-## True when the respawn was accepted; one respawned signal follows. False means the request
-## was ignored: unknown reason, a transition or respawn already running, or no room to load.
+## True when a recovery transition was accepted. A completed recovery emits respawned once.
+## False means the request was rejected before a transition could start.
 func respawn(reason: StringName) -> bool:
 	if reason not in REASONS:
 		push_warning("Respawn: unknown reason %s" % reason)
@@ -29,13 +29,9 @@ func respawn(reason: StringName) -> bool:
 	if not _pending_reason.is_empty():
 		return false
 	_pending_reason = reason
-	if RoomTransitions.go_to(WorldState.checkpoint_room, WorldState.checkpoint_spawn):
-		return true
-	# LT-018 section 5: the R1 start is the fallback for missing or invalid checkpoint data.
-	# A busy transition rejects this second request too, so nothing extra happens then.
-	var is_default := WorldState.checkpoint_room == Ids.R1 \
-			and WorldState.checkpoint_spawn == Ids.SPAWN_CHECKPOINT
-	if not is_default and RoomTransitions.go_to(Ids.R1, Ids.SPAWN_CHECKPOINT):
+	var checkpoint_room := WorldState.checkpoint_room
+	var checkpoint_spawn := WorldState.checkpoint_spawn
+	if RoomTransitions.go_to(checkpoint_room, checkpoint_spawn) or _try_r1_start(checkpoint_room, checkpoint_spawn):
 		return true
 	_pending_reason = &""
 	return false
@@ -61,5 +57,15 @@ func _on_transition_completed(room_id: StringName, spawn_id: StringName, room: T
 	respawned.emit(reason, room_id, spawn_id)
 
 
-func _on_transition_cancelled(_room_id: StringName, _spawn_id: StringName, _reason: String) -> void:
+func _on_transition_cancelled(room_id: StringName, spawn_id: StringName, reason: String) -> void:
+	if _pending_reason.is_empty():
+		return
+	if reason == RoomTransitions.CANCEL_DESTINATION_INVALID and _try_r1_start(room_id, spawn_id):
+		return
 	_pending_reason = &""
+
+
+func _try_r1_start(failed_room: StringName, failed_spawn: StringName) -> bool:
+	# An invalid checkpoint can fall back once to the R1 start (LT-018 section 5).
+	return (failed_room != Ids.R1 or failed_spawn != Ids.SPAWN_CHECKPOINT) \
+			and RoomTransitions.go_to(Ids.R1, Ids.SPAWN_CHECKPOINT)

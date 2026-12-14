@@ -98,7 +98,7 @@ Keep this file at the root of the repository (or in `docs/`) and update it every
 - [x] LT-021: Create minimum viable art/style guide · 2026-12-16 to 2026-12-16 · TANG NAKRY
 - [x] LT-022: Define sound/UI feedback requirements · 2026-12-16 to 2026-12-16 · SOK SANA
 - [x] LT-034: Run R3 tutorial playtest and capture issues · 2026-12-17 to 2026-12-17 · SOK SANA
-- [ ] LT-036: Sprint 1 review and progress update · 2026-12-18 to 2026-12-18 · TEK CHANSETHA
+- [ ] LT-036: [Sprint 1 review and progress update](docs/LT-036.md) · 2026-12-18 to 2026-12-18 · TEK CHANSETHA
 - [x] LT-035: Review acceptance criteria and reprioritize defects · 2026-12-21 to 2026-12-21 · TANG NAKRY
 - [x] **Milestone: Core mechanics demonstration** · 2026-12-11
 - [ ] **Milestone: Sprint 1 review** · 2026-12-18

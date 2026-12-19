@@ -110,6 +110,9 @@ func _test_doors() -> void:
 		return
 	if not await _door(Vector2(1710, 374), Ids.R4, Ids.SPAWN_FROM_R3):
 		return
+	# The market ferry becomes available after both R4 switches.
+	WorldState.set_flag(Ids.R4_SWITCH_LOW)
+	WorldState.set_flag(Ids.R4_SWITCH_HIGH)
 	if not await _door(Vector2(951, 405), Ids.R2, Ids.SPAWN_FROM_R4):
 		return
 	await _tap_key(KEY_R)

@@ -1,30 +1,30 @@
 # LowTide — Weeks 5–6 Deliverables (SOK SANA)
 
-**Sprint:** Sprint 2 (Weeks 5–6 / `2026-W52`–`2027-W01`: `2026-12-21` to `2027-01-04` · Dev ends Dec 31, Closeout Jan 4)  
-**Owner:** SOK SANA  
-**Tasks Covered:** `LT-048` (6 h, P0) + `LT-049` (3 h, P0) + `LT-059` (6 h, P0) + `LT-060` (3 h, P1) = **18 h engineering** (9 h/week average across 2 weeks)  
+**Sprint:** Sprint 2 (Weeks 5–6 / `2026-W52`–`2027-W01`: `2026-12-21` to `2027-01-04` · Dev ends Dec 31, Closeout Jan 4)<br>
+**Owner:** SOK SANA<br>
+**Tasks Covered:** `LT-048` (6 h, P0) + `LT-049` (3 h, P0) + `LT-059` (6 h, P0) + `LT-060` (3 h, P1) = **18 h engineering** (9 h/week average across 2 weeks)<br>
 **Focus:** Underwater traversal, Diving Bell deep-water access gating, and R6 deep-water entrance physics.
 
 ---
 
 ## 1. LT-048: Implement Basic Underwater Movement (6 h · `2026-12-21` · P0 · 8 SP)
 
-**Depends on:** `LT-026`, `LT-027`  
+**Depends on:** `LT-026`, `LT-027`<br>
 **Done when:** Stable deep-water movement in test chamber.
 
-**Recorded evidence** — Implemented on branch `LT-048` and verified in `scenes/tests/underwater_movement_test.tscn` on Godot `4.7.2.stable.official.ed1daf0bf` (**10/10 PASS**, 0 new errors, 0 warnings).
+**Recorded evidence** — [LT-048 chamber results](../../LT-048.md) on Godot 4.7.2 (**10/10 passed**).
 
 ### Action Items
-- [x] **Smooth underwater physics (`scripts/player/player.gd`):** Added `@export var swim_accel := 900.0`, `swim_drag := 650.0`, `swim_exit_boost := 340.0`, `is_underwater()`, and `get_water_depth()` while preserving `swim_speed := Vector2(180.0, 235.0)`.
+- [x] **Smooth underwater physics (`scripts/player/player.gd`)** — Added entry speed limiting, acceleration, drag, surface exit boost, `is_underwater()` and `get_water_depth()`.
 - [x] **Build deep-water test chamber:** Created `scenes/tests/underwater_movement_test.tscn` & `scripts/tests/underwater_movement_test.gd` (`360 px` deep pool, dry decks, submerged ceiling, submerged wall pillar).
 - [x] **Verify in Godot 4.7.2:** Verified water entry damping (`speed = 0.0`, no tunneling), normalized diagonal movement (`209.3 <= 235.0`), drag settling (`0.00`), submerged ceiling/wall collision, and clean surface breach onto dry `RightDeck`.
-- [ ] **Open reviewed PR to `dev`:** Commit & push branch `LT-048` and open PR to `dev`.
+- [x] Opened [PR #53](https://github.com/ShiroYaksha01/LowTide/pull/53) from `LT-048` into `dev`.
 
 ---
 
 ## 2. LT-049: Implement Diving Bell Water Access Checks (3 h · `2026-12-22` · P0 · 2 SP)
 
-**Depends on:** `LT-048`, `LT-017`  
+**Depends on:** `LT-048`, `LT-017`<br>
 **Done when:** Deep-water entry respects ability flag.
 
 ### Action Items
@@ -37,7 +37,7 @@
 
 ## 3. LT-059: Connect Diving Bell to Underwater Movement (6 h · `2026-12-28` · P0 · 5 SP)
 
-**Depends on:** `LT-048`, `LT-049`  
+**Depends on:** `LT-048`, `LT-049`<br>
 **Done when:** Pickup changes underwater traversal as designed.
 
 ### Action Items
@@ -51,7 +51,7 @@
 
 ## 4. LT-060: Prototype R6 Deep-Water Entrance Physics (3 h · `2026-12-30` · P1 · 2 SP)
 
-**Depends on:** `LT-059`  
+**Depends on:** `LT-059`<br>
 **Done when:** Underwater entrance route works in test scene.
 
 ### Action Items

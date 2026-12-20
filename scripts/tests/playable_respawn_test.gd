@@ -1,5 +1,5 @@
 extends Node
-## LT-039 recovery and LT-040 door arrivals in R1-R4. Uses physics and keyboard events.
+## LT-039 recovery, LT-040 door arrivals and LT-052 market traversal. Uses physics and keyboard events.
 
 const R1 := "res://scenes/rooms/r1_shallows_tutorial.tscn"
 const R2 := "res://scenes/rooms/r2_shallows_hub.tscn"
@@ -110,7 +110,9 @@ func _test_doors() -> void:
 		return
 	if not await _door(Vector2(1710, 374), Ids.R4, Ids.SPAWN_FROM_R3):
 		return
-	if not await _door(Vector2(951, 405), Ids.R2, Ids.SPAWN_FROM_R4):
+	if not await _test_market_routes():
+		return
+	if not await _use_door(Ids.R2, Ids.SPAWN_FROM_R4, GameTypes.Tide.LOW):
 		return
 	await _tap_key(KEY_R)
 	await _check_arrival(6, Respawn.REASON_RESET, Ids.R2, R2, "reset after ferry returns to CP1")
@@ -118,6 +120,81 @@ func _test_doors() -> void:
 	_check(not WorldState.has_flag(Ids.R3_LEVER_RELEASED) and not WorldState.has_ability(Ids.DIVING_BELL)
 			and WorldState.checkpoint_room == Ids.R1 and not get_tree().current_scene.get_node("Chest").used,
 			"new game clears session progress")
+
+
+func _test_market_routes() -> bool:
+	var market: TransitionRoom = get_tree().current_scene
+	var pool: Node = market.get_node("TidePool")
+	var sw1: Node2D = market.get_node("SW1")
+	var sluice: Node2D = market.get_node("Sluice")
+	var chest: Node2D = market.get_node("SigilChest")
+	var crate: Node2D = market.get_node("FishCrate")
+	var dock: Node2D = market.get_node("FerryDoor")
+	_check(not WorldState.has_flag(Ids.R4_SWITCH_LOW) and not WorldState.has_flag(Ids.R4_SWITCH_HIGH),
+			"R4 starts with both switches inactive")
+
+	await _walk_to_x(sw1.position.x)
+	await _tap_key(KEY_E)
+	await _ticks(45)
+	var low: bool = WorldState.tide == GameTypes.Tide.LOW and WorldState.has_flag(Ids.R4_SWITCH_LOW)
+	_check(low and not Rules.are_r4_locks_open(), "LT-052 lower walkway reaches SW1 at Low Tide")
+	if not low:
+		return false
+
+	var low_crate_y: float = crate.position.y
+	await _walk_to_x(sluice.position.x)
+	await _tap_key(KEY_E)
+	for tick in 240:
+		if WorldState.tide == GameTypes.Tide.HIGH and not pool.is_transitioning:
+			break
+		await _ticks(1)
+	var raised: bool = (WorldState.tide == GameTypes.Tide.HIGH and not pool.is_transitioning
+			and crate.position.y < low_crate_y)
+	_check(raised, "sluice raises the fish crate and settles at High Tide")
+	if not raised:
+		return false
+
+	# Climb the east stairs, then jump from the balcony to the catwalk, crate and roof.
+	await _walk_to_x(2460)
+	await _walk_to_x(2024)
+	await _walk_to_x(1620, true)
+	await _walk_to_x(1295, true)
+	var landed: bool = (market.player.is_on_floor()
+			and absf(market.player.position.y - crate.position.y) < 1.0)
+	_check(landed, "Right Shift reaches the raised fish crate")
+	if not landed:
+		return false
+	await _walk_to_x(chest.position.x, true)
+	await _tap_key(KEY_E)
+	await _ticks(45)
+	var high: bool = WorldState.tide == GameTypes.Tide.HIGH and WorldState.has_flag(Ids.R4_SWITCH_HIGH)
+	_check(high and Rules.are_r4_locks_open(), "LT-052 roof hatch reaches SW2 at High Tide and unlocks ferry")
+	if not high:
+		return false
+
+	# Drop through the booth's east exit to reach the dock without repositioning.
+	await _walk_to_x(1090)
+	await _walk_to_x(dock.position.x)
+	return true
+
+
+func _walk_to_x(target_x: float, jump: bool = false) -> void:
+	var room: TransitionRoom = get_tree().current_scene
+	var player: CharacterBody2D = room.player
+	var travel: float = signf(target_x - player.position.x)
+	var direction: Key = KEY_A if travel < 0.0 else KEY_D
+	_send_key(direction, true)
+	if jump:
+		_send_key(KEY_SHIFT, true, KEY_LOCATION_RIGHT)
+	for tick in 480:
+		if (target_x - player.position.x) * travel <= 0.0:
+			break
+		await _ticks(1)
+	_send_key(direction, false)
+	if jump:
+		_send_key(KEY_SHIFT, false, KEY_LOCATION_RIGHT)
+	# Let the player finish the drop and landing animation before interacting.
+	await _ticks(45)
 
 
 func _record_door(id: StringName, spawn: StringName, room: TransitionRoom) -> void:
@@ -141,9 +218,13 @@ func _record_door(id: StringName, spawn: StringName, room: TransitionRoom) -> vo
 
 func _door(at: Vector2, id: StringName, spawn: StringName,
 		tide: GameTypes.Tide = GameTypes.Tide.LOW) -> bool:
-	var count: int = _doors.size()
 	_place_player(at)
 	await _ticks(8)
+	return await _use_door(id, spawn, tide)
+
+
+func _use_door(id: StringName, spawn: StringName, tide: GameTypes.Tide) -> bool:
+	var count: int = _doors.size()
 	await _tap_key(KEY_E)
 	for tick in 150:
 		if _doors.size() > count:
@@ -205,9 +286,10 @@ func _tap_key(key: Key) -> void:
 	await get_tree().process_frame
 
 
-func _send_key(key: Key, pressed: bool) -> void:
+func _send_key(key: Key, pressed: bool, location: KeyLocation = KEY_LOCATION_UNSPECIFIED) -> void:
 	var event := InputEventKey.new()
 	event.physical_keycode = key
+	event.location = location
 	event.pressed = pressed
 	Input.parse_input_event(event)
 	Input.flush_buffered_events()
@@ -240,5 +322,5 @@ func _check(condition: bool, description: String) -> void:
 
 
 func _finish() -> void:
-	print("LT-039 / LT-040 playable rooms: %d checks, %d failed" % [_checks, _failures])
+	print("LT-039 / LT-040 / LT-052 playable rooms: %d checks, %d failed" % [_checks, _failures])
 	get_tree().quit(int(_failures > 0))

@@ -178,6 +178,8 @@ Keep this file at the root of the repository (or in `docs/`) and update it every
 
 ## Risks
 
+The [LT-046 Sprint 2 review](docs/LT-046.md) records weekly capacity, active blockers, risk triggers and assigned responses for the Dec 31 build.
+
 | Risk | Chance | Impact | What we do |
 |---|---|---|---|
 | Tide system proves unstable | High | High | If Low/High changes are unsafe by Dec 11, halt room expansion; simplify to fixed safe positions. Owner: TANG NAKRY (technical), with SOK SANA (movement integration). |

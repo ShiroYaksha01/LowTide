@@ -19,6 +19,7 @@ __pycache__/
 !.env.example
 
 # Local AI assistant workspaces
+/aseprite-mcp/
 /.agent/
 /.agents/
 /.codex/

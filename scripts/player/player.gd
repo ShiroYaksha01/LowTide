@@ -16,6 +16,9 @@ const SWIM_VISUAL_SPEED := 320.0
 @export var coyote_time := 0.1
 @export var jump_buffer_time := 0.1
 @export var swim_speed := Vector2(180.0, 235.0)
+@export var swim_accel: float = 900.0
+@export var swim_drag: float = 650.0
+@export var swim_exit_boost: float = 340.0
 @export var grab_speed := 72.0
 
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
@@ -40,10 +43,24 @@ var _swing_duration := 0.0
 var _slash_fx_time := 0.0
 var _swing_hit_time := 0.0
 var _swam_upward := false
+var _in_water: bool = false
 var _coyote_timer := 0.0
 var _jump_buffer_timer := 0.0
 var _interaction: Interactable
 var _held_body: Pushable
+
+
+func is_underwater() -> bool:
+	return _in_water
+
+
+func get_water_depth() -> float:
+	var max_depth: float = 0.0
+	for pool in _water.get_overlapping_areas():
+		if pool.has_method(&"get_surface_y"):
+			var surface_y: float = pool.call(&"get_surface_y")
+			max_depth = maxf(max_depth, global_position.y - surface_y)
+	return max_depth
 
 
 func set_transition_locked(locked: bool) -> void:
@@ -82,19 +99,30 @@ func _physics_process(delta: float) -> void:
 		return
 
 	if _water.has_overlapping_areas() and _action != &"hurt":
+		if not _in_water:
+			# Keep entry momentum within swimming speed so a fast fall can brake in water.
+			velocity = velocity.limit_length(maxf(swim_speed.x, swim_speed.y))
+		_in_water = true
 		_action = &""
 		_interaction = null
 		_held_body = null
 		_coyote_timer = 0.0
 		_jump_buffer_timer = 0.0
 		_stop_slash()
-		_face(move)
-		var swim_input := Vector2(move, float(down) - float(up))
+		var swim_input: Vector2 = Input.get_vector(&"player_left", &"player_right", &"player_up", &"player_down")
+		_face(swim_input.x)
 		_swam_upward = swim_input.y < 0.0
-		velocity = swim_input.limit_length() * swim_speed
+		var target_velocity: Vector2 = swim_input * swim_speed
+		var rate: float = swim_drag if swim_input.is_zero_approx() else swim_accel
+		velocity = velocity.move_toward(target_velocity, rate * delta)
 		_play_swim(swim_input)
 		move_and_slide()
 		return
+
+	if _in_water:
+		_in_water = false
+		if velocity.y < 0.0 and (_swam_upward or up or Input.is_action_pressed(&"player_jump")):
+			velocity.y = minf(velocity.y, -swim_exit_boost)
 
 	var grounded := is_on_floor()
 	if grounded:
@@ -178,6 +206,7 @@ func play_respawn() -> void:
 	_held_body = null
 	_interaction = null
 	_swam_upward = false
+	_in_water = false
 	_coyote_timer = 0.0
 	_jump_buffer_timer = 0.0
 	velocity = Vector2.ZERO
@@ -190,6 +219,7 @@ func take_hit() -> void:
 	_held_body = null
 	_interaction = null
 	_swam_upward = false
+	_in_water = false
 	_coyote_timer = 0.0
 	_jump_buffer_timer = 0.0
 	velocity = Vector2(150.0 if sprite.flip_h else -150.0, -190.0)

@@ -54,7 +54,7 @@ The early game teaches the effect of changing tide. The Market asks the player t
 | Traverse deep water | With the Diving Bell, navigate the underwater route. R5 gives the player a safe place to learn the movement before R6. |
 | Reset to checkpoint | Invoke the same recovery path as a hazard or out-of-bounds event using a player-accessible action. |
 
-Practice bindings are A/D for movement, W for jump, E for interact, and W/S for vertical swim in the practice pool. R reloads the practice scene and triggers shared checkpoint recovery in the playable R1–R3 rooms. Release key bindings and the player-facing reset presentation are to be verified with the implemented controls and documented for delivery. [Project input map](../project.godot) · [LT-039 and LT-098](../plan.md)
+Practice bindings are A/D for movement, Right Shift for jump, E for interact, and W/S for vertical swim in the practice pool. Press `/` to attack, or hold W or S while pressing `/` to attack up or down, respectively. R reloads the practice scene and triggers shared checkpoint recovery in the playable R1–R3 rooms. Release key bindings and the player-facing reset presentation are to be verified with the implemented controls and documented for delivery. [Project input map](../project.godot) · [LT-039 and LT-098](../plan.md)
 
 ## 7. Gameplay mechanics
 

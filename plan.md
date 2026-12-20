@@ -105,7 +105,7 @@ Keep this file at the root of the repository (or in `docs/`) and update it every
 
 ## 4. Sprint 2 (weeks 5–6, 2026-12-21 to 2027-01-04; development ends Dec 31, closeout Jan 4)
 
-- [ ] LT-048: Implement basic underwater movement · 2026-12-21 to 2026-12-21 · SOK SANA
+- [x] LT-048: Implement basic underwater movement · 2026-12-21 to 2026-12-21 · SOK SANA
 - [ ] LT-050: Build reusable switches and conditional gates · 2026-12-21 to 2026-12-21 · TEK CHANSETHA
 - [ ] LT-045: Specify R4/R5 acceptance and logic paths · 2026-12-22 to 2026-12-22 · SRENG SOPHEAKANHA
 - [ ] LT-049: Implement Diving Bell water access checks · 2026-12-22 to 2026-12-22 · SOK SANA

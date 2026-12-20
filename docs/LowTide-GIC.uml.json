@@ -1,0 +1,148 @@
+{
+  "format": 1,
+  "schema": 1,
+  "kind": "DEPLOYMENT",
+  "title": "LowTide - Windows Deployment",
+  "elements": [
+    {
+      "id": "t1",
+      "type": "device",
+      "props": {
+        "name": "Player PC"
+      },
+      "geo": {
+        "x": 40,
+        "y": 40,
+        "w": 360,
+        "h": 288,
+        "z": 0
+      }
+    },
+    {
+      "id": "t2",
+      "type": "environment",
+      "parent": "t1",
+      "props": {
+        "name": "Windows (x86-64)"
+      },
+      "geo": {
+        "x": 64,
+        "y": 112,
+        "w": 312,
+        "h": 192,
+        "z": 0
+      }
+    },
+    {
+      "id": "t3",
+      "type": "artifact",
+      "parent": "t2",
+      "props": {
+        "name": "LowTide.exe"
+      },
+      "geo": {
+        "x": 100,
+        "y": 190,
+        "w": 240,
+        "h": 80,
+        "z": 1
+      }
+    },
+    {
+      "id": "t4",
+      "type": "component",
+      "props": {
+        "name": "Godot 4 runtime"
+      },
+      "geo": {
+        "x": 560,
+        "y": 108,
+        "w": 220,
+        "h": 72,
+        "z": 1
+      }
+    },
+    {
+      "id": "t5",
+      "type": "component",
+      "props": {
+        "name": "LowTide game"
+      },
+      "geo": {
+        "x": 560,
+        "y": 280,
+        "w": 220,
+        "h": 72,
+        "z": 1
+      }
+    },
+    {
+      "id": "t6",
+      "type": "note",
+      "props": {
+        "text": "The executable embeds the game pack (.pck) with scenes, scripts and assets."
+      },
+      "geo": {
+        "x": 40,
+        "y": 400,
+        "w": 360,
+        "h": 90,
+        "z": 1
+      }
+    },
+    {
+      "id": "t7",
+      "type": "note",
+      "props": {
+        "text": "Single-player, offline. Room progress and checkpoints last until the game closes."
+      },
+      "geo": {
+        "x": 514,
+        "y": 400,
+        "w": 312,
+        "h": 90,
+        "z": 1
+      }
+    },
+    {
+      "id": "r1",
+      "type": "manifest",
+      "source": "t3",
+      "target": "t4",
+      "props": {},
+      "geo": {
+        "pts": []
+      }
+    },
+    {
+      "id": "r2",
+      "type": "manifest",
+      "source": "t3",
+      "target": "t5",
+      "props": {},
+      "geo": {
+        "pts": []
+      }
+    },
+    {
+      "id": "r3",
+      "type": "anchor",
+      "source": "t6",
+      "target": "t3",
+      "props": {},
+      "geo": {
+        "pts": []
+      }
+    },
+    {
+      "id": "r4",
+      "type": "anchor",
+      "source": "t7",
+      "target": "t5",
+      "props": {},
+      "geo": {
+        "pts": []
+      }
+    }
+  ]
+}

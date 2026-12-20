@@ -16,6 +16,8 @@ const SWIM_VISUAL_SPEED := 320.0
 @export var coyote_time := 0.1
 @export var jump_buffer_time := 0.1
 @export var swim_speed := Vector2(180.0, 235.0)
+## Minimum time between slash inputs, shared by all three directions.
+@export_range(0.16, 1.0, 0.01) var attack_interval := 0.45
 @export var grab_speed := 72.0
 
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
@@ -32,6 +34,7 @@ const SWIM_VISUAL_SPEED := 320.0
 
 var _action: StringName = &""
 var _attack_queued := false
+var _attack_remaining := 0.0
 var _swing_resolved := false
 var _slash_started := false
 var _swing_elapsed := 0.0
@@ -65,7 +68,8 @@ func _physics_process(delta: float) -> void:
 	var move := Input.get_axis(&"player_left", &"player_right")
 	var up := Input.is_action_pressed(&"player_up")
 	var down := Input.is_action_pressed(&"player_down")
-	var wants_attack := _attack_queued
+	_attack_remaining = maxf(0.0, _attack_remaining - delta)
+	var wants_attack := _attack_queued and is_zero_approx(_attack_remaining)
 	_attack_queued = false
 
 	if _action == &"respawn":
@@ -110,6 +114,7 @@ func _physics_process(delta: float) -> void:
 			_face(move)
 
 		if wants_attack and _can_use_hook():
+			_attack_remaining = attack_interval
 			var clip := &"attack_side"
 			if down:
 				clip = &"slash_down"
@@ -160,7 +165,7 @@ func _physics_process(delta: float) -> void:
 			if _swam_upward and not is_zero_approx(move):
 				_start_action(&"water_exit")
 			elif not grounded and vertical_speed > 100.0:
-				_start_action(&"land", 1.5 if absf(velocity.x) > 0.1 else 1.0)
+				_start_action(&"land", 2.4 if absf(velocity.x) > 0.1 else 1.0)
 		_swam_upward = false
 	if _action == &"" and _held_body == null:
 		_play_locomotion()
@@ -405,11 +410,6 @@ func _stop_slash() -> void:
 	if _slash_fx.visible:
 		_slash_fx.stop()
 		_slash_fx.hide()
-
-
-func _on_sprite_animation_changed() -> void:
-	# The three practice-only strips still use the original row-57 foot anchor.
-	sprite.offset.y = 3.0 if sprite.animation in [&"slash_up", &"slash_down", &"pogo"] else 0.0
 
 
 func _on_animation_finished() -> void:

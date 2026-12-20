@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/quay_gate.gd" id="gate"]
+[ext_resource type="PackedScene" path="res://scenes/ui/interaction_prompt.tscn" id="hint"]
+
+[sub_resource type="RectangleShape2D" id="Bars"]
+size = Vector2(60, 396)
+
+[sub_resource type="RectangleShape2D" id="Lock"]
+size = Vector2(54, 54)
+
+[sub_resource type="RectangleShape2D" id="Approach"]
+size = Vector2(260, 132)
+
+[node name="QuayGate" type="StaticBody2D"]
+collision_mask = 0
+script = ExtResource("gate")
+
+[node name="Bars" type="CollisionShape2D" parent="."]
+position = Vector2(0, -198)
+shape = SubResource("Bars")
+
+[node name="Lock" type="Area2D" parent="."]
+position = Vector2(-33, -54)
+collision_layer = 2
+collision_mask = 0
+monitoring = false
+
+[node name="Shape" type="CollisionShape2D" parent="Lock"]
+shape = SubResource("Lock")
+
+[node name="Approach" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 32
+
+[node name="Shape" type="CollisionShape2D" parent="Approach"]
+position = Vector2(-130, -66)
+shape = SubResource("Approach")
+
+[node name="Hint" parent="." instance=ExtResource("hint")]
+offset_left = -221.0
+offset_top = -174.0
+offset_right = -221.0
+offset_bottom = -174.0
+
+[connection signal="body_entered" from="Approach" to="." method="_show_hint"]
+[connection signal="body_exited" from="Approach" to="." method="_hide_hint"]

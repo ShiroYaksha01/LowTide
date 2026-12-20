@@ -1,15 +1,15 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cmuetfufhufqj"]
 
-[ext_resource type="Script" path="res://scripts/world/tide_blocker.gd" id="1_blocker"]
+[ext_resource type="Script" uid="uid://so6c811xos6" path="res://scripts/world/tide_blocker.gd" id="1_blocker"]
 
 [sub_resource type="RectangleShape2D" id="BlockerShape"]
 size = Vector2(96, 96)
 
-[node name="TideBlocker" type="Area2D"]
+[node name="TideBlocker" type="Area2D" unique_id=720238235]
 collision_layer = 0
 collision_mask = 32
 monitorable = false
 script = ExtResource("1_blocker")
 
-[node name="Zone" type="CollisionShape2D" parent="."]
+[node name="Zone" type="CollisionShape2D" parent="." unique_id=1211521316]
 shape = SubResource("BlockerShape")

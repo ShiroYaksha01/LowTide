@@ -1,0 +1,48 @@
+# LT-014 design review and Sprint 1 decision
+
+**Scheduled gate:** 2026-12-04 · **Repository review:** 2026-12-06 · **Owner:** TEK CHANSETHA
+**Backlog:** S0-W2 · P1 · Sprint 0 candidate · Open
+
+**Sprint 1 decision: NO-GO.** The December 4 gate remains open. The repository does not establish a collision-safe tide prototype, the R2 graybox, Sana’s independent tide fix, all four developers’ attendance, or a staffing forecast based on actual effort and confirmed availability. The instructor decision is outstanding, and the W50 candidate core already exceeds the team’s conservative ceiling. The Design Reviewed milestone stays open and LT-023 is blocked. [Project plan](../plan.md)
+
+## Prototype and design evidence
+
+The reviewed checkout was `00464a3`. The dated commits and artifacts below show what was available in local Git history by December 4. The runtime checks were performed on December 6 with Godot 4.7.2.
+
+| Predecessor | Review finding | Outstanding evidence |
+|---|---|---|
+| LT-012 · GDD v0.1 | The December 1 draft (`bc53d23`) traces a paper route from R1 through the Bell pickup in R5, back to R2 for Bell-and-High-Tide entry to R6, and on to the R7 ending. It specifies a release lever for R3 and a safe return from R6. [GDD §§8–10, 18–20](GDD.md) | Tek records independent review and reconciles the GDD route with the earlier Sigil route in LT-008 and LT-009, the related requirements, and the approved MVP. |
+| LT-015 · Movement | In the practice room, the controller settled on the floor, moved 62.50 px each way in equal input intervals, and completed three jumps with rises of 110.42–110.47 px. Each landed on the same floor within 0.053 px of its starting height. Sana’s December 1 branch note (`3dabce2`) inventories the same controller and leaves wider collision checks and review open. [Practice scene](../scenes/tests/animation_test.tscn) | Sana records reviewed graybox evidence for ledges, ceiling clearance, and jump spacing used by Toek. |
+| LT-016 · Safe tide prototype | The checkout exposes Low/High state and a change signal. The practice scene has a fixed pool. No runnable tide test room or controller for switching collision geometry was found in the checkout or local refs. [WorldState source](../scripts/state/world_state.gd) | Nakry supplies the runnable prototype and evidence of safe Low → High and High → Low transitions, including refusal when the player would overlap changed geometry. |
+| LT-017 · State and signals | The suite integrated by December 1 (`61e3d79`) passed **65 checks**. It covers flags, tide signals, abilities, checkpoint state, reset, and interaction and gate fixtures. The R3-to-R2 fixture follows the earlier handle and Sigil design. [State API](STATE_API.md) · [Test scene](../scenes/tests/world_state_test.tscn) | Sopheakanha confirms the shared contract around the release lever, live Bell-and-High-Tide predicate, and entry tide with the affected owners after the route is agreed. The fixture leaves collision refusal and real room recovery unverified. |
+| LT-019 · R2 graybox | LT-008 and LT-009 show intended routing and geometry. No playable R2 graybox was found in the checkout or local refs. [World graph](LT-008.md) · [R2/R3 layout](LT-009.md) | Toek supplies the playable hub with its two entrances, readable main route, blocked R6 gate, and Tide Anchor marker. |
+
+**Sana’s December 4 independence requirement remains unverified.** The branch note at `3dabce2` lists the steps with unchecked boxes. Sana supplies dated evidence of an independent run, an explanation of the tide state and collision contract, a reproduced collision defect, and a demonstrated fix. Nakry records verification. A later demonstration should carry its actual date.
+
+The configured practice scene passed a Godot MCP startup smoke test with no GDScript, missing resource, invalid node, or warning messages in the captured output. The headless movement probe and world-state suite ran separately. The first movement probe required approximate equality and flagged a 0.053 px landing offset. The rerun passed all 11 assertions with a 1 px tolerance. Headless Godot reported a Windows root certificate store diagnostic. The initial state run also reported a user log write error and the rerun with a temporary log path eliminated it. The five pre-existing untracked image `.import` files were the only entries in Git status before and after runtime testing. The MCP practice process was stopped and the test processes exited.
+
+## Scope disposition
+
+Keep the **seven-room GDD hybrid as the working forecast**, with the R3 release lever and the R2 Bell-and-High-Tide entrance as the current design assumptions. Conditional combat and polish stay deferred. LT-002’s checklist tick records the drafted scope. Formal team and instructor approval remain pending. Tek records the instructor’s answer or blocker for room count or puzzle reduction, deadline and weekend submission, and main/pause menu requirements. The five- and three-room options remain proposals for re-estimation if the instructor permits reduced scope. [Scope approval record](MVP_SCOPE.md#9-lt-002-review-and-approval-record) · [Scope alternatives](scope-alternatives.md)
+
+## Effort, staffing, and forecast
+
+All five individual logs have blank LT-014 actuals and remaining effort fields. W49 availability is also blank. Sana’s branch note cites planned loads and gameplay follow-ups. A revised owner estimate and attendance remain unverified for each developer.
+
+| Owner and log | LT-014 W49 booking | Participation / actual h / remaining h / availability | Forecast and evidence to provide |
+|---|---:|---|---|
+| [TEK CHANSETHA](individual_tasks/TEK-CHANSETHA.md) | 3 h primary | Unverified / unknown / unknown / unconfirmed | Record the review and participation, consolidate actuals, resolve scope, and estimate interaction, puzzle logic, feedback, acceptance, and integration work. |
+| [TANG NAKRY](individual_tasks/TANG-NAKRY.md) | 1 h secondary | Unverified / unknown / unknown / unconfirmed | Estimate tide controller, architecture, and technical review work. Supply LT-016 evidence and verify Sana’s demonstration. |
+| [SOK SANA](individual_tasks/SOK-SANA.md) | 1 h secondary | Unverified / unknown / unknown / unconfirmed | Estimate remaining movement, gameplay, and readability work. Supply LT-015 evidence and the independent LT-016 fix. |
+| [SRENG SOPHEAKANHA](individual_tasks/SRENG-SOPHEAKANHA.md) | 1 h secondary | Unverified / unknown / unknown / unconfirmed | Estimate state, checkpoint, transition, and regression work. Reconcile the state contract with the agreed route. |
+| [TAK TOEK](individual_tasks/TAK-TOEK.md) | 1 h secondary | Unverified / unknown / unknown / unconfirmed | Estimate rooms, navigation, geometry, and collision work. Demonstrate the R2 graybox and update estimates from the movement checks. |
+
+The **7 h** gate booking is already included in the forecast. The **22.5 h** of routine coordination are tracked separately in the plan, along with future reviews and weekend promotions that still need estimates. The seven-room core’s **406 h** are lifetime engineering estimates, including prior work. The gaps are **23.5 h** against the 382.5 h engineering allowance and **87.25 h** against the 318.75 h stress budget. [Capacity and bookings](../plan.md#weekly-engineering-capacity-full--candidate-core-hours)
+
+| Candidate core, including coordination | Tek | Nakry | Sana | Sopheakanha | Toek | Team |
+|---|---:|---:|---:|---:|---:|---:|
+| W50 inherited load | 14.5 h | 11.5 h | 12.5 h | 12.5 h | 14.5 h | 65.5 h |
+| W50 excess above conservative ceiling | 5.5 h | 2.5 h | 3.5 h | 3.5 h | 5.5 h | 20.5 h |
+| W51 inherited load | 5.5 h | 6.5 h | 9.5 h | 11.5 h | 11.5 h | 44.5 h |
+
+**Revised forecast status: Sprint 1 uncommitted, remaining effort unverified.** W50 is overloaded for every developer at the 9 h conservative individual ceiling. W51 is under 45 h as a team and still exceeds the ceiling for Sana, Sopheakanha, and Toek. Nakry prepares the technical forecast with each owner’s remaining estimates and availability by week. On reforecast, reconcile any remaining LT-013 work with the completed checklist artifact, price the LT-018 and LT-020 work, and preserve LT-018 before LT-029 and LT-020 before LT-041. Include booked reviews, coordination, and the review and integration time needed for the proposed work. Tek can release the gate after recording the missing evidence and scope decision and checking the resulting schedule against confirmed availability by person and week. [Backlog and capacity](../plan.md)

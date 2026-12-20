@@ -1,13 +1,13 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://duucfxvyqtk5s"]
 
-[ext_resource type="Script" path="res://scripts/ui/input_hint.gd" id="input_hint"]
-[ext_resource type="Script" path="res://scripts/tests/tide_test.gd" id="1_test"]
-[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="Script" uid="uid://tq7s0skhejst" path="res://scripts/tests/tide_test.gd" id="1_test"]
+[ext_resource type="PackedScene" uid="uid://dwuncj3r72ix5" path="res://scenes/player/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://scenes/world/tide_pool.tscn" id="3_pool"]
-[ext_resource type="PackedScene" path="res://scenes/interactables/tide_anchor.tscn" id="4_anchor"]
-[ext_resource type="PackedScene" path="res://scenes/interactables/release_lever.tscn" id="5_release"]
-[ext_resource type="Script" path="res://scripts/tests/tide_test_controller.gd" id="6_controller"]
+[ext_resource type="PackedScene" uid="uid://b841d87w74nsr" path="res://scenes/interactables/tide_anchor.tscn" id="4_anchor"]
+[ext_resource type="PackedScene" uid="uid://dlk13qvuxa0em" path="res://scenes/interactables/release_lever.tscn" id="5_release"]
+[ext_resource type="Script" uid="uid://dyeh4qubju0m8" path="res://scripts/tests/tide_test_controller.gd" id="6_controller"]
 [ext_resource type="PackedScene" path="res://scenes/ui/tide_badge.tscn" id="7_badge"]
+[ext_resource type="Script" uid="uid://lhuiabvoy14" path="res://scripts/ui/input_hint.gd" id="input_hint"]
 
 [sub_resource type="RectangleShape2D" id="WestQuay"]
 size = Vector2(580, 200)
@@ -18,6 +18,9 @@ size = Vector2(156, 200)
 [sub_resource type="RectangleShape2D" id="BasinBed"]
 size = Vector2(416, 96)
 
+[sub_resource type="RectangleShape2D" id="SideWall"]
+size = Vector2(16, 700)
+
 [sub_resource type="RectangleShape2D" id="FirstStep"]
 size = Vector2(137, 14)
 
@@ -26,9 +29,6 @@ size = Vector2(164, 16)
 
 [sub_resource type="RectangleShape2D" id="PoolStep"]
 size = Vector2(70, 12)
-
-[sub_resource type="RectangleShape2D" id="SideWall"]
-size = Vector2(16, 700)
 
 [sub_resource type="StyleBoxFlat" id="HUDCard"]
 content_margin_left = 17.0
@@ -39,13 +39,13 @@ bg_color = Color(0.057, 0.099, 0.122, 0.96)
 border_width_left = 2
 border_color = Color(0.44, 0.65, 0.62, 1)
 
-[node name="TideTest" type="Node2D"]
+[node name="TideTest" type="Node2D" unique_id=147683979]
 script = ExtResource("1_test")
 
-[node name="Backdrop" type="CanvasLayer" parent="."]
+[node name="Backdrop" type="CanvasLayer" parent="." unique_id=1149063552]
 layer = -1
 
-[node name="Night" type="ColorRect" parent="Backdrop"]
+[node name="Night" type="ColorRect" parent="Backdrop" unique_id=2046387452]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -54,120 +54,119 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0.045, 0.075, 0.099, 1)
 
-[node name="Camera2D" type="Camera2D" parent="."]
+[node name="Camera2D" type="Camera2D" parent="." unique_id=323134261]
 position = Vector2(576, 324)
 
-[node name="TidePool" parent="." instance=ExtResource("3_pool")]
+[node name="TidePool" parent="." unique_id=514694836 instance=ExtResource("3_pool")]
 position = Vector2(580, 604)
 high_depth = 104.0
 
-[node name="TideController" type="Node" parent="." node_paths=PackedStringArray("tide_pool")]
+[node name="TideController" type="Node" parent="." unique_id=1639850514 node_paths=PackedStringArray("tide_pool")]
 script = ExtResource("6_controller")
 tide_pool = NodePath("../TidePool")
 
-[node name="Quay" type="StaticBody2D" parent="."]
+[node name="Quay" type="StaticBody2D" parent="." unique_id=1282552697]
 collision_mask = 0
 
-[node name="WestQuay" type="CollisionShape2D" parent="Quay"]
+[node name="WestQuay" type="CollisionShape2D" parent="Quay" unique_id=1041332399]
 position = Vector2(290, 600)
 shape = SubResource("WestQuay")
 
-[node name="EastQuay" type="CollisionShape2D" parent="Quay"]
+[node name="EastQuay" type="CollisionShape2D" parent="Quay" unique_id=72545880]
 position = Vector2(1074, 600)
 shape = SubResource("EastQuay")
 
-[node name="BasinBed" type="CollisionShape2D" parent="Quay"]
+[node name="BasinBed" type="CollisionShape2D" parent="Quay" unique_id=872219646]
 position = Vector2(788, 652)
 shape = SubResource("BasinBed")
 
-[node name="WestWall" type="CollisionShape2D" parent="Quay"]
+[node name="WestWall" type="CollisionShape2D" parent="Quay" unique_id=2025573302]
 position = Vector2(-8, 350)
 shape = SubResource("SideWall")
 
-[node name="EastWall" type="CollisionShape2D" parent="Quay"]
+[node name="EastWall" type="CollisionShape2D" parent="Quay" unique_id=90164180]
 position = Vector2(1160, 350)
 shape = SubResource("SideWall")
 
-[node name="Stone" type="Polygon2D" parent="Quay"]
+[node name="Stone" type="Polygon2D" parent="Quay" unique_id=636958417]
 color = Color(0.082, 0.132, 0.156, 1)
 polygon = PackedVector2Array(0, 500, 580, 500, 580, 604, 996, 604, 996, 500, 1152, 500, 1152, 700, 0, 700)
 
-[node name="Edge" type="Line2D" parent="Quay"]
+[node name="Edge" type="Line2D" parent="Quay" unique_id=243619342]
 points = PackedVector2Array(0, 500, 580, 500, 580, 604, 996, 604, 996, 500, 1152, 500)
 width = 2.0
 default_color = Color(0.33, 0.48, 0.48, 1)
 
-[node name="Platforms" type="StaticBody2D" parent="."]
+[node name="Platforms" type="StaticBody2D" parent="." unique_id=326413752]
 collision_mask = 0
 
-[node name="FirstStep" type="CollisionShape2D" parent="Platforms"]
+[node name="FirstStep" type="CollisionShape2D" parent="Platforms" unique_id=699560886]
 position = Vector2(313.5, 437)
 shape = SubResource("FirstStep")
 one_way_collision = true
 
-[node name="LeverDeck" type="CollisionShape2D" parent="Platforms"]
+[node name="LeverDeck" type="CollisionShape2D" parent="Platforms" unique_id=19183911]
 position = Vector2(405, 368)
 shape = SubResource("LeverDeck")
 one_way_collision = true
 
-[node name="PoolStep" type="CollisionShape2D" parent="Platforms"]
+[node name="PoolStep" type="CollisionShape2D" parent="Platforms" unique_id=1577365533]
 position = Vector2(615, 548)
 shape = SubResource("PoolStep")
 one_way_collision = true
 
-[node name="DeckSupports" type="Line2D" parent="Platforms"]
+[node name="DeckSupports" type="Line2D" parent="Platforms" unique_id=127554593]
 points = PackedVector2Array(251, 499, 351, 440, 374, 499)
 width = 5.0
 default_color = Color(0.16, 0.24, 0.27, 1)
 
-[node name="LeverSupports" type="Line2D" parent="Platforms"]
+[node name="LeverSupports" type="Line2D" parent="Platforms" unique_id=1538846309]
 points = PackedVector2Array(402, 499, 457, 373, 470, 499)
 width = 5.0
 default_color = Color(0.16, 0.24, 0.27, 1)
 
-[node name="FirstTread" type="Polygon2D" parent="Platforms"]
+[node name="FirstTread" type="Polygon2D" parent="Platforms" unique_id=343502785]
 color = Color(0.36, 0.32, 0.27, 1)
 polygon = PackedVector2Array(245, 430, 382, 430, 377, 444, 250, 444)
 
-[node name="LeverTread" type="Polygon2D" parent="Platforms"]
+[node name="LeverTread" type="Polygon2D" parent="Platforms" unique_id=1502885672]
 color = Color(0.36, 0.32, 0.27, 1)
 polygon = PackedVector2Array(323, 360, 487, 360, 481, 376, 329, 376)
 
-[node name="PoolTread" type="Polygon2D" parent="Platforms"]
+[node name="PoolTread" type="Polygon2D" parent="Platforms" unique_id=972256962]
 color = Color(0.27, 0.38, 0.38, 1)
 polygon = PackedVector2Array(580, 542, 650, 542, 646, 554, 580, 554)
 
-[node name="TreadEdge" type="Line2D" parent="Platforms"]
+[node name="TreadEdge" type="Line2D" parent="Platforms" unique_id=521051604]
 points = PackedVector2Array(245, 430, 382, 430)
 width = 2.0
 default_color = Color(0.72, 0.56, 0.39, 1)
 
-[node name="LeverEdge" type="Line2D" parent="Platforms"]
+[node name="LeverEdge" type="Line2D" parent="Platforms" unique_id=1134623776]
 points = PackedVector2Array(323, 360, 487, 360)
 width = 2.0
 default_color = Color(0.72, 0.56, 0.39, 1)
 
-[node name="HighMark" type="Line2D" parent="."]
+[node name="HighMark" type="Line2D" parent="." unique_id=1178220289]
 points = PackedVector2Array(959, 500, 996, 500)
 width = 2.0
 default_color = Color(0.53, 0.68, 0.65, 1)
 
-[node name="LowMark" type="Line2D" parent="."]
+[node name="LowMark" type="Line2D" parent="." unique_id=1145744779]
 z_index = 2
 points = PackedVector2Array(959, 554, 996, 554)
 width = 2.0
 default_color = Color(0.53, 0.68, 0.65, 1)
 
-[node name="HighLabel" type="Label" parent="."]
+[node name="HighLabel" type="Label" parent="." unique_id=581387703]
 offset_left = 900.0
 offset_top = 477.0
 offset_right = 955.0
 theme_override_colors/font_color = Color(0.66, 0.78, 0.75, 1)
 text = "HIGH"
 horizontal_alignment = 2
-mouse_filter = 2
 
-[node name="LowLabel" type="Label" parent="."]
+[node name="LowLabel" type="Label" parent="." unique_id=1423210691]
 z_index = 2
 offset_left = 900.0
 offset_top = 531.0
@@ -175,52 +174,55 @@ offset_right = 955.0
 theme_override_colors/font_color = Color(0.66, 0.78, 0.75, 1)
 text = "LOW"
 horizontal_alignment = 2
-mouse_filter = 2
 
-[node name="TideAnchor" parent="." node_paths=PackedStringArray("tide_controller") instance=ExtResource("4_anchor")]
+[node name="TideAnchor" parent="." unique_id=289781373 node_paths=PackedStringArray("tide_controller") instance=ExtResource("4_anchor")]
 position = Vector2(427, 360)
 tide_controller = NodePath("../TideController")
 
-[node name="ReleaseLever" parent="." instance=ExtResource("5_release")]
+[node name="ReleaseLever" parent="." unique_id=862114711 instance=ExtResource("5_release")]
 position = Vector2(220, 500)
 
-[node name="Player" parent="." instance=ExtResource("2_player")]
+[node name="Player" parent="." unique_id=719023797 instance=ExtResource("2_player")]
 position = Vector2(150, 500)
 
-[node name="HUD" type="CanvasLayer" parent="."]
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1463232027]
 
-[node name="Panel" type="PanelContainer" parent="HUD"]
+[node name="Panel" type="PanelContainer" parent="HUD" unique_id=1281015561]
 offset_left = 24.0
 offset_top = 22.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("HUDCard")
 
-[node name="Rows" type="VBoxContainer" parent="HUD/Panel"]
-theme_override_constants/separation = 4
+[node name="Rows" type="VBoxContainer" parent="HUD/Panel" unique_id=1947814571]
+layout_mode = 2
 mouse_filter = 2
+theme_override_constants/separation = 4
 
-[node name="Title" type="Label" parent="HUD/Panel/Rows"]
+[node name="Title" type="Label" parent="HUD/Panel/Rows" unique_id=880975847]
+layout_mode = 2
 theme_override_colors/font_color = Color(0.98, 0.79, 0.6, 1)
 theme_override_font_sizes/font_size = 25
 text = "Tide test"
 
-[node name="Controls" type="RichTextLabel" parent="HUD/Panel/Rows"]
-mouse_filter = 2
+[node name="Controls" type="RichTextLabel" parent="HUD/Panel/Rows" unique_id=1575981227]
 texture_filter = 1
+layout_mode = 2
+mouse_filter = 2
 fit_content = true
 scroll_active = false
 autowrap_mode = 0
 script = ExtResource("input_hint")
 prompt_text = "{move} Move    {jump} Jump"
 
-[node name="WaterControls" type="RichTextLabel" parent="HUD/Panel/Rows"]
-mouse_filter = 2
+[node name="WaterControls" type="RichTextLabel" parent="HUD/Panel/Rows" unique_id=145781281]
 texture_filter = 1
+layout_mode = 2
+mouse_filter = 2
 fit_content = true
 scroll_active = false
 autowrap_mode = 0
 script = ExtResource("input_hint")
 prompt_text = "{vertical} Swim up or down    R  Reset"
 
-[node name="TideBadge" parent="HUD" instance=ExtResource("7_badge")]
+[node name="TideBadge" parent="HUD" unique_id=1276332110 instance=ExtResource("7_badge")]
 unique_name_in_owner = true

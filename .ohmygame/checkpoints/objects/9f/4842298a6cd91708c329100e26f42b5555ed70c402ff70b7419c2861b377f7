@@ -1,0 +1,67 @@
+{
+  "version": 2,
+  "assets": {
+    "lamplighter-animation-preview": {
+      "name": "Lamplighter animation preview",
+      "path": ".ohmygame/media/previews/lamplighter-animation.gif",
+      "description": "Godot playtest capture of the revised run, jump, landing, and boat-hook swing."
+    },
+    "lamplighter-aseprite-idle": {
+      "name": "Lamplighter idle",
+      "path": ".ohmygame/media/previews/lamplighter-idle.gif",
+      "description": "Aseprite approval preview of frames 1–6 at 170 ms per frame."
+    },
+    "lamplighter-aseprite-run": {
+      "name": "Lamplighter run",
+      "path": ".ohmygame/media/previews/lamplighter-run.gif",
+      "description": "Aseprite approval preview of frames 7–14 at 80 ms per frame."
+    },
+    "lamplighter-run-comparison": {
+      "name": "Original vs. redrawn run",
+      "path": ".ohmygame/media/previews/lamplighter-run-comparison.gif",
+      "description": "Original run and the redrawn Aseprite draft aligned at the baseline and synchronized at half speed."
+    },
+    "lamplighter-idle-comparison": {
+      "name": "Original vs. redrawn idle",
+      "path": ".ohmygame/media/previews/lamplighter-idle-comparison.gif",
+      "description": "Original idle and the redrawn Aseprite draft aligned at the baseline and synchronized at half speed."
+    },
+    "lamplighter-ground-review": {
+      "name": "Ground movement review",
+      "path": ".ohmygame/media/previews/lamplighter-ground-review.gif",
+      "description": "Jump, fall, land, push, and pull shown against the original animations."
+    },
+    "lamplighter-hook-interact-review": {
+      "name": "Hook and interaction review",
+      "path": ".ohmygame/media/previews/lamplighter-hook-interact-review.gif",
+      "description": "Boat-hook use and switch interaction shown against the original animations."
+    },
+    "lamplighter-attack-review": {
+      "name": "Side attack and slash review",
+      "path": ".ohmygame/media/previews/lamplighter-attack-review.gif",
+      "description": "Three side-attack poses and the separate three-frame slash effect."
+    },
+    "lamplighter-recovery-review": {
+      "name": "Hurt and respawn review",
+      "path": ".ohmygame/media/previews/lamplighter-recovery-review.gif",
+      "description": "Original and revised hurt animations followed by the new respawn sequence."
+    },
+    "lamplighter-water-review": {
+      "name": "Swimming and ledge-exit review",
+      "path": ".ohmygame/media/previews/lamplighter-water-review.gif",
+      "description": "Horizontal swim comparison, then the new tread, ascent, dive, and ledge-exit animations."
+    },
+    "0084b296-3359-47ae-8c99-e14aa1deb69c": {
+      "name": "image.png",
+      "path": ".ohmygame/local/references/image.png",
+      "origin": "uploaded",
+      "purpose": "reference"
+    },
+    "e011c84f-ba4e-4225-a97c-203d80150b3e": {
+      "name": "image-2.png",
+      "path": ".ohmygame/local/references/image-2.png",
+      "origin": "uploaded",
+      "purpose": "reference"
+    }
+  }
+}

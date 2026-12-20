@@ -1,246 +1,231 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene format=3 uid="uid://d0e6tie8tlmpi"]
 
-[ext_resource type="Script" path="res://scripts/ui/input_hint.gd" id="input_hint"]
-[ext_resource type="PackedScene" path="res://scenes/components/graybox_platform.tscn" id="platform"]
-
-[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="player"]
-
-[ext_resource type="PackedScene" path="res://scenes/interactables/chest.tscn" id="chest"]
-
+[ext_resource type="PackedScene" uid="uid://cfds7qms7sldd" path="res://scenes/interactables/chest.tscn" id="chest"]
+[ext_resource type="Script" uid="uid://dyeh4qubju0m8" path="res://scripts/tests/tide_test_controller.gd" id="control"]
 [ext_resource type="PackedScene" path="res://scenes/world/cargo_crate.tscn" id="crate"]
-
+[ext_resource type="Script" uid="uid://lhuiabvoy14" path="res://scripts/ui/input_hint.gd" id="input_hint"]
 [ext_resource type="PackedScene" path="res://scenes/world/tide_lever.tscn" id="lever"]
-
-[ext_resource type="PackedScene" path="res://scenes/world/tide_pool.tscn" id="pool"]
-
 [ext_resource type="PackedScene" path="res://scenes/world/tide_raft.tscn" id="log"]
+[ext_resource type="PackedScene" uid="uid://c55aceiteuqxr" path="res://scenes/components/graybox_platform.tscn" id="platform"]
+[ext_resource type="PackedScene" uid="uid://dwuncj3r72ix5" path="res://scenes/player/player.tscn" id="player"]
+[ext_resource type="PackedScene" path="res://scenes/world/tide_pool.tscn" id="pool"]
+[ext_resource type="Script" uid="uid://c0xtoyavpy78t" path="res://scripts/rooms/r3_flooded_street.gd" id="room"]
+[ext_resource type="Script" uid="uid://bjola8vyc1qcr" path="res://scripts/interactables/r3_tide_socket.gd" id="socket"]
 
-[ext_resource type="Script" path="res://scripts/tests/tide_test_controller.gd" id="control"]
-
-[ext_resource type="Script" path="res://scripts/rooms/r3_flooded_street.gd" id="room"]
-
-[ext_resource type="Script" path="res://scripts/interactables/r3_tide_socket.gd" id="socket"]
-
-[node name="R3FloodedStreet" type="Node2D"]
+[node name="R3FloodedStreet" type="Node2D" unique_id=1667672504]
 script = ExtResource("room")
 
-[node name="Backdrop" type="Polygon2D" parent="."]
-position = Vector2(0, 0)
+[node name="Backdrop" type="Polygon2D" parent="." unique_id=1248641616]
 z_index = -10
-color = Color(0.055,0.09,0.115, 1)
-polygon = PackedVector2Array(0,0,1800,0,1800,825,0,825)
+color = Color(0.055, 0.09, 0.115, 1)
+polygon = PackedVector2Array(0, 0, 1800, 0, 1800, 825, 0, 825)
 
-[node name="WorkshopRecess" type="Polygon2D" parent="."]
-position = Vector2(175, 391)
+[node name="WorkshopRecess" type="Polygon2D" parent="." unique_id=1097042581]
 z_index = -6
-color = Color(0.085,0.13,0.15, 1)
-polygon = PackedVector2Array(0,0,853,0,853,289,0,289)
+position = Vector2(175, 391)
+color = Color(0.085, 0.13, 0.15, 1)
+polygon = PackedVector2Array(0, 0, 853, 0, 853, 289, 0, 289)
 
-[node name="WorkshopRoof" type="Polygon2D" parent="."]
+[node name="WorkshopRoof" type="Polygon2D" parent="." unique_id=58336365]
+z_index = -3
 position = Vector2(350, 200)
-z_index = -3
-color = Color(0.25,0.3,0.30, 1)
-polygon = PackedVector2Array(0,0,690,0,690,14,0,14)
+color = Color(0.25, 0.3, 0.3, 1)
+polygon = PackedVector2Array(0, 0, 690, 0, 690, 14, 0, 14)
 
-[node name="WorkshopPost" type="Polygon2D" parent="."]
+[node name="WorkshopPost" type="Polygon2D" parent="." unique_id=2101899124]
+z_index = -3
 position = Vector2(358, 214)
-z_index = -3
-color = Color(0.15,0.19,0.2, 1)
-polygon = PackedVector2Array(0,0,10,0,10,160,0,160)
+color = Color(0.15, 0.19, 0.2, 1)
+polygon = PackedVector2Array(0, 0, 10, 0, 10, 160, 0, 160)
 
-[node name="WorkshopEndPost" type="Polygon2D" parent="."]
+[node name="WorkshopEndPost" type="Polygon2D" parent="." unique_id=864118650]
+z_index = -3
 position = Vector2(1022, 214)
-z_index = -3
-color = Color(0.15,0.19,0.2, 1)
-polygon = PackedVector2Array(0,0,10,0,10,160,0,160)
+color = Color(0.15, 0.19, 0.2, 1)
+polygon = PackedVector2Array(0, 0, 10, 0, 10, 160, 0, 160)
 
-[node name="MarketRoof" type="Polygon2D" parent="."]
+[node name="MarketRoof" type="Polygon2D" parent="." unique_id=296783900]
+z_index = -3
 position = Vector2(1492, 200)
-z_index = -3
-color = Color(0.25,0.3,0.30, 1)
-polygon = PackedVector2Array(0,0,286,0,286,14,0,14)
+color = Color(0.25, 0.3, 0.3, 1)
+polygon = PackedVector2Array(0, 0, 286, 0, 286, 14, 0, 14)
 
-[node name="MarketPost" type="Polygon2D" parent="."]
+[node name="MarketPost" type="Polygon2D" parent="." unique_id=1663009533]
+z_index = -3
 position = Vector2(1500, 214)
-z_index = -3
-color = Color(0.15,0.19,0.2, 1)
-polygon = PackedVector2Array(0,0,10,0,10,160,0,160)
+color = Color(0.15, 0.19, 0.2, 1)
+polygon = PackedVector2Array(0, 0, 10, 0, 10, 160, 0, 160)
 
-[node name="MarketEndPost" type="Polygon2D" parent="."]
+[node name="MarketEndPost" type="Polygon2D" parent="." unique_id=259270005]
+z_index = -3
 position = Vector2(1760, 214)
+color = Color(0.15, 0.19, 0.2, 1)
+polygon = PackedVector2Array(0, 0, 10, 0, 10, 160, 0, 160)
+
+[node name="HubDoor" type="Marker2D" parent="." unique_id=499700799]
+position = Vector2(84, 374)
+
+[node name="Opening" type="Polygon2D" parent="HubDoor" unique_id=1343701853]
 z_index = -3
-color = Color(0.15,0.19,0.2, 1)
-polygon = PackedVector2Array(0,0,10,0,10,160,0,160)
-
-[node name="HubDoor" type="Marker2D" parent="."]
-position = Vector2(84,374)
-
-[node name="Opening" type="Polygon2D" parent="HubDoor"]
 position = Vector2(-27, -101)
+color = Color(0.24, 0.33, 0.34, 1)
+polygon = PackedVector2Array(0, 0, 54, 0, 54, 101, 0, 101)
+
+[node name="MarketDoor" type="Marker2D" parent="." unique_id=1336570109]
+position = Vector2(1710, 374)
+
+[node name="Opening" type="Polygon2D" parent="MarketDoor" unique_id=1719068045]
 z_index = -3
-color = Color(0.24,0.33,0.34, 1)
-polygon = PackedVector2Array(0,0,54,0,54,101,0,101)
-
-[node name="MarketDoor" type="Marker2D" parent="."]
-position = Vector2(1710,374)
-
-[node name="Opening" type="Polygon2D" parent="MarketDoor"]
 position = Vector2(-27, -101)
-z_index = -3
-color = Color(0.24,0.33,0.34, 1)
-polygon = PackedVector2Array(0,0,54,0,54,101,0,101)
+color = Color(0.24, 0.33, 0.34, 1)
+polygon = PackedVector2Array(0, 0, 54, 0, 54, 101, 0, 101)
 
-[node name="HubSign" type="RichTextLabel" parent="."]
+[node name="HubSign" type="RichTextLabel" parent="." unique_id=1123544738]
+texture_filter = 1
 offset_left = 31.0
 offset_top = 235.0
 mouse_filter = 2
-texture_filter = 1
 fit_content = true
 scroll_active = false
 autowrap_mode = 0
 script = ExtResource("input_hint")
 prompt_text = "{interact} R2 Ferry Hall"
 
-[node name="MarketSign" type="RichTextLabel" parent="."]
+[node name="MarketSign" type="RichTextLabel" parent="." unique_id=269038462]
+texture_filter = 1
 offset_left = 1550.0
 offset_top = 235.0
 mouse_filter = 2
-texture_filter = 1
 fit_content = true
 scroll_active = false
 autowrap_mode = 0
 script = ExtResource("input_hint")
 prompt_text = "{interact} R4 Sunken Market →"
 
-[node name="Geometry" type="Node2D" parent="."]
+[node name="Geometry" type="Node2D" parent="." unique_id=145699564]
 
-[node name="WestWall" parent="Geometry" instance=ExtResource("platform")]
-position = Vector2(0, 0)
+[node name="WestWall" parent="Geometry" unique_id=289552171 instance=ExtResource("platform")]
 block_size = Vector2(16, 702)
 
-[node name="EastWall" parent="Geometry" instance=ExtResource("platform")]
+[node name="EastWall" parent="Geometry" unique_id=379931272 instance=ExtResource("platform")]
 position = Vector2(1784, 0)
 block_size = Vector2(16, 702)
 
-[node name="Entrance" parent="Geometry" instance=ExtResource("platform")]
+[node name="Entrance" parent="Geometry" unique_id=978939311 instance=ExtResource("platform")]
 position = Vector2(16, 374)
 block_size = Vector2(190, 16)
 
-[node name="ControlWalkway" parent="Geometry" instance=ExtResource("platform")]
+[node name="ControlWalkway" parent="Geometry" unique_id=988546162 instance=ExtResource("platform")]
 position = Vector2(350, 374)
 block_size = Vector2(690, 16)
 
-[node name="WorkshopFloor" parent="Geometry" instance=ExtResource("platform")]
+[node name="WorkshopFloor" parent="Geometry" unique_id=1621179529 instance=ExtResource("platform")]
 position = Vector2(16, 680)
 block_size = Vector2(1476, 22)
 
-[node name="BasinWestWall" parent="Geometry" instance=ExtResource("platform")]
+[node name="BasinWestWall" parent="Geometry" unique_id=155516149 instance=ExtResource("platform")]
 position = Vector2(1024, 390)
 block_size = Vector2(16, 183)
 
-[node name="MarketLanding" parent="Geometry" instance=ExtResource("platform")]
+[node name="MarketLanding" parent="Geometry" unique_id=608821811 instance=ExtResource("platform")]
 position = Vector2(1492, 374)
 block_size = Vector2(292, 328)
 
-[node name="Stair1" parent="Geometry" instance=ExtResource("platform")]
+[node name="Stair1" parent="Geometry" unique_id=253617435 instance=ExtResource("platform")]
 position = Vector2(213, 450)
 block_size = Vector2(54, 10)
 one_way = true
 
-[node name="Stair2" parent="Geometry" instance=ExtResource("platform")]
+[node name="Stair2" parent="Geometry" unique_id=597041617 instance=ExtResource("platform")]
 position = Vector2(271, 527)
 block_size = Vector2(54, 10)
 one_way = true
 
-[node name="Stair3" parent="Geometry" instance=ExtResource("platform")]
+[node name="Stair3" parent="Geometry" unique_id=660760999 instance=ExtResource("platform")]
 position = Vector2(329, 604)
 block_size = Vector2(54, 10)
 one_way = true
 
-[node name="ChestShelf" parent="Geometry" instance=ExtResource("platform")]
+[node name="ChestShelf" parent="Geometry" unique_id=533199407 instance=ExtResource("platform")]
 position = Vector2(891, 530)
 block_size = Vector2(114, 13)
 one_way = true
 
-[node name="ShelfSupport" type="Polygon2D" parent="."]
-position = Vector2(979, 544)
+[node name="ShelfSupport" type="Polygon2D" parent="." unique_id=813093924]
 z_index = -3
-color = Color(0.20,0.24,0.24, 1)
-polygon = PackedVector2Array(0,0,10,0,10,136,0,136)
+position = Vector2(979, 544)
+color = Color(0.2, 0.24, 0.24, 1)
+polygon = PackedVector2Array(0, 0, 10, 0, 10, 136, 0, 136)
 
-[node name="WorkshopBox" parent="." instance=ExtResource("crate")]
+[node name="WorkshopBox" parent="." unique_id=2002002409 instance=ExtResource("crate")]
 position = Vector2(570, 643)
 travel_left = 0.0
 travel_right = 306.0
 push_on_grab = true
 
-[node name="MaintenanceChest" parent="." instance=ExtResource("chest")]
+[node name="MaintenanceChest" parent="." unique_id=400046629 instance=ExtResource("chest")]
 position = Vector2(947, 530)
 prompt = "Take brass lift handle"
 
-[node name="Reach" parent="MaintenanceChest" index="0"]
+[node name="Reach" parent="MaintenanceChest" index="0" unique_id=926544708]
 position = Vector2(0, -36)
 
-[node name="Hint" parent="MaintenanceChest" index="3"]
+[node name="Hint" parent="MaintenanceChest" index="3" unique_id=463227140]
 visible = false
 
-[node name="BrassHandle" type="Polygon2D" parent="."]
-position = Vector2(939, 480)
+[node name="BrassHandle" type="Polygon2D" parent="." unique_id=698362039]
 z_index = 1
-color = Color(0.94,0.67,0.27, 1)
-polygon = PackedVector2Array(0,0,9,0,9,21,0,21)
+position = Vector2(939, 480)
+color = Color(0.94, 0.67, 0.27, 1)
+polygon = PackedVector2Array(0, 0, 9, 0, 9, 21, 0, 21)
 
-[node name="SquareEnd" type="Polygon2D" parent="BrassHandle"]
+[node name="SquareEnd" type="Polygon2D" parent="BrassHandle" unique_id=1009354904]
 position = Vector2(-3, -4)
-z_index = 0
-color = Color(0.94,0.67,0.27, 1)
-polygon = PackedVector2Array(0,0,15,0,15,9,0,9)
+color = Color(0.94, 0.67, 0.27, 1)
+polygon = PackedVector2Array(0, 0, 15, 0, 15, 9, 0, 9)
 
-[node name="WorkshopSign" type="Label" parent="."]
+[node name="WorkshopSign" type="Label" parent="." unique_id=786603743]
 offset_left = 207.0
 offset_top = 315.0
 text = "↓ Workshop"
 
-[node name="TidePool" parent="." instance=ExtResource("pool")]
+[node name="TidePool" parent="." unique_id=375067947 instance=ExtResource("pool")]
 position = Vector2(1040, 680)
 pool_width = 452.0
 low_depth = 14.0
 high_depth = 278.0
 
-[node name="TideController" type="Node" parent="." node_paths=PackedStringArray("tide_pool")]
+[node name="TideController" type="Node" parent="." unique_id=1605241211 node_paths=PackedStringArray("tide_pool")]
 script = ExtResource("control")
 tide_pool = NodePath("../TidePool")
 
-[node name="FloatingLog" parent="." node_paths=PackedStringArray("tide_pool") instance=ExtResource("log")]
+[node name="FloatingLog" parent="." unique_id=1859608427 node_paths=PackedStringArray("tide_pool") instance=ExtResource("log")]
 position = Vector2(1266, 648)
 tide_pool = NodePath("../TidePool")
 
-[node name="TideSocket" parent="." node_paths=PackedStringArray("controller") instance=ExtResource("lever")]
+[node name="TideSocket" parent="." unique_id=251881643 node_paths=PackedStringArray("controller") instance=ExtResource("lever")]
 position = Vector2(982, 374)
 script = ExtResource("socket")
 controller = NodePath("../TideController")
 
-[node name="SocketRim" type="Polygon2D" parent="TideSocket"]
+[node name="SocketRim" type="Polygon2D" parent="TideSocket" unique_id=523240771]
 position = Vector2(-10, -31)
-z_index = 0
-color = Color(0.85,0.67,0.35, 1)
-polygon = PackedVector2Array(0,0,20,0,20,20,0,20)
+color = Color(0.85, 0.67, 0.35, 1)
+polygon = PackedVector2Array(0, 0, 20, 0, 20, 20, 0, 20)
 
-[node name="SquareHole" type="Polygon2D" parent="TideSocket"]
+[node name="SquareHole" type="Polygon2D" parent="TideSocket" unique_id=1455760706]
 position = Vector2(-6, -27)
-z_index = 0
-color = Color(0.08,0.1,0.11, 1)
-polygon = PackedVector2Array(0,0,12,0,12,12,0,12)
+color = Color(0.08, 0.1, 0.11, 1)
+polygon = PackedVector2Array(0, 0, 12, 0, 12, 12, 0, 12)
 
-[node name="Message" type="Label" parent="TideSocket"]
+[node name="Message" type="Label" parent="TideSocket" unique_id=1010636285]
 offset_left = -225.0
 offset_top = -102.0
-text = ""
 
-[node name="Player" parent="." instance=ExtResource("player")]
+[node name="Player" parent="." unique_id=363028366 instance=ExtResource("player")]
 position = Vector2(105, 374)
 
-[node name="Camera" type="Camera2D" parent="Player"]
+[node name="Camera" type="Camera2D" parent="Player" unique_id=770029655]
 position = Vector2(0, -58)
 limit_left = 0
 limit_top = 0

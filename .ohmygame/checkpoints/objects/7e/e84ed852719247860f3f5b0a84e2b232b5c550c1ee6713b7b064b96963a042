@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://k5c4nprkp4ls"]
+
+[ext_resource type="Script" uid="uid://bn1bupgy72tv0" path="res://scripts/tests/movement_tile_test.gd" id="1_test"]
+
+[node name="MovementTileTest" type="Node2D" unique_id=977614001]
+script = ExtResource("1_test")

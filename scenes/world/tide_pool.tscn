@@ -1,22 +1,22 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b7waa20x0d5su"]
 
-[ext_resource type="Script" path="res://scripts/world/tide_pool.gd" id="1_tide"]
+[ext_resource type="Script" uid="uid://bxwn0gy2vjxk8" path="res://scripts/world/tide_pool.gd" id="1_tide"]
 
 [sub_resource type="RectangleShape2D" id="WaterBounds"]
 resource_local_to_scene = true
 size = Vector2(416, 50)
 
-[node name="TidePool" type="Area2D"]
+[node name="TidePool" type="Area2D" unique_id=1749607789]
 z_index = -1
 collision_layer = 16
 collision_mask = 0
 monitoring = false
 script = ExtResource("1_tide")
 
-[node name="WaterShape" type="CollisionShape2D" parent="."]
+[node name="WaterShape" type="CollisionShape2D" parent="." unique_id=352741821]
 position = Vector2(208, -25)
 shape = SubResource("WaterBounds")
 
-[node name="Foreground" type="Node2D" parent="."]
+[node name="Foreground" type="Node2D" parent="." unique_id=489662792]
 z_index = 1
 z_as_relative = false

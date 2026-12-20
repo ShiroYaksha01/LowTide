@@ -1,0 +1,22 @@
+[gd_scene format=3 uid="uid://bjq7nphrg2k8g"]
+
+[ext_resource type="Script" uid="uid://dgm67oxanmr0w" path="res://scripts/interactables/conditional_gate.gd" id="1_gate"]
+
+[sub_resource type="RectangleShape2D" id="GateBlocker"]
+size = Vector2(32, 160)
+
+[node name="ConditionalGate" type="StaticBody2D" unique_id=443192447]
+collision_mask = 0
+script = ExtResource("1_gate")
+
+[node name="Blocker" type="CollisionShape2D" parent="." unique_id=576430742]
+position = Vector2(0, -80)
+shape = SubResource("GateBlocker")
+
+[node name="Panel" type="Polygon2D" parent="." unique_id=1265701018]
+color = Color(0.26, 0.38, 0.38, 1)
+polygon = PackedVector2Array(-16, 0, -16, -160, 16, -160, 16, 0)
+
+[node name="Crossbars" type="Polygon2D" parent="Panel" unique_id=1063021727]
+color = Color(0.69, 0.56, 0.4, 1)
+polygon = PackedVector2Array(-16, -15, -16, -30, 16, -145, 16, -130)

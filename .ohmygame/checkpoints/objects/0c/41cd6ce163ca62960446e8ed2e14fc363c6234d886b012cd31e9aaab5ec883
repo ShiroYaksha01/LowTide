@@ -1,0 +1,2113 @@
+{
+  "frames": [
+    {
+      "filename": "player 0.aseprite",
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 170,
+      "sourceFrame": 1,
+      "tag": "idle",
+      "image": "player_idle.png"
+    },
+    {
+      "filename": "player 1.aseprite",
+      "frame": {
+        "x": 64,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 170,
+      "sourceFrame": 2,
+      "tag": "idle",
+      "image": "player_idle.png"
+    },
+    {
+      "filename": "player 2.aseprite",
+      "frame": {
+        "x": 128,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 170,
+      "sourceFrame": 3,
+      "tag": "idle",
+      "image": "player_idle.png"
+    },
+    {
+      "filename": "player 3.aseprite",
+      "frame": {
+        "x": 192,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 170,
+      "sourceFrame": 4,
+      "tag": "idle",
+      "image": "player_idle.png"
+    },
+    {
+      "filename": "player 4.aseprite",
+      "frame": {
+        "x": 256,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 170,
+      "sourceFrame": 5,
+      "tag": "idle",
+      "image": "player_idle.png"
+    },
+    {
+      "filename": "player 5.aseprite",
+      "frame": {
+        "x": 320,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 170,
+      "sourceFrame": 6,
+      "tag": "idle",
+      "image": "player_idle.png"
+    },
+    {
+      "filename": "player 6.aseprite",
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 80,
+      "sourceFrame": 7,
+      "tag": "run",
+      "image": "player_run.png"
+    },
+    {
+      "filename": "player 7.aseprite",
+      "frame": {
+        "x": 64,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 80,
+      "sourceFrame": 8,
+      "tag": "run",
+      "image": "player_run.png"
+    },
+    {
+      "filename": "player 8.aseprite",
+      "frame": {
+        "x": 128,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 80,
+      "sourceFrame": 9,
+      "tag": "run",
+      "image": "player_run.png"
+    },
+    {
+      "filename": "player 9.aseprite",
+      "frame": {
+        "x": 192,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 80,
+      "sourceFrame": 10,
+      "tag": "run",
+      "image": "player_run.png"
+    },
+    {
+      "filename": "player 10.aseprite",
+      "frame": {
+        "x": 256,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 80,
+      "sourceFrame": 11,
+      "tag": "run",
+      "image": "player_run.png"
+    },
+    {
+      "filename": "player 11.aseprite",
+      "frame": {
+        "x": 320,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 80,
+      "sourceFrame": 12,
+      "tag": "run",
+      "image": "player_run.png"
+    },
+    {
+      "filename": "player 12.aseprite",
+      "frame": {
+        "x": 384,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 80,
+      "sourceFrame": 13,
+      "tag": "run",
+      "image": "player_run.png"
+    },
+    {
+      "filename": "player 13.aseprite",
+      "frame": {
+        "x": 448,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 80,
+      "sourceFrame": 14,
+      "tag": "run",
+      "image": "player_run.png"
+    },
+    {
+      "filename": "player 14.aseprite",
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 100,
+      "sourceFrame": 15,
+      "tag": "jump",
+      "image": "player_jump.png"
+    },
+    {
+      "filename": "player 15.aseprite",
+      "frame": {
+        "x": 64,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 100,
+      "sourceFrame": 16,
+      "tag": "jump",
+      "image": "player_jump.png"
+    },
+    {
+      "filename": "player 16.aseprite",
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 120,
+      "sourceFrame": 17,
+      "tag": "fall",
+      "image": "player_fall.png"
+    },
+    {
+      "filename": "player 17.aseprite",
+      "frame": {
+        "x": 64,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 120,
+      "sourceFrame": 18,
+      "tag": "fall",
+      "image": "player_fall.png"
+    },
+    {
+      "filename": "player 18.aseprite",
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 80,
+      "sourceFrame": 19,
+      "tag": "land",
+      "image": "player_land.png"
+    },
+    {
+      "filename": "player 19.aseprite",
+      "frame": {
+        "x": 64,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 80,
+      "sourceFrame": 20,
+      "tag": "land",
+      "image": "player_land.png"
+    },
+    {
+      "filename": "player 20.aseprite",
+      "frame": {
+        "x": 128,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 80,
+      "sourceFrame": 21,
+      "tag": "land",
+      "image": "player_land.png"
+    },
+    {
+      "filename": "player 21.aseprite",
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 120,
+      "sourceFrame": 22,
+      "tag": "push",
+      "image": "player_push.png"
+    },
+    {
+      "filename": "player 22.aseprite",
+      "frame": {
+        "x": 64,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 120,
+      "sourceFrame": 23,
+      "tag": "push",
+      "image": "player_push.png"
+    },
+    {
+      "filename": "player 23.aseprite",
+      "frame": {
+        "x": 128,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 120,
+      "sourceFrame": 24,
+      "tag": "push",
+      "image": "player_push.png"
+    },
+    {
+      "filename": "player 24.aseprite",
+      "frame": {
+        "x": 192,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 120,
+      "sourceFrame": 25,
+      "tag": "push",
+      "image": "player_push.png"
+    },
+    {
+      "filename": "player 25.aseprite",
+      "frame": {
+        "x": 256,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 120,
+      "sourceFrame": 26,
+      "tag": "push",
+      "image": "player_push.png"
+    },
+    {
+      "filename": "player 26.aseprite",
+      "frame": {
+        "x": 320,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 120,
+      "sourceFrame": 27,
+      "tag": "push",
+      "image": "player_push.png"
+    },
+    {
+      "filename": "player 27.aseprite",
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 120,
+      "sourceFrame": 28,
+      "tag": "pull",
+      "image": "player_pull.png"
+    },
+    {
+      "filename": "player 28.aseprite",
+      "frame": {
+        "x": 64,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 120,
+      "sourceFrame": 29,
+      "tag": "pull",
+      "image": "player_pull.png"
+    },
+    {
+      "filename": "player 29.aseprite",
+      "frame": {
+        "x": 128,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 120,
+      "sourceFrame": 30,
+      "tag": "pull",
+      "image": "player_pull.png"
+    },
+    {
+      "filename": "player 30.aseprite",
+      "frame": {
+        "x": 192,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 120,
+      "sourceFrame": 31,
+      "tag": "pull",
+      "image": "player_pull.png"
+    },
+    {
+      "filename": "player 31.aseprite",
+      "frame": {
+        "x": 256,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 120,
+      "sourceFrame": 32,
+      "tag": "pull",
+      "image": "player_pull.png"
+    },
+    {
+      "filename": "player 32.aseprite",
+      "frame": {
+        "x": 320,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 120,
+      "sourceFrame": 33,
+      "tag": "pull",
+      "image": "player_pull.png"
+    },
+    {
+      "filename": "player 33.aseprite",
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 80,
+      "sourceFrame": 34,
+      "tag": "hook_use",
+      "image": "player_hook_use.png"
+    },
+    {
+      "filename": "player 34.aseprite",
+      "frame": {
+        "x": 64,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 80,
+      "sourceFrame": 35,
+      "tag": "hook_use",
+      "image": "player_hook_use.png"
+    },
+    {
+      "filename": "player 35.aseprite",
+      "frame": {
+        "x": 128,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 80,
+      "sourceFrame": 36,
+      "tag": "hook_use",
+      "image": "player_hook_use.png"
+    },
+    {
+      "filename": "player 36.aseprite",
+      "frame": {
+        "x": 192,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 150,
+      "sourceFrame": 37,
+      "tag": "hook_use",
+      "image": "player_hook_use.png"
+    },
+    {
+      "filename": "player 37.aseprite",
+      "frame": {
+        "x": 256,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 80,
+      "sourceFrame": 38,
+      "tag": "hook_use",
+      "image": "player_hook_use.png"
+    },
+    {
+      "filename": "player 38.aseprite",
+      "frame": {
+        "x": 320,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 80,
+      "sourceFrame": 39,
+      "tag": "hook_use",
+      "image": "player_hook_use.png"
+    },
+    {
+      "filename": "player 39.aseprite",
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 100,
+      "sourceFrame": 40,
+      "tag": "interact",
+      "image": "player_interact.png"
+    },
+    {
+      "filename": "player 40.aseprite",
+      "frame": {
+        "x": 64,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 100,
+      "sourceFrame": 41,
+      "tag": "interact",
+      "image": "player_interact.png"
+    },
+    {
+      "filename": "player 41.aseprite",
+      "frame": {
+        "x": 128,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 100,
+      "sourceFrame": 42,
+      "tag": "interact",
+      "image": "player_interact.png"
+    },
+    {
+      "filename": "player 42.aseprite",
+      "frame": {
+        "x": 192,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 100,
+      "sourceFrame": 43,
+      "tag": "interact",
+      "image": "player_interact.png"
+    },
+    {
+      "filename": "player 43.aseprite",
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 40,
+      "sourceFrame": 44,
+      "tag": "attack_side",
+      "image": "player_attack_side.png"
+    },
+    {
+      "filename": "player 44.aseprite",
+      "frame": {
+        "x": 64,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 70,
+      "sourceFrame": 45,
+      "tag": "attack_side",
+      "image": "player_attack_side.png"
+    },
+    {
+      "filename": "player 45.aseprite",
+      "frame": {
+        "x": 128,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 50,
+      "sourceFrame": 46,
+      "tag": "attack_side",
+      "image": "player_attack_side.png"
+    },
+    {
+      "filename": "player 46.aseprite",
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 100,
+      "sourceFrame": 47,
+      "tag": "hurt",
+      "image": "player_hurt.png"
+    },
+    {
+      "filename": "player 47.aseprite",
+      "frame": {
+        "x": 64,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 100,
+      "sourceFrame": 48,
+      "tag": "hurt",
+      "image": "player_hurt.png"
+    },
+    {
+      "filename": "player 48.aseprite",
+      "frame": {
+        "x": 128,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 100,
+      "sourceFrame": 49,
+      "tag": "hurt",
+      "image": "player_hurt.png"
+    },
+    {
+      "filename": "player 49.aseprite",
+      "frame": {
+        "x": 192,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 100,
+      "sourceFrame": 50,
+      "tag": "hurt",
+      "image": "player_hurt.png"
+    },
+    {
+      "filename": "player 50.aseprite",
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 120,
+      "sourceFrame": 51,
+      "tag": "respawn",
+      "image": "player_respawn.png"
+    },
+    {
+      "filename": "player 51.aseprite",
+      "frame": {
+        "x": 64,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 120,
+      "sourceFrame": 52,
+      "tag": "respawn",
+      "image": "player_respawn.png"
+    },
+    {
+      "filename": "player 52.aseprite",
+      "frame": {
+        "x": 128,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 120,
+      "sourceFrame": 53,
+      "tag": "respawn",
+      "image": "player_respawn.png"
+    },
+    {
+      "filename": "player 53.aseprite",
+      "frame": {
+        "x": 192,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 120,
+      "sourceFrame": 54,
+      "tag": "respawn",
+      "image": "player_respawn.png"
+    },
+    {
+      "filename": "player 54.aseprite",
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 100,
+      "sourceFrame": 55,
+      "tag": "swim",
+      "image": "player_swim.png"
+    },
+    {
+      "filename": "player 55.aseprite",
+      "frame": {
+        "x": 64,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 100,
+      "sourceFrame": 56,
+      "tag": "swim",
+      "image": "player_swim.png"
+    },
+    {
+      "filename": "player 56.aseprite",
+      "frame": {
+        "x": 128,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 100,
+      "sourceFrame": 57,
+      "tag": "swim",
+      "image": "player_swim.png"
+    },
+    {
+      "filename": "player 57.aseprite",
+      "frame": {
+        "x": 192,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 100,
+      "sourceFrame": 58,
+      "tag": "swim",
+      "image": "player_swim.png"
+    },
+    {
+      "filename": "player 58.aseprite",
+      "frame": {
+        "x": 256,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 100,
+      "sourceFrame": 59,
+      "tag": "swim",
+      "image": "player_swim.png"
+    },
+    {
+      "filename": "player 59.aseprite",
+      "frame": {
+        "x": 320,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 100,
+      "sourceFrame": 60,
+      "tag": "swim",
+      "image": "player_swim.png"
+    },
+    {
+      "filename": "player 60.aseprite",
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 150,
+      "sourceFrame": 61,
+      "tag": "swim_idle",
+      "image": "player_swim_idle.png"
+    },
+    {
+      "filename": "player 61.aseprite",
+      "frame": {
+        "x": 64,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 150,
+      "sourceFrame": 62,
+      "tag": "swim_idle",
+      "image": "player_swim_idle.png"
+    },
+    {
+      "filename": "player 62.aseprite",
+      "frame": {
+        "x": 128,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 150,
+      "sourceFrame": 63,
+      "tag": "swim_idle",
+      "image": "player_swim_idle.png"
+    },
+    {
+      "filename": "player 63.aseprite",
+      "frame": {
+        "x": 192,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 150,
+      "sourceFrame": 64,
+      "tag": "swim_idle",
+      "image": "player_swim_idle.png"
+    },
+    {
+      "filename": "player 64.aseprite",
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 100,
+      "sourceFrame": 65,
+      "tag": "swim_up",
+      "image": "player_swim_up.png"
+    },
+    {
+      "filename": "player 65.aseprite",
+      "frame": {
+        "x": 64,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 100,
+      "sourceFrame": 66,
+      "tag": "swim_up",
+      "image": "player_swim_up.png"
+    },
+    {
+      "filename": "player 66.aseprite",
+      "frame": {
+        "x": 128,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 100,
+      "sourceFrame": 67,
+      "tag": "swim_up",
+      "image": "player_swim_up.png"
+    },
+    {
+      "filename": "player 67.aseprite",
+      "frame": {
+        "x": 192,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 100,
+      "sourceFrame": 68,
+      "tag": "swim_up",
+      "image": "player_swim_up.png"
+    },
+    {
+      "filename": "player 68.aseprite",
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 100,
+      "sourceFrame": 69,
+      "tag": "swim_down",
+      "image": "player_swim_down.png"
+    },
+    {
+      "filename": "player 69.aseprite",
+      "frame": {
+        "x": 64,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 100,
+      "sourceFrame": 70,
+      "tag": "swim_down",
+      "image": "player_swim_down.png"
+    },
+    {
+      "filename": "player 70.aseprite",
+      "frame": {
+        "x": 128,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 100,
+      "sourceFrame": 71,
+      "tag": "swim_down",
+      "image": "player_swim_down.png"
+    },
+    {
+      "filename": "player 71.aseprite",
+      "frame": {
+        "x": 192,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 100,
+      "sourceFrame": 72,
+      "tag": "swim_down",
+      "image": "player_swim_down.png"
+    },
+    {
+      "filename": "player 72.aseprite",
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 100,
+      "sourceFrame": 73,
+      "tag": "water_exit",
+      "image": "player_water_exit.png"
+    },
+    {
+      "filename": "player 73.aseprite",
+      "frame": {
+        "x": 64,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 100,
+      "sourceFrame": 74,
+      "tag": "water_exit",
+      "image": "player_water_exit.png"
+    },
+    {
+      "filename": "player 74.aseprite",
+      "frame": {
+        "x": 128,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 100,
+      "sourceFrame": 75,
+      "tag": "water_exit",
+      "image": "player_water_exit.png"
+    },
+    {
+      "filename": "player 75.aseprite",
+      "frame": {
+        "x": 192,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 100,
+      "sourceFrame": 76,
+      "tag": "water_exit",
+      "image": "player_water_exit.png"
+    },
+    {
+      "filename": "player 76.aseprite",
+      "frame": {
+        "x": 256,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 100,
+      "sourceFrame": 77,
+      "tag": "water_exit",
+      "image": "player_water_exit.png"
+    }
+  ],
+  "meta": {
+    "app": "https://www.aseprite.org/",
+    "version": "1.3.18.6-x64",
+    "format": "RGBA8888",
+    "scale": "1",
+    "frameTags": [
+      {
+        "name": "idle",
+        "from": 0,
+        "to": 5,
+        "direction": "forward",
+        "color": "#000000ff",
+        "loop": true,
+        "image": "player_idle.png"
+      },
+      {
+        "name": "run",
+        "from": 6,
+        "to": 13,
+        "direction": "forward",
+        "color": "#000000ff",
+        "loop": true,
+        "image": "player_run.png"
+      },
+      {
+        "name": "jump",
+        "from": 14,
+        "to": 15,
+        "direction": "forward",
+        "repeat": "1",
+        "color": "#000000ff",
+        "loop": false,
+        "image": "player_jump.png"
+      },
+      {
+        "name": "fall",
+        "from": 16,
+        "to": 17,
+        "direction": "forward",
+        "color": "#000000ff",
+        "loop": true,
+        "image": "player_fall.png"
+      },
+      {
+        "name": "land",
+        "from": 18,
+        "to": 20,
+        "direction": "forward",
+        "repeat": "1",
+        "color": "#000000ff",
+        "loop": false,
+        "image": "player_land.png"
+      },
+      {
+        "name": "push",
+        "from": 21,
+        "to": 26,
+        "direction": "forward",
+        "color": "#000000ff",
+        "loop": true,
+        "image": "player_push.png"
+      },
+      {
+        "name": "pull",
+        "from": 27,
+        "to": 32,
+        "direction": "forward",
+        "color": "#000000ff",
+        "loop": true,
+        "image": "player_pull.png"
+      },
+      {
+        "name": "hook_use",
+        "from": 33,
+        "to": 38,
+        "direction": "forward",
+        "repeat": "1",
+        "color": "#000000ff",
+        "loop": false,
+        "image": "player_hook_use.png"
+      },
+      {
+        "name": "interact",
+        "from": 39,
+        "to": 42,
+        "direction": "forward",
+        "repeat": "1",
+        "color": "#000000ff",
+        "loop": false,
+        "image": "player_interact.png"
+      },
+      {
+        "name": "attack_side",
+        "from": 43,
+        "to": 45,
+        "direction": "forward",
+        "repeat": "1",
+        "color": "#000000ff",
+        "loop": false,
+        "image": "player_attack_side.png"
+      },
+      {
+        "name": "hurt",
+        "from": 46,
+        "to": 49,
+        "direction": "forward",
+        "repeat": "1",
+        "color": "#000000ff",
+        "loop": false,
+        "image": "player_hurt.png"
+      },
+      {
+        "name": "respawn",
+        "from": 50,
+        "to": 53,
+        "direction": "forward",
+        "repeat": "1",
+        "color": "#000000ff",
+        "loop": false,
+        "image": "player_respawn.png"
+      },
+      {
+        "name": "swim",
+        "from": 54,
+        "to": 59,
+        "direction": "forward",
+        "color": "#000000ff",
+        "loop": true,
+        "image": "player_swim.png"
+      },
+      {
+        "name": "swim_idle",
+        "from": 60,
+        "to": 63,
+        "direction": "forward",
+        "color": "#000000ff",
+        "loop": true,
+        "image": "player_swim_idle.png"
+      },
+      {
+        "name": "swim_up",
+        "from": 64,
+        "to": 67,
+        "direction": "forward",
+        "color": "#000000ff",
+        "loop": true,
+        "image": "player_swim_up.png"
+      },
+      {
+        "name": "swim_down",
+        "from": 68,
+        "to": 71,
+        "direction": "forward",
+        "color": "#000000ff",
+        "loop": true,
+        "image": "player_swim_down.png"
+      },
+      {
+        "name": "water_exit",
+        "from": 72,
+        "to": 76,
+        "direction": "forward",
+        "repeat": "1",
+        "color": "#000000ff",
+        "loop": false,
+        "image": "player_water_exit.png"
+      }
+    ],
+    "cellSize": {
+      "w": 64,
+      "h": 64
+    },
+    "groundAnchor": {
+      "x": 32,
+      "y": 60
+    },
+    "frameTagIndexBase": 0,
+    "layerOrder": [
+      "body",
+      "hook",
+      "lantern",
+      "eyes"
+    ]
+  }
+}

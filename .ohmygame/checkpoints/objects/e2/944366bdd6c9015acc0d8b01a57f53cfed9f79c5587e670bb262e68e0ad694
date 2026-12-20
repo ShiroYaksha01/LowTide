@@ -1,0 +1,70 @@
+# Lowtide · LT-009 · Sketch R2/R3 Puzzle Geometry and Routes
+
+**Objective:** Design the climb through R2, the low- and high-tide routes through R3, and the boat shortcut that brings the player back to R2 with the Tide Sigil.
+
+## 1. R1-R5 map and room connections
+
+![Lowtide R1–R5 map showing the main route and the R4-to-R2 boat shortcut](<./Images/R1-R5 map.png>)
+
+
+**Main route:** R1 Shallows Tutorial → R2 Shallows Hub → R3 Flooded Street → R4 Sunken Market → R2 by boat → R5 Lighthouse Deep Entrance → R6 Sunken Bellworks → R7 Lighthouse Gate.
+
+On the first visit to R2, the player discovers a locked gate with a diamond-shaped socket. The upper bridge leads toward the Sunken Market, where the player finds the matching Tide Sigil. A one-way water channel then carries the player by boat directly back to the gate.
+
+## 2. R2 · Shallows Hub (Ferry Hall)
+
+![R2 showing the broken stone platforms, upper bridge to R3, checkpoint lamp, and boat channel to the R5 gate](<./Images/R2.png>)
+
+![alt text](<./Images/R2_sketch.png>)
+
+### Map design
+
+| Component | Placement and purpose |
+| --- | --- |
+| R1 entrance and checkpoint lamp | The player enters on the lower-left floor. The lamp provides a safe checkpoint before the climb. |
+| Broken stone platforms | Staggered pieces of the ruined walkway form a climb on the left side of the hall. Each landing is reachable with a basic jump. |
+| Lighthouse viewpoint | At the top of the climb, the player can pause on the upper-left landing to see the distant lighthouse. The main route continues right. |
+| Upper bridge | The bridge crosses the hall toward the upper-right R3 exit. One missing span creates a short jump with a safe floor below. |
+| Tide Gate | The gate stands at the far-right edge of the lower dock. Its diamond socket signals that the player needs the Tide Sigil from R4. |
+| Boat channel and dock | A surface current enters from the left beneath the hall from R4 and flows right. Dock steps connect the boat landing to the gate. |
+
+### Gameplay walkthrough
+
+**First visit.** Enter from R1 and light the checkpoint. Follow the lower floor to inspect the locked Tide Gate, then head back to the broken stone platforms. Jump up to the upper gallery. At the top, pause at the lighthouse viewpoint or turn right, jump the broken bridge span, and enter R3.
+
+**Return visit.** After collecting the Tide Sigil in R4, board the boat at the market dock. The current carries it through the vent into the left side of R2. Ride beneath the hall to the right-side dock, and use the Sigil to open the gate to R5.
+
+### Encounters and movement
+
+R2 is a peaceful hub. The short climb and bridge jump give the player something to do while learning where the exits lead. Keep the camera wide enough at the bridge to show both edges of the gap before takeoff. A missed jump returns the player to the main floor near the climb.
+
+## 3. R3 · Flooded Street
+
+![R3 at low and high tide, showing the lower workshop, lift handle, tide control, floating log, and upper exit to R4](<./Images/R3.png>)
+
+![alt text](<./Images/R3_sketch.png>)
+
+### Map design
+
+| Component | Placement and purpose |
+| --- | --- |
+| Entrance and tide control | The player enters from R2 on the upper-left walkway. A fixed control with an empty square socket sits at the basin edge. The upper exit to R4 is visible across the water. |
+| Lower workshop | A stair opening leads beneath the entrance. The workshop contains a pushable box on the floor and a maintenance chest on a raised shelf. |
+| Brass lift handle | The chest holds the missing handle. Its square end matches the control socket upstairs. Once installed, the handle stays in R3. |
+| Basin and log | At low tide, the log rests on the basin floor. Raising the water lifts the log into position between the control landing and the R4 exit platform. |
+| Exit and checkpoint | The upper-right platform leads directly to R4. The lamp in R2 serves as the checkpoint for this section. |
+
+### Gameplay walkthrough
+
+**Low tide.** Enter from R2 and inspect the incomplete tide control. Descend the workshop stairs, push the box beneath the shelf, and jump from the box to the chest. Collect the brass handle, return upstairs, and fit it into the socket beside the basin.
+
+**High tide.** Pull the lever and watch the log rise with the water. Jump from the control landing onto the floating log, then jump onto the upper-right platform and continue into R4. The handle stays installed so the player can operate the control again on a later visit.
+
+### Puzzle geometry and recovery
+
+- **Workshop shelf:** Place the chest just beyond a normal jump from the floor. From the top of the box, the player should clear the shelf comfortably.
+- **Basin crossing:** Make the direct jump to R4 too wide. At low tide, the grounded log is too low to reach the exit. At high tide, the same log creates two reachable jumps.
+- **Camera:** When the player activates the control, frame the lever, the log, and the near edge of the exit platform together. The player should see the route open before they move.
+- **Missed jump:** Place a recovery foothold on the lever side at the waterline. Keep the exit-side wall sheer so the floating log remains the way across.
+- **Encounters:** In R3, the player solves the workshop puzzle and crosses the flooded basin. Enemy encounters can take place in other rooms.
+- **Movement:** Use two normal jumps: first from the lever platform to the floating log, then from the log to the R4 exit. 

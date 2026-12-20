@@ -1,4 +1,4 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://bk6lg6tn4j1ty"]
 
 [sub_resource type="GDScript" id="RoomInteraction"]
 script/source = "extends Interactable
@@ -23,32 +23,32 @@ func light() -> void:
 [sub_resource type="RectangleShape2D" id="InteractionShape"]
 size = Vector2(50, 56)
 
-[node name="CheckpointLamp" type="Area2D"]
+[node name="CheckpointLamp" type="Area2D" unique_id=1376160452]
 collision_layer = 4
 collision_mask = 0
 monitoring = false
 script = SubResource("RoomInteraction")
 prompt = "Light checkpoint"
 
-[node name="Reach" type="CollisionShape2D" parent="."]
-position = Vector2(0,-35)
+[node name="Reach" type="CollisionShape2D" parent="." unique_id=1352424114]
+position = Vector2(0, -35)
 shape = SubResource("InteractionShape")
 
-[node name="Hint" type="Label" parent="."]
+[node name="Hint" type="Label" parent="." unique_id=75832720]
 offset_left = -65.0
-offset_right = 65.0
 offset_top = -149.0
-horizontal_alignment = 1
+offset_right = 65.0
 text = "Unlit lamp"
+horizontal_alignment = 1
 
-[node name="LampPost" type="Polygon2D" parent="."]
+[node name="LampPost" type="Polygon2D" parent="." unique_id=586407216]
 z_index = -2
 position = Vector2(-3, -92)
 color = Color(0.42, 0.45, 0.45, 1)
 polygon = PackedVector2Array(0, 0, 6, 0, 6, 92, 0, 92)
 
-[node name="Lamp" type="Polygon2D" parent="."]
+[node name="Lamp" type="Polygon2D" parent="." unique_id=874909998]
 z_index = -2
 position = Vector2(-8, -112)
-color = Color(0.50, 0.41, 0.23, 1)
+color = Color(0.5, 0.41, 0.23, 1)
 polygon = PackedVector2Array(0, 0, 16, 0, 16, 22, 0, 22)

@@ -99,7 +99,7 @@ Keep this file at the root of the repository (or in `docs/`) and update it every
 - [x] LT-022: Define sound/UI feedback requirements · 2026-12-16 to 2026-12-16 · SOK SANA
 - [x] LT-034: Run R3 tutorial playtest and capture issues · 2026-12-17 to 2026-12-17 · SOK SANA
 - [ ] LT-036: [Sprint 1 review and progress update](docs/LT-036.md) · 2026-12-18 to 2026-12-18 · TEK CHANSETHA
-- [x] LT-035: Review acceptance criteria and reprioritize defects · 2026-12-21 to 2026-12-21 · TANG NAKRY
+- [ ] LT-035: Review acceptance criteria and reprioritize defects · 2026-12-21 to 2026-12-21 · TANG NAKRY
 - [x] **Milestone: Core mechanics demonstration** · 2026-12-11
 - [ ] **Milestone: Sprint 1 review** · 2026-12-18
 
@@ -211,6 +211,7 @@ Keep this file at the root of the repository (or in `docs/`) and update it every
 | 2026-11-25 | Proposed v0.11: self-managing subsystem ownership and PM development target | Transfer 13 primary owners, add 6 review hours, adjust five forecast dates, repair R1/R2 playthrough predecessors and update companion registers; Sprint 0 and milestones unchanged. |
 | 2026-11-25 | Synchronize v0.11 repository documents and weekly integration policy | Preserve 99 IDs, owners, dates and estimates; reconcile LT-002 with repository status; document reviewed task PRs into dev and PM weekend promotion to main; correct candidate-core capacity total. |
 | 2026-12-12 | Record Nakry and Tek’s LT-014 and LT-023 approvals and link the LT-025 weekly review | Reconcile the earlier gate decision with the approvals confirmed during review and track pending actual hours, capacity, and integration evidence. |
+| 2026-12-20 | Reopen LT-035 and link the [ranked findings and owners](docs/LT-035.md) | The technical checks are recorded. The Dec 17 tester observations, Dec 18 feedback and priority approval remain unverified. |
 
 ### Scrum estimates and dependencies (reference for website task fields)
 

@@ -113,7 +113,7 @@ Keep this file at the root of the repository (or in `docs/`) and update it every
 - [ ] LT-051: Persist puzzle flags across room transitions · 2026-12-23 to 2026-12-23 · SRENG SOPHEAKANHA
 - [ ] LT-046: Review capacity, risk triggers and blockers · 2026-12-23 to 2026-12-23 · TEK CHANSETHA
 - [ ] LT-052: Graybox R4 lower and upper routes · 2026-12-23 to 2026-12-23 · TAK TOEK
-- [ ] LT-047: Prepare test cases for persistent gates · 2026-12-23 to 2026-12-23 · TANG NAKRY
+- [x] LT-047: Prepare test cases for persistent gates · 2026-12-23 to 2026-12-23 · TANG NAKRY
 - [ ] LT-054: Produce R4 visual set · 2026-12-24 to 2026-12-24 · TANG NAKRY
 - [ ] LT-053: Assemble R4 gates and lever positions · 2026-12-24 to 2026-12-24 · TAK TOEK
 - [ ] LT-056: Prepare midterm demo script, fallback recording workflow and evidence checklist · 2026-12-28 to 2026-12-28 · TANG NAKRY

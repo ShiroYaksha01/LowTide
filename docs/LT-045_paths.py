@@ -8,7 +8,8 @@ from collections import deque
 
 LOW, HIGH = 0, 1
 # state: (zone, tide, sw1, sw2, bell, checkpoint)
-START = ("R2", LOW, False, False, False, "R2")
+# A new game starts at R1 with no lamp lit. The CP1 lamp in R2 can be missed.
+START = ("R1", LOW, False, False, False, "R1")
 
 
 def moves(state, without=(), reset=True):
@@ -23,7 +24,11 @@ def moves(state, without=(), reset=True):
         return [(name, tuple(new.values()))]
 
     out = []
-    if zone == "R2":
+    if zone == "R1":
+        out += go("r1_to_r2", zone="R2", tide=LOW)
+    elif zone == "R2":
+        out += go("r2_to_r1", zone="R1", tide=LOW)
+        out += go("cp1_lamp", cp="R2")
         out += go("route_via_r3", zone="W", tide=LOW)
         if both:
             out += go("dock_to_r4", zone="W", tide=LOW)
@@ -51,7 +56,8 @@ def moves(state, without=(), reset=True):
             out += go("sw2", sw2=True)
     elif zone == "A":  # R5 archive
         out += go("cp2_lamp", cp="A")
-        out += go("take_bell", bell=True)
+        if cp == "A":  # R5-REQ-05: the lamp is on the only path to the pedestal
+            out += go("take_bell", bell=True)
         if both:
             out += go("return_to_r4", zone="W", tide=LOW)
     if reset:
@@ -93,6 +99,8 @@ if __name__ == "__main__":
         print(f"  without {' + '.join(sorted(without))}: {len(bad)} stuck")
 
     order = reachable(START)
+    print("Bell owned while CP2 was never lit:",
+          any(s[4] for s in reachable(START, without=("cp2_lamp",))))
     print("SW1 only reachable:", any(s[2] and not s[3] for s in order))
     print("SW2 only reachable:", any(s[3] and not s[2] for s in order))
     print("R5 entered without both locks:", any(s[0] == "A" and not (s[2] and s[3]) for s in order))

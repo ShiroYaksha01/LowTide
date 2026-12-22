@@ -27,11 +27,13 @@
 **Depends on:** `LT-048`, `LT-017`<br>
 **Done when:** Deep-water entry respects ability flag.
 
+**Recorded evidence** — The Diving Bell chamber passed 9/9 checks on Godot 4.8 after resolving the dev conflicts in [PR #54](https://github.com/ShiroYaksha01/LowTide/pull/54). See the [LT-049 retest results](../../LT-049.md#pr-54-retest-on-2026-12-22).
+
 ### Action Items
-- [ ] **Create `DeepWaterBarrier` (`docs/STATE_MODEL.md` §7):** Add a reusable barrier/guard (`scenes/world/deep_water_barrier.tscn` + `scripts/world/deep_water_barrier.gd`) that reads `WorldState.has_ability(Ids.DIVING_BELL)` and listens to `ability_gained` and `state_reset`.
-- [ ] **Block deep-water entry before pickup:** While `Ids.DIVING_BELL` is unowned, prevent the player from entering deep-water zones and display clear unmet-requirement feedback (`Need Diving Bell`).
-- [ ] **Allow entry once owned:** Automatically disable blocking collision once `WorldState.has_ability(Ids.DIVING_BELL)` is `true` (and re-enable on `WorldState.new_game()`).
-- [ ] **Verify in Godot 4.7.2 & PR:** Add an automated test scene verifying blocked vs. unlocked deep-water entry, commit on branch `LT-049`, and open PR to `dev`.
+- [x] **Create `DeepWaterBarrier` (`docs/STATE_MODEL.md` §7):** Added reusable `scenes/world/deep_water_barrier.tscn` + `scripts/world/deep_water_barrier.gd` reading `WorldState.has_ability(Ids.DIVING_BELL)` and reacting to `ability_gained`, `tide_changed`, and `state_reset`.
+- [x] **Block deep-water entry before pickup:** Blocks diving past barrier (`y = 320.0`) with clear `Need Diving Bell` visual cue while unowned.
+- [x] **Allow entry once owned:** Unlocks live on `DivingBellPedestal` pickup (`access_changed(true)`), supports optional `require_high_tide`, and re-locks on `WorldState.new_game()`.
+- [ ] **Review [PR #54](https://github.com/ShiroYaksha01/LowTide/pull/54):** Review the conflict resolution and retest evidence before merging to dev.
 
 ---
 

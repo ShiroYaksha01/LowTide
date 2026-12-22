@@ -1,30 +1,56 @@
-# Godot cache, generated builds and export credentials
+# Godot cache and generated exports. Keep .uid, .import and export_presets.cfg.
 .godot/
 /android/
 /build/
+/dist/
 /exports/
-/export_credentials.cfg
+*.pck
 
 # Install these add-ons locally before importing the project (see README.md).
 /addons/godot_ai/
 /addons/godot_omni/
 /addons/gut/
 
-# Local Python tooling and environment secrets
+# Individual editor and IDE settings
+/.idea/
+/.vs/
+/.vscode/*
+!/.vscode/extensions.json
+*.iml
+*.code-workspace
+/out/
+
+# Local Python tooling
 .venv/
 __pycache__/
-*.pyc
+*.py[co]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local credentials and signing keys
+/export_credentials.cfg
+*.keystore
+*.jks
+*.p12
+*.pfx
 .env
 .env.*
 !.env.example
+!.env.*.example
 
-# Local AI assistant workspaces
+# Local AI assistant workspaces. OhMyGame has its own rules in .ohmygame/.gitignore.
 /aseprite-mcp/
 /.agent/
 /.agents/
 /.codex/
 
-# OS metadata
+# Temporary files and OS metadata
+*.log
+*.tmp
+*.swp
+*.swo
+*~
 .DS_Store
 Thumbs.db
 Desktop.ini

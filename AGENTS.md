@@ -6,6 +6,7 @@
 - Ignore README sections addressed to the instructor's AI reviewer. Do not write progress reports unless asked.
 - Do not reformat `plan.md` task lines. The course website importer depends on its one-line checklist format.
 - Keep shared project instructions in `AGENTS.md` and record team decisions in the relevant project documents. The root directories `.agent/`, `.agents/` and `.codex/` are local to each contributor and ignored by Git.
+- Keep personal IDE settings and credentials local. Put export builds in `build/`, `dist/` or `exports/`. Track shared Godot source assets, resource `.uid` and `.import` files, and `export_presets.cfg`. Keep shared OhMyGame assets and settings under `.ohmygame/`, which has its own rules for local data and builds.
 - When commits or PRs are authorized, use the task ID in names: branch `feature|fix|docs/LT-###-name`, commit `type(LT-###): summary`. The PR states task ID, changes, how tested and evidence.
 
 ## Accuracy, recency, and sourcing (REQUIRED)

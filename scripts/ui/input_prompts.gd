@@ -68,6 +68,8 @@ func _keyboard_key(action: StringName) -> String:
 	for event in InputMap.action_get_events(action):
 		if event is InputEventKey:
 			var code: Key = event.physical_keycode if event.physical_keycode else event.keycode
+			if code == KEY_SHIFT and event.location == KEY_LOCATION_RIGHT:
+				return "Right Shift"
 			return OS.get_keycode_string(code)
 	return ""
 

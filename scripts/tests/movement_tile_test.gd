@@ -86,6 +86,39 @@ func _set_action(action: StringName, pressed: bool) -> void:
 	Input.parse_input_event(ev)
 
 
+func _send_key(code: Key, pressed: bool, location: KeyLocation = KEY_LOCATION_UNSPECIFIED) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = code
+	event.keycode = code
+	event.location = location
+	event.pressed = pressed
+	Input.parse_input_event(event)
+
+
+func _test_keyboard(player: CharacterBody2D) -> void:
+	var sprite: AnimatedSprite2D = player.get_node("AnimatedSprite2D")
+	_assert_true(InputPrompts.keyboard_hint(&"jump") == "Right Shift", "Jump prompt identifies Right Shift")
+	_send_key(KEY_SHIFT, true, KEY_LOCATION_LEFT)
+	await _wait_physics(3)
+	_assert_true(player.is_on_floor(), "Left Shift does not jump")
+	_send_key(KEY_SHIFT, false, KEY_LOCATION_LEFT)
+	for direction: Key in [KEY_W, KEY_S]:
+		var clip: StringName = &"slash_up" if direction == KEY_W else &"slash_down"
+		_send_key(direction, true)
+		await _wait_physics(3)
+		_assert_true(player.is_on_floor(), "Aiming keeps the player grounded")
+		_send_key(KEY_SLASH, true)
+		await _wait_physics(3)
+		_assert_true(sprite.animation == clip, "Directional attack plays " + clip)
+		_send_key(KEY_SLASH, false)
+		_send_key(direction, false)
+		await _wait_physics(45)
+	_send_key(KEY_SHIFT, true, KEY_LOCATION_RIGHT)
+	await _wait_physics(3)
+	_assert_true(player.velocity.y < 0.0, "Right Shift jumps")
+	_send_key(KEY_SHIFT, false, KEY_LOCATION_RIGHT)
+
+
 func _run_all_tests() -> void:
 	print("=== LT-026 Player Movement & Tile Collision Verification ===")
 	var floor_y := float(FLOOR_ROW * TILE_SIZE)
@@ -120,6 +153,7 @@ func _run_all_tests() -> void:
 	_set_action(&"player_right", false)
 	var sprint_dx := p1.position.x - sprint_start_x
 	_assert_true(sprint_dx > run_dx * 1.4, "Test 1c: Sprint faster than run across tiles (sprint_dx=%.1f vs run_dx=%.1f)" % [sprint_dx, run_dx])
+	await _test_keyboard(p1)
 	root1.queue_free()
 	await _wait_physics(2)
 

@@ -114,7 +114,15 @@ default_color = Color(0.38, 0.45, 0.48, 1)
 
 [node name="Switch" parent="." instance=ExtResource("4_switch")]
 position = Vector2(1048, 431)
-prompt = "Open Ferry Hall door"
+prompt = "Open door"
+
+[node name="Label" parent="Switch" index="3"]
+text = "Door switch"
+
+[node name="DoorSwitchOutline" type="Line2D" parent="Switch" unique_id=680260130]
+points = PackedVector2Array(-11, 28, -11, -16, -6, -25, 6, -25, 11, -16, 11, 28)
+width = 3.0
+default_color = Color(1, 0.8, 0.45, 1)
 
 [node name="PracticeEnemy" parent="." instance=ExtResource("5_dummy")]
 position = Vector2(374, 428)
@@ -162,4 +170,5 @@ prompt_text = "R2 · Ferry Hall\n{interact} Use the door switch"
 
 [connection signal="target_hit" from="Player" to="." method="_on_target_hit"]
 
+[editable path="Switch"]
 [editable path="PracticeEnemy"]

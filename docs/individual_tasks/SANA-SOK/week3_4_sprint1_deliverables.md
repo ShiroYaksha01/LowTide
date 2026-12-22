@@ -76,8 +76,7 @@
 ## 5. Conditional Tasks (`LT-022` & `LT-043`)
 
 - [x] **LT-022 (`2026-12-16` · P2 · 4 h · 2 SP · *Depends on:* `LT-011`):** Merged into `dev` via [PR #44](https://github.com/ShiroYaksha01/LowTide/pull/44) (`4ae6d63`, [docs/LT-022.md](../../LT-022.md)).
-- [x] **LT-043 (`2026-12-14` · P2 · 6 h · 3 SP · *Depends on:* `LT-032`, `LT-030`):** Implemented and verified in Godot `4.7.2` on branch `LT-043` (`scripts/world/room_atmosphere.gd`, upgraded solid-stone vs. one-way-timber `scenes/components/graybox_platform.tscn`, and `EarlyVisuals` layers in `r1_shallows_tutorial.tscn`, `r2_shallows_hub.tscn`, and `r3_flooded_street.tscn` with all gameplay geometry intact).
-- [x] Commit, push, and open PR for branch `LT-043` to `dev` once approved.
+- **LT-043 (`2026-12-14` · P2 · 6 h · 3 SP · *Depends on:* `LT-032`, `LT-030`)** — [PR #52](https://github.com/ShiroYaksha01/LowTide/pull/52) passed the [R1–R3 visual review and scripted traversal](../../LT-043.md). Scope approval and completion remain tracked in [the project plan](../../../plan.md).
 
 ---
 

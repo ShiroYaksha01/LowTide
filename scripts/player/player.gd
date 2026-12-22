@@ -16,12 +16,12 @@ const SWIM_VISUAL_SPEED := 320.0
 @export var coyote_time := 0.1
 @export var jump_buffer_time := 0.1
 @export var swim_speed := Vector2(180.0, 235.0)
-@export var swim_accel := 900.0
-@export var swim_drag := 650.0
-@export var swim_exit_boost := 340.0
-@export var max_surface_swim_depth := 72.0
-@export var surface_buoyancy_speed := 160.0
-@export var diving_bell_swim_multiplier := 1.2
+@export var swim_accel: float = 900.0
+@export var swim_drag: float = 650.0
+@export var swim_exit_boost: float = 340.0
+@export var max_surface_swim_depth: float = 72.0
+@export var surface_buoyancy_speed: float = 160.0
+@export var diving_bell_swim_multiplier: float = 1.2
 @export var grab_speed := 72.0
 
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
@@ -46,7 +46,7 @@ var _swing_duration := 0.0
 var _slash_fx_time := 0.0
 var _swing_hit_time := 0.0
 var _swam_upward := false
-var _in_water := false
+var _in_water: bool = false
 var _coyote_timer := 0.0
 var _jump_buffer_timer := 0.0
 var _interaction: Interactable
@@ -66,7 +66,7 @@ func can_deep_dive() -> bool:
 
 
 func get_water_depth() -> float:
-	var max_depth := 0.0
+	var max_depth: float = 0.0
 	for pool in _water.get_overlapping_areas():
 		if pool.has_method(&"get_surface_y"):
 			var surface_y: float = pool.call(&"get_surface_y")
@@ -110,6 +110,9 @@ func _physics_process(delta: float) -> void:
 		return
 
 	if _water.has_overlapping_areas() and _action != &"hurt":
+		if not _in_water:
+			# Keep entry momentum within swimming speed so a fast fall can brake in water.
+			velocity = velocity.limit_length(maxf(swim_speed.x, swim_speed.y))
 		_in_water = true
 		_action = &""
 		_interaction = null
@@ -117,18 +120,18 @@ func _physics_process(delta: float) -> void:
 		_coyote_timer = 0.0
 		_jump_buffer_timer = 0.0
 		_stop_slash()
-		_face(move)
-		var swim_input := Vector2(move, float(down) - float(up))
-		var deep_dive_allowed := can_deep_dive()
-		var depth := get_water_depth()
+		var swim_input: Vector2 = Input.get_vector(&"player_left", &"player_right", &"player_up", &"player_down")
+		_face(swim_input.x)
+		var deep_dive_allowed: bool = can_deep_dive()
+		var depth: float = get_water_depth()
 		if not deep_dive_allowed and depth >= max_surface_swim_depth and swim_input.y > 0.0:
 			swim_input.y = 0.0
 		_swam_upward = swim_input.y < 0.0
-		var active_swim_speed := swim_speed * (diving_bell_swim_multiplier if deep_dive_allowed else 1.0)
-		var target_velocity := swim_input.limit_length() * active_swim_speed
+		var active_swim_speed: Vector2 = swim_speed * (diving_bell_swim_multiplier if deep_dive_allowed else 1.0)
+		var target_velocity: Vector2 = swim_input * active_swim_speed
 		if not deep_dive_allowed and depth > max_surface_swim_depth + 4.0 and swim_input.y >= 0.0:
 			target_velocity.y = -surface_buoyancy_speed
-		var rate := swim_accel if not swim_input.is_zero_approx() else swim_drag
+		var rate: float = swim_drag if swim_input.is_zero_approx() else swim_accel
 		velocity = velocity.move_toward(target_velocity, rate * delta)
 		_play_swim(swim_input)
 		move_and_slide()
@@ -136,7 +139,7 @@ func _physics_process(delta: float) -> void:
 
 	if _in_water:
 		_in_water = false
-		if (_swam_upward or Input.is_action_pressed(&"player_up") or Input.is_action_pressed(&"player_jump")) and velocity.y < 0.0:
+		if velocity.y < 0.0 and (_swam_upward or up or Input.is_action_pressed(&"player_jump")):
 			velocity.y = minf(velocity.y, -swim_exit_boost)
 
 	var grounded := is_on_floor()

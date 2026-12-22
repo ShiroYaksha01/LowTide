@@ -52,12 +52,13 @@ func _run_all_tests() -> void:
 	_set_action(&"player_down", true)
 	_set_action(&"player_right", true)
 	await _wait_physics(35)
-	var pre_bell_vx := _player.velocity.x
 	_set_action(&"player_down", false)
 	_set_action(&"player_right", false)
 	var pre_bell_depth: float = _player.get_water_depth()
 	_assert_true(pre_bell_depth <= _player.max_surface_swim_depth + 20.0, "Test 1b: Without Bell, diving stays capped near surface (depth=%.1f <= %.1f)" % [pre_bell_depth, _player.max_surface_swim_depth + 20.0])
 	_assert_true(_player.position.x > x0 + 40.0, "Test 1c: Without Bell, horizontal surface swim still works (dx=%.1f)" % (_player.position.x - x0))
+
+	var pre_bell_vx: float = await _measure_horizontal_swim_speed()
 
 	# 2. Collect Diving Bell on pedestal via E -> unlocks deep diving & barrier live
 	_player.velocity = Vector2.ZERO
@@ -77,11 +78,9 @@ func _run_all_tests() -> void:
 	var post_bell_depth: float = _player.get_water_depth()
 	_assert_true(post_bell_depth > 220.0 and _player.position.y > 460.0, "Test 3a: With Bell, player dove freely into deep chamber (depth=%.1f, y=%.1f)" % [post_bell_depth, _player.position.y])
 
-	_set_action(&"player_right", true)
-	await _wait_physics(25)
-	var post_bell_vx := _player.velocity.x
-	_set_action(&"player_right", false)
-	_assert_true(post_bell_vx > pre_bell_vx * 1.1, "Test 3b: With Bell, underwater swim speed increased (post=%.1f vs pre=%.1f)" % [post_bell_vx, pre_bell_vx])
+	var post_bell_vx: float = await _measure_horizontal_swim_speed()
+	_assert_true(is_equal_approx(post_bell_vx, pre_bell_vx * _player.diving_bell_swim_multiplier) and post_bell_vx > pre_bell_vx,
+			"Test 3b: With Bell, horizontal swim speed increased by the configured multiplier (post=%.1f vs pre=%.1f)" % [post_bell_vx, pre_bell_vx])
 
 	# 4. WorldState.new_game() revokes deep dive and buoyancy lifts player back toward surface
 	WorldState.new_game()
@@ -99,3 +98,14 @@ func _run_all_tests() -> void:
 
 	if get_tree().current_scene == self:
 		get_tree().quit(0 if _failures.is_empty() else 1)
+
+
+func _measure_horizontal_swim_speed() -> float:
+	_player.velocity = Vector2.ZERO
+	_player.position = Vector2(460.0, 270.0)
+	await _wait_physics(4)
+	_set_action(&"player_right", true)
+	await _wait_physics(25)
+	var horizontal_speed: float = _player.velocity.x
+	_set_action(&"player_right", false)
+	return horizontal_speed

@@ -1,4 +1,4 @@
-FROM barichello/godot-ci:4.7.2
+FROM barichello/godot-ci:4.8
 
 WORKDIR /project
 

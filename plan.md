@@ -97,15 +97,15 @@ Keep this file at the root of the repository (or in `docs/`) and update it every
 - [ ] LT-042: Assemble and fix first puzzle playthrough · 2026-12-16 to 2026-12-16 · TAK TOEK
 - [x] LT-021: Create minimum viable art/style guide · 2026-12-16 to 2026-12-16 · TANG NAKRY
 - [x] LT-022: Define sound/UI feedback requirements · 2026-12-16 to 2026-12-16 · SOK SANA
-- [x] LT-034: Run R3 tutorial playtest and capture issues · 2026-12-17 to 2026-12-17 · SOK SANA
-- [ ] LT-036: Sprint 1 review and progress update · 2026-12-18 to 2026-12-18 · TEK CHANSETHA
-- [x] LT-035: Review acceptance criteria and reprioritize defects · 2026-12-21 to 2026-12-21 · TANG NAKRY
+- [ ] LT-034: Run R3 tutorial playtest and capture issues · 2026-12-17 to 2026-12-17 · SOK SANA
+- [ ] LT-036: [Sprint 1 review and progress update](docs/LT-036.md) · 2026-12-18 to 2026-12-18 · TEK CHANSETHA
+- [ ] LT-035: Review acceptance criteria and reprioritize defects · 2026-12-21 to 2026-12-21 · TANG NAKRY
 - [x] **Milestone: Core mechanics demonstration** · 2026-12-11
 - [ ] **Milestone: Sprint 1 review** · 2026-12-18
 
 ## 4. Sprint 2 (weeks 5–6, 2026-12-21 to 2027-01-04; development ends Dec 31, closeout Jan 4)
 
-- [ ] LT-048: Implement basic underwater movement · 2026-12-21 to 2026-12-21 · SOK SANA
+- [x] LT-048: Implement basic underwater movement · 2026-12-21 to 2026-12-21 · SOK SANA
 - [ ] LT-050: Build reusable switches and conditional gates · 2026-12-21 to 2026-12-21 · TEK CHANSETHA
 - [ ] LT-045: Specify R4/R5 acceptance and logic paths · 2026-12-22 to 2026-12-22 · SRENG SOPHEAKANHA
 - [ ] LT-049: Implement Diving Bell water access checks · 2026-12-22 to 2026-12-22 · SOK SANA
@@ -113,7 +113,7 @@ Keep this file at the root of the repository (or in `docs/`) and update it every
 - [ ] LT-051: Persist puzzle flags across room transitions · 2026-12-23 to 2026-12-23 · SRENG SOPHEAKANHA
 - [ ] LT-046: Review capacity, risk triggers and blockers · 2026-12-23 to 2026-12-23 · TEK CHANSETHA
 - [ ] LT-052: Graybox R4 lower and upper routes · 2026-12-23 to 2026-12-23 · TAK TOEK
-- [ ] LT-047: Prepare test cases for persistent gates · 2026-12-23 to 2026-12-23 · TANG NAKRY
+- [x] LT-047: Prepare test cases for persistent gates · 2026-12-23 to 2026-12-23 · TANG NAKRY
 - [ ] LT-054: Produce R4 visual set · 2026-12-24 to 2026-12-24 · TANG NAKRY
 - [ ] LT-053: Assemble R4 gates and lever positions · 2026-12-24 to 2026-12-24 · TAK TOEK
 - [ ] LT-056: Prepare midterm demo script, fallback recording workflow and evidence checklist · 2026-12-28 to 2026-12-28 · TANG NAKRY
@@ -178,6 +178,8 @@ Keep this file at the root of the repository (or in `docs/`) and update it every
 
 ## Risks
 
+The [LT-046 Sprint 2 review](docs/LT-046.md) records weekly capacity, active blockers, risk triggers and assigned responses for the Dec 31 build.
+
 | Risk | Chance | Impact | What we do |
 |---|---|---|---|
 | Tide system proves unstable | High | High | If Low/High changes are unsafe by Dec 11, halt room expansion; simplify to fixed safe positions. Owner: TANG NAKRY (technical), with SOK SANA (movement integration). |
@@ -211,6 +213,7 @@ Keep this file at the root of the repository (or in `docs/`) and update it every
 | 2026-11-25 | Proposed v0.11: self-managing subsystem ownership and PM development target | Transfer 13 primary owners, add 6 review hours, adjust five forecast dates, repair R1/R2 playthrough predecessors and update companion registers; Sprint 0 and milestones unchanged. |
 | 2026-11-25 | Synchronize v0.11 repository documents and weekly integration policy | Preserve 99 IDs, owners, dates and estimates; reconcile LT-002 with repository status; document reviewed task PRs into dev and PM weekend promotion to main; correct candidate-core capacity total. |
 | 2026-12-12 | Record Nakry and Tek’s LT-014 and LT-023 approvals and link the LT-025 weekly review | Reconcile the earlier gate decision with the approvals confirmed during review and track pending actual hours, capacity, and integration evidence. |
+| 2026-12-20 | Reopen LT-034 and LT-035 after [PR #51](https://github.com/ShiroYaksha01/LowTide/pull/51) | [LT-035](docs/LT-035.md) includes human feedback from Review 01 and accepted automated Review 03. LT-034 has 0/3 documented first-run sessions. Tek’s review, Dec 18 feedback and priority approval remain pending. |
 
 ### Scrum estimates and dependencies (reference for website task fields)
 

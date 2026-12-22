@@ -64,21 +64,21 @@ When a request depends on recency (e.g., "latest", "current", "today", "as of no
 
 ### Godot container and test workflow
 
-- Use the pinned `barichello/godot-ci:4.7.2` image for headless project checks. Do not install Godot or test dependencies system-wide on the host.
-- Build the image from the repository root with `docker build -t lowtide-godot:4.7.2 .`.
+- Use the pinned `barichello/godot-ci:4.8` image for headless project checks. Do not install Godot or test dependencies system-wide on the host.
+- Build the image from the repository root with `docker build -t lowtide-godot:4.8 .`.
 - Initialize resources before the first runtime check of a fresh checkout:
 
   ```powershell
   $projectRoot = (Get-Location).Path
-  docker run --rm --mount "type=bind,source=$projectRoot,target=/project" --workdir /project lowtide-godot:4.7.2 --headless --path /project --import
+  docker run --rm --mount "type=bind,source=$projectRoot,target=/project" --workdir /project lowtide-godot:4.8 --headless --path /project --import
   ```
 
-- After editing scripts, check syntax and project load with the same container command, replacing `--import` with `--quit`. On Windows with Godot 4.7.2 configured, run `& "$env:GODOT_PATH" --headless --quit`.
+- After editing scripts, check syntax and project load with the same container command, replacing `--import` with `--quit`. On Windows with Godot 4.8 configured, run `& "$env:GODOT_PATH" --headless --quit`.
 - Run GUT 9.7.1 before finishing a task. On Windows the command is `& "$env:GODOT_PATH" --headless -s addons/gut/gut_cmdln.gd -gdir=res://test -gexit`. For the container, run:
 
   ```powershell
   $projectRoot = (Get-Location).Path
-  docker run --rm --mount "type=bind,source=$projectRoot,target=/project" --workdir /project lowtide-godot:4.7.2 --headless --path /project -s addons/gut/gut_cmdln.gd -gdir=res://test -gexit
+  docker run --rm --mount "type=bind,source=$projectRoot,target=/project" --workdir /project lowtide-godot:4.8 --headless --path /project -s addons/gut/gut_cmdln.gd -gdir=res://test -gexit
   ```
 
 - Existing scene-driven tests remain under `scenes/tests/` and `scripts/tests/`; run the relevant test scene separately when a change affects it.

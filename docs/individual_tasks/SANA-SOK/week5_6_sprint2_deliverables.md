@@ -42,12 +42,12 @@
 **Depends on:** `LT-048`, `LT-049`<br>
 **Done when:** Pickup changes underwater traversal as designed.
 
+**Recorded evidence** — Implemented on branch `LT-059` and verified in `scenes/tests/diving_bell_traversal_test.tscn` on Godot `4.7.2.stable.official.ed1daf0bf` (**8/8 PASS**, 0 new errors, 0 warnings). See [docs/LT-059.md](../../LT-059.md).
+
 ### Action Items
-- [ ] **Connect `Ids.DIVING_BELL` to `scripts/player/player.gd`:** Gate deep-dive traversal behavior on `WorldState.has_ability(Ids.DIVING_BELL)`:
-  - Without Diving Bell: surface-only swimming / depth cap so the player cannot dive into deep conduits (`R6`).
-  - With Diving Bell: full deep-water diving, stable underwater control, and unobstructed submerged traversal.
-- [ ] **Live pickup transition:** Verify collecting `DivingBellPedestal` (`WorldState.gain_ability(Ids.DIVING_BELL)`) immediately enables deep-dive movement without requiring a room reload, and persists across room transitions/respawns (`LT-018`).
-- [ ] **Verify in Godot 4.7.2 & PR:** Test before pickup, immediately after pickup, and after `WorldState.new_game()` in Godot 4.7.2; commit on branch `LT-059` and open PR to `dev`.
+- [x] **Connect `Ids.DIVING_BELL` to `scripts/player/player.gd`:** Added `has_diving_bell()`, `can_deep_dive()`, `max_surface_swim_depth` (`72.0 px`), `surface_buoyancy_speed` (`160.0 px/s`), and `diving_bell_swim_multiplier` (`1.2×`).
+- [x] **Live pickup transition:** Verified `DivingBellPedestal` (`E`) immediately unlocks deep diving (`depth = 242.5 px`) and `DeepPassageBarrier` without reload, and `WorldState.new_game()` revokes it cleanly.
+- [ ] **Open reviewed PR to `dev`:** Commit & push branch `LT-059` and open PR to `dev`.
 
 ---
 

@@ -34,6 +34,8 @@ func _set_action(action: StringName, pressed: bool) -> void:
 
 func _run_all_tests() -> void:
 	print("=== LT-048 Deep-Water Movement Verification ===")
+	WorldState.new_game()
+	WorldState.gain_ability(Ids.DIVING_BELL)
 	await _wait_physics(6)
 
 	# 1. Starts dry on left deck
@@ -69,8 +71,9 @@ func _run_all_tests() -> void:
 	_set_action(&"player_right", false)
 	_set_action(&"player_down", false)
 	_assert_true(_player.position.x > x0 + 25.0 and _player.position.y > y0 + 25.0, "Test 3a: Diagonal swim moved right and down (dx=%.1f, dy=%.1f)" % [_player.position.x - x0, _player.position.y - y0])
-	_assert_true(diagonal.is_equal_approx(Vector2.ONE.normalized() * _player.swim_speed),
-			"Diagonal swim reached normalized speed (%.1f)" % diagonal.length())
+	var expected_diagonal: Vector2 = Vector2.ONE.normalized() * _player.swim_speed * _player.diving_bell_swim_multiplier
+	_assert_true(diagonal.is_equal_approx(expected_diagonal),
+			"Diagonal swim reached normalized Bell-equipped speed (%.1f)" % diagonal.length())
 
 	# Release input -> drag brings velocity smoothly to zero
 	await _wait_physics(30)

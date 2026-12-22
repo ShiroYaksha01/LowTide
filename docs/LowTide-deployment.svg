@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 510" width="800" height="510" role="img" aria-labelledby="title desc">
+  <title id="title">LowTide deployment diagram</title>
+  <desc id="desc">A Windows PC runs the Godot executable with an embedded resource pack. Progress ends with the game session.</desc>
+  <style>
+    text {font:16px 'Segoe UI',sans-serif;fill:#123452}
+    .heading {font-size:21px;font-weight:bold}
+    .type {font-size:14px;fill:#076864}
+  </style>
+  <rect width="800" height="510" fill="#fff"/>
+  <text x="36" y="40" class="heading">LowTide / Deployment diagram</text>
+  <text x="764" y="39" text-anchor="end" class="type">WINDOWS MVP · OFFLINE</text>
+  <g stroke="#244e70" stroke-width="1.5" stroke-linejoin="round">
+    <path fill="#d5e7f6" d="M36 84l19-15h709v394l-19 15H36Z"/>
+    <path fill="#eff6fc" d="M36 84h709v394H36Z"/>
+    <path d="M745 84l19-15"/>
+    <path fill="#c3e8e3" d="M68 172l15-12h645v277l-15 12H68Z"/>
+    <path fill="#f5fcfa" d="M68 172h645v277H68Z"/>
+    <path d="M713 172l15-12"/>
+    <rect x="98" y="243" width="585" height="144" fill="white"/>
+    <rect x="124" y="312" width="533" height="56" fill="#e6f5f1"/>
+  </g>
+  <text x="56" y="108" class="type">«device»</text>
+  <text x="56" y="134" class="heading">Player PC</text>
+  <text x="88" y="195" class="type">«executionEnvironment»</text>
+  <text x="88" y="221" class="heading">Windows (x86-64)</text>
+  <text x="124" y="265" class="type">«artifact»</text>
+  <text x="124" y="291" class="heading">LowTide.exe</text>
+  <text x="657" y="290" text-anchor="end">Godot 4 runtime</text>
+  <text x="140" y="334" class="type">«artifact» Embedded game pack (.pck)</text>
+  <text x="140" y="356">Scenes, scripts and game assets</text>
+  <text x="98" y="422">Progress stays in memory until the player closes the game.</text>
+</svg>

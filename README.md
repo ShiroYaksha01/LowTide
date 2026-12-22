@@ -100,7 +100,7 @@ Keep the plan's one-line `date to date` checklist format for import. Preview 99 
 
 ## Developer setup
 
-Use Godot 4.7.2, the version currently reported by the project. Clone the repository:
+Use Godot 4.8 stable. Clone the repository:
 
 ```bash
 git clone https://github.com/ShiroYaksha01/LowTide.git
@@ -123,15 +123,17 @@ Import `project.godot` in Godot and run the configured main scene. The add-ons a
 Headless checks use the pinned Godot container:
 
 ```powershell
-docker build -t lowtide-godot:4.7.2 .
+docker build -t lowtide-godot:4.8 .
 $projectRoot = (Get-Location).Path
-docker run --rm --mount "type=bind,source=$projectRoot,target=/project" --workdir /project lowtide-godot:4.7.2 --headless --path /project --import
-docker run --rm --mount "type=bind,source=$projectRoot,target=/project" --workdir /project lowtide-godot:4.7.2 --headless --path /project -s addons/gut/gut_cmdln.gd -gdir=res://test -gexit
+docker run --rm --mount "type=bind,source=$projectRoot,target=/project" --workdir /project lowtide-godot:4.8 --headless --path /project --import
+docker run --rm --mount "type=bind,source=$projectRoot,target=/project" --workdir /project lowtide-godot:4.8 --headless --path /project -s addons/gut/gut_cmdln.gd -gdir=res://test -gexit
 ```
 
 GUT unit suites live in `test/`. Existing scene-driven checks remain under `scenes/tests/` and `scripts/tests/`.
 
-If the editor cannot find the backend, launch it from PowerShell with the project environment on its search path. Set `GODOT_PATH` to the Godot 4.7.2 executable first.
+On Windows, set `GODOT_PATH` to the Godot 4.8 executable. If you use the Godot skill, set `GODOT_BIN` to the same path. Check any explicit `GODOT_PATH` in your Codex MCP settings and restart Codex after changing it.
+
+If the editor cannot find the backend, launch it from PowerShell with the project environment on its search path.
 
 ```powershell
 $env:Path = (Resolve-Path .\.venv\Scripts).Path + [IO.Path]::PathSeparator + $env:Path

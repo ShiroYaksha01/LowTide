@@ -99,10 +99,14 @@ Add new IDs to `ids.gd` and this table in the same pull request.
 | `R3_LEVER_RELEASED` | `r3.release_lever.released` | R3 release lever |
 | `R4_SWITCH_LOW` | `r4.switch_low.activated` | R4 SW1, at Low Tide |
 | `R4_SWITCH_HIGH` | `r4.switch_high.activated` | R4 SW2, at High Tide |
+| `R4_TOLLKEEPER_DEFEATED` | `r4.tollkeeper.defeated` | R4 boss beaten, its toll bar gone, proposed ([COMBAT_DESIGN.md](COMBAT_DESIGN.md)) |
 | `R7_SWITCH_A` | `r7.switch_a.activated` | R7 SW1, Low Tide route |
 | `R7_SWITCH_B` | `r7.switch_b.activated` | R7 SW2, High Tide platforming |
 | `R7_SWITCH_C` | `r7.switch_c.activated` | R7 SW3, Diving Bell route |
 | `ENDING_TRIGGERED` | `game.ending.triggered` | Engine completion interaction |
+| `R1_LAMP_STAIR`, `R1_LAMP_LEDGE` | `r1.lamp.stair`, `r1.lamp.ledge` | R1 stair lamps; both open the exit door, proposed ([STORY.md](STORY.md)) |
+| `R2_HOIST_SOLVED` | `r2.hoist.solved` | R2 cargo hoists left as a stair to the loft, proposed ([STORY.md](STORY.md)) |
+| `R1_PAGE` to `R7_PAGE` | `r1.page.found` to `r7.page.found` | Keeper's pages, optional and proposed ([PAGES_AND_FINALE.md](PAGES_AND_FINALE.md)) |
 
 The LT-020 workshop uses `Ids.R3_HANDLE_COLLECTED` for the opened maintenance chest and `Ids.R3_HANDLE_INSTALLED` for the repaired socket. The movable box resets on room entry.
 

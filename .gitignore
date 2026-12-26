@@ -6,6 +6,8 @@
 /exports/
 *.pck
 
+/.idea
+
 # Install these add-ons locally before importing the project (see README.md).
 /addons/godot_ai/
 /addons/godot_omni/

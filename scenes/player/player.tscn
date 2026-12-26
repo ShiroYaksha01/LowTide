@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/interaction_prompt.tscn" id="4_prompt"]
 
 [sub_resource type="RectangleShape2D" id="BodyShape"]
-size = Vector2(34, 76)
+size = Vector2(28, 66)
 
 [sub_resource type="RectangleShape2D" id="InteractionShape"]
 size = Vector2(92, 74)
@@ -15,7 +15,7 @@ size = Vector2(92, 74)
 size = Vector2(2, 2)
 
 [sub_resource type="RectangleShape2D" id="HookShape"]
-size = Vector2(79, 65)
+size = Vector2(110, 76)
 
 [sub_resource type="RectangleShape2D" id="UpShape"]
 size = Vector2(78, 77)
@@ -64,8 +64,8 @@ script = ExtResource("1_player")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=253861057]
 texture_filter = 1
-position = Vector2(0, -58)
-scale = Vector2(2, 2)
+position = Vector2(0, -36)
+scale = Vector2(1.25, 1.25)
 sprite_frames = ExtResource("2_frames")
 animation = &"idle"
 autoplay = "idle"
@@ -73,18 +73,18 @@ autoplay = "idle"
 [node name="SlashEffect" type="AnimatedSprite2D" parent="."]
 visible = false
 texture_filter = 1
-position = Vector2(9, -50.5)
+position = Vector2(9, -42)
 sprite_frames = SubResource("SlashFrames")
 animation = &"fx_attack_slash"
 centered = false
 offset = Vector2(-8, -32)
 
 [node name="BodyShape" type="CollisionShape2D" parent="."]
-position = Vector2(0, -38)
+position = Vector2(0, -33)
 shape = SubResource("BodyShape")
 
 [node name="InteractionReach" type="Area2D" parent="."]
-position = Vector2(0, -36)
+position = Vector2(0, -30)
 collision_layer = 0
 collision_mask = 12
 monitorable = false
@@ -101,7 +101,7 @@ monitorable = false
 shape = SubResource("WaterShape")
 
 [node name="HookReach" type="ShapeCast2D" parent="."]
-position = Vector2(47.5, -50.5)
+position = Vector2(63, -38)
 enabled = false
 shape = SubResource("HookShape")
 target_position = Vector2(0, 0)
@@ -110,7 +110,7 @@ collide_with_areas = true
 collide_with_bodies = false
 
 [node name="UpReach" type="ShapeCast2D" parent="."]
-position = Vector2(0, -84.5)
+position = Vector2(0, -73)
 enabled = false
 shape = SubResource("UpShape")
 target_position = Vector2(0, 0)

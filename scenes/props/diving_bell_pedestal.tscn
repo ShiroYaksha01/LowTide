@@ -31,9 +31,11 @@ width = 3.0
 default_color = Color(1, 0.92, 0.65, 1)
 
 [node name="Status" type="Label" parent="."]
-offset_left = -64.0
+offset_left = 0.0
 offset_top = -96.0
-offset_right = 64.0
+offset_right = 0.0
+offset_bottom = -96.0
+grow_horizontal = 2
 mouse_filter = 2
 theme_override_font_sizes/font_size = 13
 text = "Diving Bell"

@@ -15,6 +15,7 @@ var _opening: Tween
 
 
 func _ready() -> void:
+	WorldLabel.apply(_status)
 	for _index: int in required_flags.size() + required_abilities.size():
 		var indicator: Label = Label.new()
 		indicator.mouse_filter = Control.MOUSE_FILTER_IGNORE

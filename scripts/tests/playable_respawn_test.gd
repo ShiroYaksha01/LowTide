@@ -12,7 +12,10 @@ var _failures := 0
 
 
 func _ready() -> void:
-	# Progression routes only: combat_test covers the enemies.
+	# Progression routes only: combat_test covers the enemies. Stripping them keeps this
+	# suite measuring geometry rather than a fight, but it also means a boss that closes a
+	# required route would not fail here. The guard for that lives in combat_test, which
+	# asserts the auction stairs stay usable while the Tollkeeper is alive.
 	get_tree().node_added.connect(func(node: Node):
 		if node.is_in_group(&"enemies"):
 			node.queue_free())

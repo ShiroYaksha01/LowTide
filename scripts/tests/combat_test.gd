@@ -247,7 +247,10 @@ func _test_boss() -> void:
 	# Read from the warden, not written in: the hall has moved once already, to clear the Sluice.
 	var left: float = boss.arena_left
 	_check(boss.state == boss.State.SLEEP, "it waits until the player steps in")
-	_check(not stairs.visible, "the stairs are drawn up while it lives")
+	# R4's puzzle is required progress and this fight is not (docs/LT-064.md 7), so the
+	# auction stairs to the balcony and SW2 must stay usable while the warden is alive.
+	_check(stairs.visible, "the stairs stay up while it lives")
+	_check(not stairs.get_node(^"Slope").disabled, "and can still be climbed")
 	player.position = Vector2(boss.trigger_x + 20.0, 405.0)
 	await _frames(5)
 	_check(boss.state == boss.State.INTRO, "stepping in starts the entrance")
@@ -323,7 +326,7 @@ func _test_boss() -> void:
 	_check(WorldState.has_ability(Ids.LANTERN_DASH), "beating it wins the dash")
 	await get_tree().create_timer(3.5, true, false, true).timeout
 	_check(not is_instance_valid(boss), "it collapses and is gone")
-	_check(stairs.visible, "the stairs come down")
+	_check(stairs.visible, "the stairs are still there once it falls")
 	Health.refill()
 	player.position = Vector2(left + 40.0, 405.0)
 	await _hold(&"player_left", 70)
@@ -333,7 +336,7 @@ func _test_boss() -> void:
 	_check(not room.has_node("Tollkeeper") or room.get_node("Tollkeeper").is_queued_for_deletion(),
 			"a defeated boss stays defeated")
 	await _frames(5)
-	_check(room.get_node("Geometry/AuctionStairs").visible, "and its stairs stay down")
+	_check(room.get_node("Geometry/AuctionStairs").visible, "and its stairs stay usable")
 
 ## The fight's rhythm is read, dodge, punish. These hold it to that: every blow is marked on
 ## the floor first, nothing hurts the player outside a marked blow, and a dodge buys a window

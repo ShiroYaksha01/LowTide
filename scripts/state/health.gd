@@ -133,7 +133,9 @@ func _on_new_game() -> void:
 ## Holding the heal key while standing still turns oil into a flame.
 func _heal(delta: float) -> void:
 	var room := get_tree().current_scene as TransitionRoom
-	var still := room != null and room.player.is_on_floor() and absf(room.player.velocity.x) < 1.0
+	# A room is mid-build during a transition, so its player can be null for a frame.
+	var still := room != null and room.player != null and room.player.is_on_floor() \
+			and absf(room.player.velocity.x) < 1.0
 	var before := _heal_held
 	if still and Input.is_action_pressed(&"player_heal") and oil >= HEAL_COST and flames < max_flames():
 		_heal_held += delta

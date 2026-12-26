@@ -73,10 +73,10 @@ var _repeats := 0
 var _leap_from := 0.0
 var _leap_to := 0.0
 var _throw_time := 0.0
-var _gate := StaticBody2D.new()
-var _hud := CanvasLayer.new()
-var _bar := Control.new()
-var _card := VBoxContainer.new()
+var _gate: StaticBody2D
+var _hud: CanvasLayer
+var _bar: Control
+var _card: VBoxContainer
 
 
 func _ready() -> void:
@@ -91,12 +91,6 @@ func _ready() -> void:
 	_add_box(Vector2(92.0, 140.0), Vector2(0.0, -70.0))
 	_add_gate()
 	_add_hud()
-	# The auction stairs stay drawn up until the warden falls.
-	_set_stairs(false)
-
-
-func _exit_tree() -> void:
-	_set_stairs(true)
 
 
 ## Starts an action and its clock. Public so tests can ask for a particular attack.
@@ -392,17 +386,8 @@ func _process(delta: float) -> void:
 		queue_free()
 
 
-func _set_stairs(down: bool) -> void:
-	var geometry := get_parent().get_node_or_null(^"Geometry")
-	if geometry == null or not geometry.has_node(^"AuctionStairs"):
-		return
-	var stairs: Node2D = geometry.get_node(^"AuctionStairs")
-	stairs.visible = down
-	stairs.get_node(^"Slope").set_deferred(&"disabled", not down)
-	geometry.get_node(^"Planks").queue_redraw()
-
-
 func _add_gate() -> void:
+	_gate = StaticBody2D.new()
 	_gate.name = "ArenaGate"
 	_gate.top_level = true
 	_gate.collision_layer = 1
@@ -432,6 +417,9 @@ func _add_iron(area: Rect2, colour: Color) -> void:
 
 ## The name card of the entrance and the health bar across the bottom of the screen.
 func _add_hud() -> void:
+	_hud = CanvasLayer.new()
+	_card = VBoxContainer.new()
+	_bar = Control.new()
 	_hud.layer = 9
 	_card.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	_card.offset_top = 120.0

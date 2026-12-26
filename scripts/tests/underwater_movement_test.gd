@@ -96,7 +96,7 @@ func _run_all_tests() -> void:
 	_set_action(&"player_up", true)
 	await _wait_physics(30)
 	var hit_ceil: bool = _player.is_on_ceiling()
-	var top_edge: float = _player.position.y - 76.0
+	var top_edge: float = _player.position.y - _body_box(_player).y
 	_set_action(&"player_up", false)
 	_assert_true(hit_ceil and top_edge >= 398.5, "Test 4a: Submerged ceiling stopped upward swim cleanly (top=%.1f, ceiling=400.0)" % top_edge)
 
@@ -106,7 +106,7 @@ func _run_all_tests() -> void:
 	_set_action(&"player_right", true)
 	await _wait_physics(30)
 	var hit_wall: bool = _player.is_on_wall()
-	var right_edge: float = _player.position.x + 17.0
+	var right_edge: float = _player.position.x + _body_box(_player).x * 0.5
 	_set_action(&"player_right", false)
 	_assert_true(hit_wall and right_edge <= 761.5, "Test 4b: Submerged wall stopped horizontal swim cleanly (right=%.1f, wall=760.0)" % right_edge)
 
@@ -135,3 +135,11 @@ func _run_all_tests() -> void:
 
 	if get_tree().current_scene == self:
 		get_tree().quit(0 if _failures.is_empty() else 1)
+
+
+## The body box is read from the player scene instead of hard-coded, so a collider
+## resize cannot silently invalidate these edge assertions. It did once: the box
+## went 34x76 -> 28x66 and these two tests failed on stale numbers.
+func _body_box(node: Node) -> Vector2:
+	var shape := node.get_node(^"BodyShape") as CollisionShape2D
+	return (shape.shape as RectangleShape2D).size

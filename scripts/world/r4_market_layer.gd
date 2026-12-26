@@ -13,9 +13,11 @@ const WATER := preload("res://sprite/rooms/water.png")
 const WOOD := Color("#2a1e22")
 const TIMBER := Color("#ceA470")
 const BRONZE := Color("#94703c")
-## Floating signs the scenery now makes unnecessary. Prompts still appear up close.
+## Floating place names the scenery now makes unnecessary. Prompts still appear up close.
+## SW1/Status and SigilChest/Hint are deliberately NOT here: they report puzzle state
+## ("Need Low Tide" / "Ready" / "Activated"), which R4-REQ-03 and R4-REQ-13 require on screen.
 const SIGNS: Array[NodePath] = [^"Cashier", ^"Hatch", ^"Hall", ^"WheelSign", ^"Balcony",
-		^"Door/Sign", ^"FerryDoor/Sign", ^"SW1/Status", ^"SigilChest/Hint"]
+		^"Door/Sign", ^"FerryDoor/Sign"]
 
 ## Its platforms carry the collision; this draws the stone and timber over them.
 @export var geometry: Node2D

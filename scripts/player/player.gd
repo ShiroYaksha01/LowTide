@@ -6,6 +6,12 @@ const Pushable = preload("res://scripts/player/pushable_body.gd")
 const InputHint = preload("res://scripts/ui/input_hint.gd")
 const SWIM_SURFACE_DEPTH := 48.0
 const SWIM_VISUAL_SPEED := 320.0
+const DASH_SPEED := 620.0
+const DASH_TIME := 0.18
+const DASH_COOLDOWN := 0.45
+const GHOST_GAP := 0.035
+const RECOIL_SPEED := 230.0
+const RECOIL_FADE := 1500.0
 
 @export var run_speed := 250.0
 @export var sprint_speed := 400.0
@@ -41,6 +47,10 @@ var _transition_locked := false
 var _attack_queued := false
 var _swing_resolved := false
 var _slash_started := false
+
+## The side slash arc is drawn wider than its 96 px sheet frame so the streak ends
+## where HookReach ends. Without it the hitbox would reach past anything on screen.
+const SLASH_STRETCH := 1.25
 var _swing_elapsed := 0.0
 var _swing_duration := 0.0
 var _slash_fx_time := 0.0
@@ -51,6 +61,11 @@ var _coyote_timer := 0.0
 var _jump_buffer_timer := 0.0
 var _interaction: Interactable
 var _held_body: Pushable
+var _dash_left := 0.0
+var _dash_wait := 0.0
+var _ghost_wait := 0.0
+var _air_dash_used := false
+var _recoil := 0.0
 
 
 func is_underwater() -> bool:
@@ -103,6 +118,8 @@ func _physics_process(delta: float) -> void:
 	var down := Input.is_action_pressed(&"player_down")
 	var wants_attack := _attack_queued
 	_attack_queued = false
+	_recoil = move_toward(_recoil, 0.0, RECOIL_FADE * delta)
+	_dash_wait = maxf(_dash_wait - delta, 0.0)
 
 	if _action == &"respawn":
 		velocity.y += gravity * delta
@@ -142,6 +159,9 @@ func _physics_process(delta: float) -> void:
 		if velocity.y < 0.0 and (_swam_upward or up or Input.is_action_pressed(&"player_jump")):
 			velocity.y = minf(velocity.y, -swim_exit_boost)
 
+	if _dash(delta):
+		return
+
 	var grounded := is_on_floor()
 	if grounded:
 		_coyote_timer = coyote_time
@@ -159,7 +179,7 @@ func _physics_process(delta: float) -> void:
 	velocity.y = minf(velocity.y + gravity * delta, max_fall_speed)
 	if _action != &"hurt":
 		var sprint := Input.is_action_pressed(&"player_sprint")
-		velocity.x = move * (sprint_speed if sprint else run_speed)
+		velocity.x = move * (sprint_speed if sprint else run_speed) + _recoil
 		if _action == &"" or _action == &"land":
 			_face(move)
 
@@ -231,7 +251,8 @@ func play_respawn() -> void:
 	_start_action(&"respawn")
 
 
-func take_hit() -> void:
+## from_x is where the blow came from; without it the player is knocked backwards.
+func take_hit(from_x: float = NAN) -> void:
 	if _action == &"hurt":
 		return
 	_held_body = null
@@ -240,8 +261,55 @@ func take_hit() -> void:
 	_in_water = false
 	_coyote_timer = 0.0
 	_jump_buffer_timer = 0.0
-	velocity = Vector2(150.0 if sprite.flip_h else -150.0, -190.0)
+	var away := 1.0 if sprite.flip_h else -1.0
+	if not is_nan(from_x):
+		away = 1.0 if global_position.x >= from_x else -1.0
+	velocity = Vector2(150.0 * away, -190.0)
 	_start_action(&"hurt")
+
+
+## A short, level burst, won from the Tollkeeper. One per jump. True while it is under way.
+func _dash(delta: float) -> bool:
+	if is_on_floor():
+		_air_dash_used = false
+	if _action == &"hurt":
+		_dash_left = 0.0
+		return false
+	if _dash_left <= 0.0:
+		if not Input.is_action_just_pressed(&"player_dash") or _dash_wait > 0.0 or _air_dash_used \
+				or _action == &"interact" or not WorldState.has_ability(Ids.LANTERN_DASH):
+			return false
+		_stop_slash()
+		_action = &""
+		_held_body = null
+		_dash_left = DASH_TIME
+		_dash_wait = DASH_COOLDOWN
+		_ghost_wait = 0.0
+		_air_dash_used = not is_on_floor()
+		_play(&"run", 2.0)
+	_dash_left -= delta
+	_ghost_wait -= delta
+	if _ghost_wait <= 0.0:
+		_ghost_wait = GHOST_GAP
+		_leave_ghost()
+	velocity = Vector2(-DASH_SPEED if sprite.flip_h else DASH_SPEED, 0.0)
+	move_and_slide()
+	return true
+
+
+## A fading copy of the hero left behind by a dash.
+func _leave_ghost() -> void:
+	var ghost := Sprite2D.new()
+	ghost.texture = sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
+	ghost.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	ghost.flip_h = sprite.flip_h
+	ghost.offset = sprite.offset
+	ghost.modulate = Color(0.55, 0.85, 1.0, 0.55)
+	get_parent().add_child(ghost)
+	ghost.global_transform = sprite.global_transform
+	var fade := ghost.create_tween()
+	fade.tween_property(ghost, "modulate:a", 0.0, 0.25)
+	fade.tween_callback(ghost.queue_free)
 
 
 func _can_use_hook() -> bool:
@@ -391,6 +459,10 @@ func _resolve_swing_hit(reach: ShapeCast2D, pogo := false) -> void:
 		if pogo:
 			velocity.y = -rebound_speed
 			_start_action(&"pogo")
+		if target.has_method(&"take_slash"):
+			target.call(&"take_slash", self)
+			if not pogo and reach == _hook_cast:
+				_recoil = RECOIL_SPEED * signf(global_position.x - target.global_position.x)
 		target_hit.emit(target, pogo)
 		return
 
@@ -438,17 +510,17 @@ func _start_slash(clip: StringName, stay_at_strike := false) -> void:
 	_slash_fx.top_level = false
 	match clip:
 		&"slash_up":
-			_slash_fx.position = Vector2(0.0, -46.0)
+			_slash_fx.position = Vector2(0.0, -40.0)
 			_slash_fx.rotation_degrees = -90.0
 			_slash_fx.scale = Vector2(1.0, facing)
 		&"slash_down":
-			_slash_fx.position = Vector2(0.0, -30.0)
+			_slash_fx.position = Vector2(0.0, -26.0)
 			_slash_fx.rotation_degrees = 90.0
 			_slash_fx.scale = Vector2(1.0, facing)
 		_:
-			_slash_fx.position = Vector2(9.0 * facing, -50.5)
+			_slash_fx.position = Vector2(9.0 * facing, -42.0)
 			_slash_fx.rotation = 0.0
-			_slash_fx.scale = Vector2(facing, 1.0)
+			_slash_fx.scale = Vector2(SLASH_STRETCH * facing, 1.0)
 	if stay_at_strike:
 		var strike_transform := _slash_fx.global_transform
 		_slash_fx.top_level = true

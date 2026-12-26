@@ -12,6 +12,13 @@ var _failures := 0
 
 
 func _ready() -> void:
+	# Progression routes only: combat_test covers the enemies. Stripping them keeps this
+	# suite measuring geometry rather than a fight, but it also means a boss that closes a
+	# required route would not fail here. The guard for that lives in combat_test, which
+	# asserts the auction stairs stay usable while the Tollkeeper is alive.
+	get_tree().node_added.connect(func(node: Node):
+		if node.is_in_group(&"enemies"):
+			node.queue_free())
 	_run.call_deferred()
 
 
@@ -31,7 +38,10 @@ func _run() -> void:
 	var tutorial := tree.current_scene as TransitionRoom
 	if tutorial.player.sprite.animation == &"respawn" and tutorial.player.sprite.is_playing():
 		await tutorial.player.sprite.animation_finished
-	_place_player(Vector2(1016, 459))
+	# R1's door stays sealed until both stair lamps burn (r1_puzzle_test covers lighting them).
+	WorldState.set_flag(Ids.R1_LAMP_STAIR)
+	WorldState.set_flag(Ids.R1_LAMP_LEDGE)
+	_place_player(Vector2(2120, -56))
 	await _ticks(6)
 	await _tap_key(KEY_E)
 	if not await _require_room(R2):
@@ -93,13 +103,13 @@ func _test_doors() -> void:
 	hub.get_node("Chest").activated.emit()
 	if not await _door(Vector2(84, 700), Ids.R1, Ids.SPAWN_FROM_R2):
 		return
-	if not await _door(Vector2(1016, 459), Ids.R2, Ids.SPAWN_FROM_R1):
+	if not await _door(Vector2(2120, -56), Ids.R2, Ids.SPAWN_FROM_R1):
 		return
-	if not await _door(Vector2(1390, 261), Ids.R3, Ids.SPAWN_FROM_R2):
+	if not await _door(Vector2(1390, -59), Ids.R3, Ids.SPAWN_FROM_R2):
 		return
 	if not await _door(Vector2(84, 374), Ids.R2, Ids.SPAWN_FROM_R3):
 		return
-	if not await _door(Vector2(1390, 261), Ids.R3, Ids.SPAWN_FROM_R2):
+	if not await _door(Vector2(1390, -59), Ids.R3, Ids.SPAWN_FROM_R2):
 		return
 	var street: TransitionRoom = get_tree().current_scene
 	_check(street.get_node("TideController").request_toggle(), "released log can rise")
@@ -282,7 +292,7 @@ func _use_door(id: StringName, spawn: StringName, tide: GameTypes.Tide) -> bool:
 
 
 func _enter_r3() -> void:
-	_place_player(Vector2(1390, 261))
+	_place_player(Vector2(1390, -59))
 	await _ticks(6)
 	await _tap_key(KEY_E)
 

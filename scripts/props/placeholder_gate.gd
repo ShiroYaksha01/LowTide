@@ -11,6 +11,7 @@ extends StaticBody2D
 
 
 func _ready() -> void:
+	WorldLabel.apply(_status)
 	WorldState.flag_changed.connect(_on_state_changed_two)
 	WorldState.ability_gained.connect(_on_state_changed_one)
 	WorldState.tide_changed.connect(_on_state_changed_one)

@@ -1,0 +1,102 @@
+extends Node
+## Title and pause menus, driven with real input. Run scenes/tests/menu_test.tscn.
+
+const ShallowsRoom := preload("res://scripts/rooms/shallows_room.gd")
+const TITLE := "res://scenes/ui/title_menu.tscn"
+
+var _checks := 0
+var _failures := 0
+
+
+func _ready() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	var tree := get_tree()
+	# Stop being the current scene, so changing scenes does not free the test.
+	tree.current_scene = null
+	_check(ProjectSettings.get_setting("application/run/main_scene") == TITLE, "starts at the title")
+
+	ShallowsRoom.hub_chest_opened = true
+	WorldState.set_flag(Ids.R1_PAGE)
+	tree.change_scene_to_file(TITLE)
+	await _wait(5)
+	_check(_focused() == "New Game", "New Game is focused")
+	await _tap(&"pause")
+	_check(not tree.paused, "the title cannot be paused")
+	await _tap(&"player_down")
+	_check(_focused() == "Controls", "S moves down the list")
+	await _tap(&"player_interact")
+	_check(_focused() == "Back", "Interact opens Controls")
+	await _tap(&"ui_cancel")
+	_check(_focused() == "New Game", "Esc leaves Controls")
+
+	await _tap(&"player_interact")
+	await _wait(10)
+	var room := tree.current_scene
+	_check(room is TransitionRoom, "New Game loads a room")
+	_check(not WorldState.has_flag(Ids.R1_PAGE), "New Game clears flags")
+	_check(not ShallowsRoom.hub_chest_opened, "New Game closes the hub chest")
+	var intro := false
+	for child in room.get_children():
+		intro = intro or (child is CanvasLayer and child.layer == 10)
+	_check(intro, "the story opening is showing")
+	await _tap(&"player_interact")
+	await _wait(5)
+
+	await _tap(&"pause")
+	_check(PauseMenu.is_open() and tree.paused, "Esc pauses the room")
+	_check(_focused() == "Resume", "Resume is focused")
+	await _tap(&"pause")
+	_check(not PauseMenu.is_open() and not tree.paused, "Esc resumes")
+	await _tap(&"pause")
+	await _tap(&"ui_cancel")
+	_check(not tree.paused, "cancel also resumes")
+
+	var player: Node2D = room.player
+	var start := player.global_position
+	player.global_position = start + Vector2(300.0, -40.0)
+	await _tap(&"pause")
+	await _tap(&"player_down")
+	_check(_focused() == "Back to lamp", "Back to lamp is second")
+	await _tap(&"player_interact")
+	await _wait(20)
+	_check(not tree.paused and tree.current_scene != room, "Back to lamp reloads the room")
+
+	await _tap(&"pause")
+	for step in 4:
+		await _tap(&"player_down")
+	_check(_focused() == "Quit to title", "Quit to title is last")
+	await _tap(&"player_interact")
+	await _wait(10)
+	_check(tree.current_scene.scene_file_path == TITLE and not tree.paused, "back at the title")
+
+	print("Menu tests: %d checks, %d failed" % [_checks, _failures])
+	tree.quit(1 if _failures else 0)
+
+
+func _focused() -> String:
+	var button := get_viewport().gui_get_focus_owner() as Button
+	return button.text if button else ""
+
+
+func _tap(action: StringName) -> void:
+	for pressed in [true, false]:
+		var event := InputEventAction.new()
+		event.action = action
+		event.pressed = pressed
+		Input.parse_input_event(event)
+		await _wait(3)
+
+
+func _wait(frames: int) -> void:
+	for frame in frames:
+		await get_tree().process_frame
+
+
+func _check(passed: bool, label: String) -> void:
+	_checks += 1
+	if not passed:
+		_failures += 1
+		print("FAIL: %s" % label)

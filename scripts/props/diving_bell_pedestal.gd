@@ -7,6 +7,7 @@ extends Interactable
 
 
 func _ready() -> void:
+	WorldLabel.apply(_status)
 	WorldState.ability_gained.connect(_on_ability_gained)
 	WorldState.state_reset.connect(_update_presentation)
 	_update_presentation()

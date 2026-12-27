@@ -4,6 +4,7 @@ const R1_SCENE := "res://scenes/rooms/r1_shallows_tutorial.tscn"
 const R2_SCENE := "res://scenes/rooms/r2_shallows_hub.tscn"
 const R3_SCENE := "res://scenes/rooms/r3_flooded_street.tscn"
 const R4_SCENE := "res://scenes/rooms/r4_market_entrance.tscn"
+const R5_SCENE := "res://scenes/rooms/r5_sunken_archive.tscn"
 
 
 func _enter_tree() -> void:
@@ -12,6 +13,7 @@ func _enter_tree() -> void:
 	RoomTransitions.register_room(Ids.R2, R2_SCENE)
 	RoomTransitions.register_room(Ids.R3, R3_SCENE)
 	RoomTransitions.register_room(Ids.R4, R4_SCENE)
+	RoomTransitions.register_room(Ids.R5, R5_SCENE)
 
 
 func _ready() -> void:

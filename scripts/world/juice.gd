@@ -6,6 +6,17 @@ const FREEZE_SCALE := 0.05
 const SHAKE_FADE := 40.0
 
 var _shake := 0.0
+var _freeze_timer: Timer
+var _previous_time_scale: float = 1.0
+
+
+func _ready() -> void:
+	_freeze_timer = Timer.new()
+	_freeze_timer.one_shot = true
+	_freeze_timer.ignore_time_scale = true
+	_freeze_timer.process_mode = Node.PROCESS_MODE_ALWAYS
+	_freeze_timer.timeout.connect(_thaw)
+	add_child(_freeze_timer)
 
 
 ## A camera shake alone.
@@ -21,10 +32,15 @@ func impact(at: Vector2, strength: float = 1.0, colour: Color = Color("#ffd594")
 
 
 func _freeze(seconds: float) -> void:
-	Engine.time_scale = FREEZE_SCALE
-	# Real time, and running even if the game is paused meanwhile.
-	await get_tree().create_timer(seconds, true, false, true).timeout
-	Engine.time_scale = 1.0
+	if _freeze_timer.is_stopped():
+		_previous_time_scale = Engine.time_scale
+		Engine.time_scale = FREEZE_SCALE
+	if seconds > _freeze_timer.time_left:
+		_freeze_timer.start(seconds)
+
+
+func _thaw() -> void:
+	Engine.time_scale = _previous_time_scale
 
 
 func _spark(at: Vector2, strength: float, colour: Color) -> void:

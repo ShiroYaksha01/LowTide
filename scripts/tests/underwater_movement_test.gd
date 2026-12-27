@@ -128,6 +128,8 @@ func _run_all_tests() -> void:
 	await _wait_physics(15)
 	_assert_true(breached and not _player.is_underwater() and _player.is_on_floor() and absf(_player.position.y - 224.0) < 2.0, "Test 5: Breached surface and exited cleanly onto dry RightDeck (x=%.1f, y=%.1f)" % [_player.position.x, _player.position.y])
 
+	await _test_interrupted_dash()
+
 	if _failures.is_empty():
 		print("=== ALL LT-048 DEEP-WATER MOVEMENT TESTS PASSED ===")
 	else:
@@ -135,6 +137,40 @@ func _run_all_tests() -> void:
 
 	if get_tree().current_scene == self:
 		get_tree().quit(0 if _failures.is_empty() else 1)
+
+
+func _test_interrupted_dash() -> void:
+	WorldState.gain_ability(Ids.LANTERN_DASH)
+	# Put the surface just above the deck so a horizontal dash can meet it.
+	$DeepPool.high_depth = 380.0
+	$DeepPool.initialize_tide(GameTypes.Tide.HIGH)
+	_player.position = Vector2(150.0, 224.0)
+	_player.velocity = Vector2.ZERO
+	await _wait_physics(10)
+	_set_action(&"player_right", true)
+	await _wait_physics(2)
+	_set_action(&"player_right", false)
+	_set_action(&"player_dash", true)
+	for frame: int in 3:
+		await _wait_physics(1)
+		if _player._dash_left > 0.0:
+			break
+	_set_action(&"player_dash", false)
+	_assert_true(_player._dash_left > 0.0 and not _player.is_underwater(), "the burst starts on dry ground")
+	for frame: int in 10:
+		if _player.is_underwater():
+			break
+		await _wait_physics(1)
+	_assert_true(_player.is_underwater() and _player._dash_left == 0.0 and _player._ghost_wait == 0.0
+			and _player._dash_wait > 0.0, "water cancels the burst and ghost timer while the cooldown continues")
+	_set_action(&"player_up", true)
+	for frame: int in 24:
+		if not _player.is_underwater():
+			break
+		await _wait_physics(1)
+	_set_action(&"player_up", false)
+	_assert_true(not _player.is_underwater() and _player.velocity.y < -250.0
+			and absf(_player.velocity.x) < _player.DASH_SPEED, "surfacing keeps the vertical boost and leaves Dash canceled")
 
 
 ## The body box is read from the player scene instead of hard-coded, so a collider

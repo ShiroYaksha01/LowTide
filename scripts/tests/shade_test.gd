@@ -92,8 +92,8 @@ func _open(fresh: bool = true) -> TransitionRoom:
 	var room: TransitionRoom = load(R3).instantiate()
 	get_tree().root.add_child(room)
 	get_tree().current_scene = room
-	for name in ["WalkwaySentry", "WorkshopMoth", "WalkwayMite", "WorkshopMite"]:
-		var node := room.get_node_or_null(name)
+	for enemy_name: String in ["WalkwaySentry", "WorkshopMoth", "WalkwayMite", "WorkshopMite"]:
+		var node: Node = room.get_node_or_null(enemy_name)
 		if node != null:
 			node.queue_free()
 	await _frames(8)

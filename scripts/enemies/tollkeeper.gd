@@ -27,6 +27,7 @@ const WAVE_HEIGHT := 30.0
 ## on. At 540 it covered everything in front of the warden and could only be dodged by
 ## getting behind it, which the wind-up is too short to allow.
 const THROW_REACH := 440.0
+const THROW_RADIUS: float = 30.0
 const LEAP_TIME := 0.8
 const LEAP_HEIGHT := 230.0
 const BELL_FALL := 640.0
@@ -73,7 +74,11 @@ var _repeats := 0
 var _leap_from := 0.0
 var _leap_to := 0.0
 var _throw_time := 0.0
+var _throw_to: float = 0.0
+var _initial_position: Vector2
+var _initial_direction: float
 var _gate: StaticBody2D
+var _gate_fall: Tween
 var _hud: CanvasLayer
 var _bar: Control
 var _card: VBoxContainer
@@ -85,6 +90,8 @@ func _ready() -> void:
 		return
 	super._ready()
 	health = MAX_HEALTH
+	_initial_position = position
+	_initial_direction = _direction
 	_floor = position.y
 	# Drawn in front of the switches it guards.
 	z_index = 1
@@ -95,6 +102,7 @@ func _ready() -> void:
 
 ## Starts an action and its clock. Public so tests can ask for a particular attack.
 func begin(next: State) -> void:
+	var previous: State = state
 	state = next
 	# Enraged, it recovers much faster but still shows its wind-up: the fight speeds up
 	# without becoming unreadable.
@@ -114,7 +122,10 @@ func begin(next: State) -> void:
 			_strike()
 		State.THROW_WIND:
 			_timer = 0.7 * wind
+			_aim_throw()
 		State.THROW:
+			if previous != State.THROW_WIND:
+				_aim_throw()
 			_throw_time = 1.7 * haste
 			_timer = _throw_time
 			anchor_x = position.x
@@ -161,7 +172,7 @@ func take_slash(_attacker: Node2D) -> void:
 	_bar.queue_redraw()
 	if health <= 0:
 		_die()
-	elif not enraged and health <= MAX_HEALTH / 2:
+	elif not enraged and health * 2 <= MAX_HEALTH:
 		# A leap interrupted here never runs its landing code, so put it back on the floor
 		# before the roar, exactly as the stagger branch below does.
 		position.y = _floor
@@ -171,11 +182,9 @@ func take_slash(_attacker: Node2D) -> void:
 		begin(State.STAGGER)
 
 
-## It only hurts to touch while a blow is actually landing. A wind-up is a warning, not a
-## punishment: the player is standing against it when one starts, and must be given the whole
-## wind-up to read the marker and leave.
+## The slam and throw apply their own damage using the floor markers.
 func _hurts_on_touch() -> bool:
-	return state in [State.SLAM, State.THROW, State.LEAP, State.LAND]
+	return state in [State.LEAP, State.LAND]
 
 
 func _behave(delta: float) -> void:
@@ -183,14 +192,14 @@ func _behave(delta: float) -> void:
 	if player == null:
 		return
 	_timer = maxf(_timer - delta, 0.0)
-	_move_waves(delta, player)
-	_move_bells(delta, player)
 	# The auction stairs are always open, so the player can climb out mid-fight and go and
 	# solve the market. The warden must not keep attacking, shaking the camera and holding
 	# the screen's health bar while that happens.
 	if state not in [State.SLEEP, State.DYING] and not _in_arena(player):
 		_sleep()
 		return
+	_move_waves(delta, player)
+	_move_bells(delta, player)
 	match state:
 		State.SLEEP:
 			if _steps_in(player):
@@ -220,11 +229,10 @@ func _behave(delta: float) -> void:
 			if _timer == 0.0:
 				begin(State.THROW)
 		State.THROW:
-			var out := sin(PI * (1.0 - _timer / _throw_time))
-			var reach := clampf(position.x + _direction * THROW_REACH, arena_left, arena_right)
-			anchor_x = lerpf(position.x, reach, out)
+			var out: float = sin(PI * (1.0 - _timer / _throw_time))
+			anchor_x = lerpf(position.x, _throw_to, out)
 			# Low enough to jump.
-			if absf(player.position.x - anchor_x) < 30.0 and player.position.y > _floor - 34.0:
+			if absf(player.position.x - anchor_x) <= THROW_RADIUS and player.position.y > _floor - 34.0:
 				Health.damage(player, anchor_x - _direction)
 			if _timer == 0.0:
 				begin(State.RECOVER)
@@ -251,9 +259,9 @@ func _wake() -> void:
 	# R4, which breaks the recovery contract in LT-018 and LT-052.
 	_gate.get_child(0).set_deferred(&"disabled", false)
 	_gate.show()
-	var fall := create_tween()
-	fall.tween_property(_gate, "position:y", _floor - 105.0, 0.25).from(_floor - 320.0)
-	fall.tween_callback(Juice.shake.bind(9.0))
+	_gate_fall = create_tween()
+	_gate_fall.tween_property(_gate, "position:y", _floor - 105.0, 0.25).from(_floor - 320.0)
+	_gate_fall.tween_callback(Juice.shake.bind(9.0))
 	_hud.show()
 	_card.show()
 
@@ -288,6 +296,16 @@ func _aim_leap() -> void:
 			arena_left + 60.0, arena_right - 60.0)
 
 
+func _aim_throw() -> void:
+	_throw_to = clampf(position.x + _direction * THROW_REACH, arena_left, arena_right)
+
+
+func _slam_zone() -> Vector2:
+	var near_edge: float = position.x - 20.0 * _direction
+	var far_edge: float = position.x + (SLAM_REACH + 55.0) * _direction
+	return Vector2(minf(near_edge, far_edge), maxf(near_edge, far_edge))
+
+
 ## The second phase opens by throwing the player clear instead of catching them standing in
 ## it: a turn they could not have read should not cost a flame.
 func _shove() -> void:
@@ -310,8 +328,8 @@ func _strike() -> void:
 		return
 	var at := position.x + _direction * SLAM_REACH
 	Juice.impact(Vector2(at, _floor - 6.0), 2.2, Color("#9fd4dc"))
-	var ahead := (player.position.x - position.x) * _direction
-	if ahead > -20.0 and ahead < 185.0 and player.position.y > _floor - 90.0:
+	var zone: Vector2 = _slam_zone()
+	if player.position.x >= zone.x and player.position.x <= zone.y and player.position.y > _floor - 90.0:
 		Health.damage(player, position.x)
 	waves.append_array([Vector2(at - 30.0, -1.0), Vector2(at + 30.0, 1.0)])
 	_drop_bells(player)
@@ -387,7 +405,7 @@ func _die() -> void:
 	defeated.emit()
 
 
-## The long collapse, after which the gate lifts and the stairs come down.
+## The long collapse, after which the gate lifts.
 func _process(delta: float) -> void:
 	if state != State.DYING:
 		return
@@ -397,7 +415,8 @@ func _process(delta: float) -> void:
 	if int(_timer / 0.3) != before:
 		Juice.impact(position + Vector2(randf_range(-60.0, 60.0), randf_range(-150.0, -20.0)), 1.8, Color("#ffd594"))
 	if _timer == 0.0:
-		Health.announce("Lantern Dash", "The Tollkeeper has fallen. Press . (LB on a gamepad) to dash")
+		var key: String = InputPrompts.keyboard_hint(&"player_dash")
+		Health.announce("Lantern Dash", "The Tollkeeper has fallen. Press [%s] to dash" % key)
 		queue_free()
 
 
@@ -499,17 +518,15 @@ func _frame() -> int:
 ## nothing is wound up. It is the span _strike(), _crash() and the thrown anchor actually cover,
 ## so the marker cannot lie to the player. Public: the tests hold it to that.
 func marked_zone() -> Vector2:
-	var span := Vector2.ZERO
 	match state:
 		State.SLAM_UP:
-			span = Vector2(position.x, position.x) + Vector2(-20.0, SLAM_REACH + 55.0) * _direction
+			return _slam_zone()
 		State.LEAP_WIND:
-			span = Vector2(_leap_to - 85.0, _leap_to + 85.0)
+			return Vector2(_leap_to - 85.0, _leap_to + 85.0)
 		State.THROW_WIND:
-			span = Vector2(position.x, position.x) + Vector2(30.0, THROW_REACH) * _direction
-		_:
-			return Vector2.ZERO
-	return Vector2(minf(span.x, span.y), maxf(span.x, span.y))
+			return Vector2(minf(position.x, _throw_to) - THROW_RADIUS,
+					maxf(position.x, _throw_to) + THROW_RADIUS)
+	return Vector2.ZERO
 
 
 ## Paints that ground, so a hit taken is a read missed, not a surprise.
@@ -522,10 +539,11 @@ func _draw_tell() -> void:
 	var grow: float = 1.0 - _timer / maxf(0.2, 0.8 if state == State.SLAM_UP else 0.7)
 	var pulse := 0.4 + 0.5 * grow
 	var width := span.y - span.x
-	draw_rect(Rect2(span.x, floor_y - 5.0, width, 5.0), Color(TELL, pulse))
 	# A low bar must be jumped; a tall one must be left.
 	var height := 14.0 if state == State.THROW_WIND else 46.0 * grow
 	draw_rect(Rect2(span.x, floor_y - height, width, height), Color(TELL, pulse * 0.3))
+	draw_rect(Rect2(span.x, floor_y - 7.0, width, 7.0), Color("#241617"))
+	draw_rect(Rect2(span.x, floor_y - 5.0, width, 4.0), Color(TELL, 0.7 + 0.3 * grow))
 	# The far edge is the line to get behind, so draw it as a line.
 	var edge := span.y if _direction > 0.0 else span.x
 	draw_rect(Rect2(edge - 2.0, floor_y - height, 4.0, height), Color(TELL, pulse))
@@ -587,11 +605,17 @@ func _sleep() -> void:
 	_hits = 0
 	_repeats = 0
 	_last_attack = -1
-	position.y = _floor
+	_timer = 0.0
+	_flash_left = 0.0
+	position = _initial_position
+	_direction = _initial_direction
 	waves.clear()
 	bells.clear()
 	_hud.hide()
 	_card.hide()
+	if _gate_fall != null:
+		_gate_fall.kill()
+	_gate.position.y = _floor - 105.0
 	_gate.get_child(0).set_deferred(&"disabled", true)
 	_gate.hide()
 	_bar.queue_redraw()

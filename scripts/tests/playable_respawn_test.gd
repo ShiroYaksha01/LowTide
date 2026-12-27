@@ -250,10 +250,10 @@ func _record_door(id: StringName, spawn: StringName, room: TransitionRoom) -> vo
 		var pool: Node = room.get_node("TidePool")
 		var high: bool = spawn == Ids.SPAWN_FROM_R4
 		var depth: float = pool.high_depth if high else pool.low_depth
-		var log: Node2D = room.get_node("FloatingLog")
+		var floating_log: Node2D = room.get_node("FloatingLog")
 		_check(not pool.is_transitioning and pool.target_is_high == high
 				and pool.get_node("WaterShape").shape.size.y == depth
-				and is_equal_approx(log.position.y, pool.position.y - depth - log.freeboard),
+				and is_equal_approx(floating_log.position.y, pool.position.y - depth - floating_log.freeboard),
 				"water, collision and log settled at handoff")
 		_check(room.get_node("MaintenanceChest").used and not room.get_node("BrassHandle").visible
 				and room.get_node("TideSocket/Handle").visible, "workshop progress restored")

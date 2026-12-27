@@ -8,7 +8,6 @@ const SIGN_NEAR := 260.0
 const SIGN_FAR := 380.0
 
 @onready var _signs: Array[RichTextLabel] = [$MoveSign, $JumpSign, $ExitSign, $ShaftSign, $KeeperNote]
-@onready var _backdrop: QuayLayer = $RoomArt
 
 var _dummy_art: QuayLayer
 

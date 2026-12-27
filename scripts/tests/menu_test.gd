@@ -29,6 +29,17 @@ func _run() -> void:
 	_check(_focused() == "Controls", "S moves down the list")
 	await _tap(&"player_interact")
 	_check(_focused() == "Back", "Interact opens Controls")
+	var controls: Array[Node] = tree.current_scene.find_children("*", "GridContainer", true, false)
+	var dash_hint: String = ""
+	if controls.size() == 1:
+		var grid: Node = controls[0]
+		for index: int in range(0, grid.get_child_count(), 2):
+			var label: Label = grid.get_child(index)
+			if label.text.begins_with("Dash"):
+				var hint: RichTextLabel = grid.get_child(index + 1)
+				dash_hint = hint.get_parsed_text()
+	_check(dash_hint == "[.]" and dash_hint == "[%s]" % InputPrompts.keyboard_hint(&"player_dash"),
+			"Controls shows the configured period key as the only dash hint")
 	await _tap(&"ui_cancel")
 	_check(_focused() == "New Game", "Esc leaves Controls")
 

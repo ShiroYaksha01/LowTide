@@ -134,7 +134,7 @@ shape = SubResource("Side2")
 one_way_collision = true
 
 [node name="LampLedge" type="CollisionShape2D" parent="Terrain"]
-position = Vector2(1950, 322)
+position = Vector2(2120, 322)
 shape = SubResource("LampLedgeShape")
 one_way_collision = true
 
@@ -194,13 +194,13 @@ flag = &"r1.lamp.stair"
 
 [node name="LedgeLamp" parent="." instance=ExtResource("stair_lamp")]
 z_index = -1
-position = Vector2(1980, 310)
+position = Vector2(2120, 310)
 flag = &"r1.lamp.ledge"
 
 [node name="LampCrate" parent="." instance=ExtResource("cargo_crate")]
 position = Vector2(1640, 424)
 travel_left = 40.0
-travel_right = 200.0
+travel_right = 320.0
 
 [node name="Switch" parent="." node_paths=PackedStringArray("door") instance=ExtResource("4_switch")]
 script = ExtResource("stair_door")

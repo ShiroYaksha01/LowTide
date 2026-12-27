@@ -83,9 +83,11 @@ func _ready() -> void:
 	await _test_sentry()
 	await _test_boss()
 	await _test_fight_rhythm()
+	await _test_attack_boundaries()
 	await _test_arena()
 	await _test_arena_checkpoint()
 	await _test_oil_and_dash()
+	await _test_overlapping_hit_stop()
 	await _test_rooms()
 	print("Combat tests: %d checks, %d failed" % [_checks, _failures])
 	get_tree().quit(1 if _failures > 0 else 0)
@@ -327,6 +329,11 @@ func _test_boss() -> void:
 	_check(WorldState.has_ability(Ids.LANTERN_DASH), "beating it wins the dash")
 	await get_tree().create_timer(3.5, true, false, true).timeout
 	_check(not is_instance_valid(boss), "it collapses and is gone")
+	var reward_lines: Array[String] = []
+	for label: Label in Health.find_children("*", "Label", true, false):
+		reward_lines.append(label.text)
+	_check(reward_lines.has("The Tollkeeper has fallen. Press [.] to dash"),
+			"the Lantern Dash reward announces the configured keyboard binding")
 	_check(stairs.visible, "the stairs are still there once it falls")
 	Health.refill()
 	player.position = Vector2(left + 40.0, 405.0)
@@ -376,7 +383,8 @@ func _test_fight_rhythm() -> void:
 
 	await _face_off(boss, player, boss.arena_left + 40.0, boss.State.THROW_WIND)
 	var throw_zone: Vector2 = boss.marked_zone()
-	_check(throw_zone.y - throw_zone.x > 400.0, "the thrown anchor marks its whole lane")
+	_check(throw_zone == Vector2(boss.arena_left - boss.THROW_RADIUS, boss.position.x + boss.THROW_RADIUS),
+			"the thrown anchor marks its clamped lane and damage radius")
 
 	# Winded, it is the player's turn.
 	await _face_off(boss, player, 2200.0, boss.State.SLAM_UP)
@@ -422,6 +430,65 @@ func _test_fight_rhythm() -> void:
 			and seen.count(boss.State.LEAP_WIND) > 0, "and at mid range it uses all three")
 
 
+func _test_attack_boundaries() -> void:
+	WorldState.new_game()
+	var room: TransitionRoom = await _load_market(Vector2(1700.0, 405.0))
+	var boss: Area2D = room.get_node("Tollkeeper")
+	var player: CharacterBody2D = room.player
+	boss.set_physics_process(false)
+	player.set_physics_process(false)
+	for direction: float in [-1.0, 1.0]:
+		boss._direction = direction
+		boss.begin(boss.State.SLAM_UP)
+		var slam: Vector2 = boss.marked_zone()
+		var front: float = slam.x if direction < 0.0 else slam.y
+		var rear: float = slam.y if direction < 0.0 else slam.x
+		for offset: float in [-1.0, 1.0]:
+			player.position = Vector2(front + direction * offset, 405.0)
+			await _frames(3)
+			Health.refill()
+			boss.begin(boss.State.SLAM)
+			# Isolate the impact from the separately drawn, traveling shockwaves.
+			boss.waves.clear()
+			boss._physics_process(0.0)
+			_check((Health.flames < Health.MAX_FLAMES) == (offset < 0.0),
+					"slam follows its far marker (direction %s, offset %s)" % [direction, offset])
+		player.position = Vector2(rear - direction * 5.0, 405.0)
+		await _frames(3)
+		_check(boss.overlaps_body(player), "the player overlaps the warden just behind the slam marker")
+		Health.refill()
+		boss.begin(boss.State.SLAM)
+		boss.waves.clear()
+		boss._physics_process(0.0)
+		_check(Health.flames == Health.MAX_FLAMES, "touching behind the marked slam is safe")
+
+		boss.begin(boss.State.THROW_WIND)
+		var lane: Vector2 = boss.marked_zone()
+		var arena_edge: float = boss.arena_left if direction < 0.0 else boss.arena_right
+		var far_edge: float = lane.x if direction < 0.0 else lane.y
+		var near_edge: float = lane.y if direction < 0.0 else lane.x
+		_check(far_edge == arena_edge + direction * boss.THROW_RADIUS
+				and near_edge == boss.position.x - direction * boss.THROW_RADIUS,
+				"throw marks the clamped endpoint and both radii (direction %s)" % direction)
+		boss.begin(boss.State.THROW)
+		for offset: float in [-1.0, 1.0]:
+			player.position = Vector2(far_edge + direction * offset, 405.0)
+			await _frames(3)
+			Health.refill()
+			boss._timer = boss._throw_time * 0.5
+			boss._physics_process(0.0)
+			_check(is_equal_approx(boss.anchor_x, arena_edge)
+					and (Health.flames < Health.MAX_FLAMES) == (offset < 0.0),
+					"throw follows its far marker (direction %s, offset %s)" % [direction, offset])
+		player.position = Vector2(near_edge - direction * 5.0, 405.0)
+		await _frames(3)
+		_check(boss.overlaps_body(player), "the player overlaps the warden behind the throw lane")
+		Health.refill()
+		boss._timer = boss._throw_time
+		boss._physics_process(0.0)
+		_check(Health.flames == Health.MAX_FLAMES, "touching behind the marked throw is safe")
+
+
 ## A flat corridor gives the player nothing to do but walk left and right. These hold the arena
 ## to offering height: planks to reach, to dodge a ground blow from, and to jump at its head from
 ## — and hold the warden to having an answer, so a plank is a refuge and not a hiding place.
@@ -431,34 +498,19 @@ func _test_arena() -> void:
 	var boss: Area2D = room.get_node("Tollkeeper")
 	var player: CharacterBody2D = room.player
 	var floor_y := 405.0
-	var rise: float = player.jump_speed * player.jump_speed / (2.0 * player.gravity)
-
 	var crate: Node2D = room.get_node("Geometry/TollCrateWest")
 	var west: Node2D = room.get_node("Geometry/TollPlankWest")
 	var high: Node2D = room.get_node("Geometry/TollPlankHigh")
-	var east: Node2D = room.get_node("Geometry/TollPlankEast")
+	var east_crate: Node2D = room.get_node("Geometry/TollCrateEast")
+	var east_plank: Node2D = room.get_node("Geometry/TollPlankEast")
 
-	# A climb out of the warden's reach, one jump at a time: crate, plank, perch.
-	_check(floor_y - crate.position.y < rise, "the crates can be stepped onto from the floor")
-	_check(crate.position.y - west.position.y < rise and crate.position.y - east.position.y < rise,
-			"and the planks from the crates")
-	_check(west.position.y - high.position.y < rise, "and the high perch from the planks")
-	for plank: Node2D in [crate, west, high, east]:
-		_check(plank.position.x > boss.arena_left and plank.position.x < boss.arena_right,
-				"%s is inside the arena" % plank.name)
-	# All of it is jumped up through, so nothing in the climb walls off the walkway.
-	for plank: Node2D in [crate, west, high, east]:
-		_check(plank.one_way, "%s can be jumped up through, not walked into" % plank.name)
-
-	# And it really is solid: given the jump's own launch speed from the crate, the player lands
-	# on the plank. The launch is set directly because this harness cannot deliver a jump press --
-	# the player polls is_action_just_pressed, which does not register from a headless script.
-	player.position = Vector2(west.position.x + 50.0, crate.position.y)
-	await _frames(10)
-	player.velocity.y = -player.jump_speed
-	await _frames(60)
-	_check(player.is_on_floor() and absf(player.position.y - west.position.y) < 2.0,
-			"and a jump from the crate lands the player on the plank")
+	boss.set_physics_process(false)
+	await _land_on(player, Vector2(2024, floor_y), 2024, crate)
+	await _land_on(player, Vector2(2040, crate.position.y), 2100, west)
+	await _land_on(player, Vector2(2085, west.position.y), 2072, high)
+	await _land_on(player, Vector2(2120, west.position.y), 2190, east_crate)
+	await _land_on(player, Vector2(2200, east_crate.position.y), 2250, east_plank)
+	boss.set_physics_process(true)
 
 	# From up there a ground blow passes beneath.
 	Health.refill()
@@ -489,6 +541,30 @@ func _test_arena() -> void:
 		posts.append(boss._bell_x(post))
 	_check(posts[0] > boss.arena_left and posts[boss.BELL_POSTS - 1] < boss.arena_right,
 			"the bells hang inside the hall")
+
+
+func _land_on(player: CharacterBody2D, start: Vector2, x: float, platform: Node2D) -> void:
+	player.position = start
+	player.velocity = Vector2.ZERO
+	await _frames(30)
+	_check(player.is_on_floor() and absf(player.position.y - start.y) < 2.0,
+			"the jump to %s starts on solid footing" % platform.name)
+	var travel: float = signf(x - start.x)
+	var direction: StringName = &"player_left" if travel < 0.0 else &"player_right"
+	if travel != 0.0:
+		Input.action_press(direction)
+	Input.action_press(&"player_jump")
+	for tick: int in 65:
+		await _frames(1)
+		if (x - player.position.x) * travel <= 0.0:
+			Input.action_release(direction)
+	Input.action_release(&"player_jump")
+	Input.action_release(direction)
+	var landed: bool = false
+	for index: int in player.get_slide_collision_count():
+		landed = landed or player.get_slide_collision(index).get_collider() == platform
+	_check(platform.one_way and player.is_on_floor() and landed,
+			"a normal jump lands on the one-way %s (player at %s)" % [platform.name, player.position])
 
 
 ## Like _check, but only reports the first failure of a loop.
@@ -544,6 +620,25 @@ func _test_oil_and_dash() -> void:
 	_check(player.position.x - from > 90.0, "the dash carries the player forward")
 
 
+func _test_overlapping_hit_stop() -> void:
+	var tree: SceneTree = get_tree()
+	await tree.create_timer(0.3, true, false, true).timeout
+	Engine.time_scale = 0.8
+	Juice.impact(Vector2.ZERO, 2.0)
+	await tree.create_timer(0.025, true, false, true).timeout
+	Juice.impact(Vector2.ZERO, 6.0)
+	tree.paused = true
+	await tree.create_timer(0.035, true, false, true).timeout
+	Juice.impact(Vector2.ZERO, 1.0)
+	await tree.create_timer(0.10, true, false, true).timeout
+	_check(is_equal_approx(Engine.time_scale, Juice.FREEZE_SCALE),
+			"short hit-stops cannot shorten the later long hit-stop while paused")
+	await tree.create_timer(0.25, true, false, true).timeout
+	_check(is_equal_approx(Engine.time_scale, 0.8), "the final hit-stop restores the previous scale while paused")
+	tree.paused = false
+	Engine.time_scale = 1.0
+
+
 ## LT-018 / LT-052: walking into the warden's hall must not move the player's checkpoint.
 ## It used to: _wake() wrote R4/arena over the active lamp, so a player who stepped in, left
 ## by the auction stairs, took the ferry to R2 and pressed Reset woke up back in R4.
@@ -551,6 +646,8 @@ func _test_arena_checkpoint() -> void:
 	var room := await _load_market(Vector2(1700.0, 405.0))
 	var boss: Area2D = room.get_node("Tollkeeper")
 	var player: CharacterBody2D = room.player
+	var original_position: Vector2 = boss.position
+	var original_direction: float = boss._direction
 	WorldState.set_checkpoint(Ids.R2, Ids.SPAWN_FROM_R4)
 	var before_room: StringName = WorldState.checkpoint_room
 	var before_spawn: StringName = WorldState.checkpoint_spawn
@@ -563,9 +660,21 @@ func _test_arena_checkpoint() -> void:
 			"entering the arena leaves the active checkpoint alone")
 
 	# Climb back out the way the auction stairs now allow.
+	boss.position += Vector2(80.0, -50.0)
+	boss._direction = -original_direction
+	boss.health -= boss.SLASH_DAMAGE
+	boss._last_attack = 1
+	boss._repeats = 2
+	boss.waves.append(Vector2(2210.0, 1.0))
+	boss.bells.append(Vector3(2210.0, 1.0, 380.0))
 	player.position = Vector2(boss.arena_left - 260.0, 405.0)
 	await _frames(20)
 	_check(boss.state == boss.State.SLEEP, "leaving the hall puts the warden back to sleep")
 	_check(boss.health == boss.MAX_HEALTH, "and the fight resets rather than staying half-fought")
+	_check(boss.position == original_position and boss._direction == original_direction,
+			"the sleeping Tollkeeper returns to its original position and facing")
+	_check(boss._last_attack == -1 and boss._repeats == 0 and boss.waves.is_empty() and boss.bells.is_empty()
+			and not boss._hud.visible and not boss._gate.visible and boss._gate.get_child(0).disabled,
+			"leaving clears attack history and hazards, opens the gate, and hides the HUD")
 	_check(WorldState.checkpoint_room == before_room,
 			"the checkpoint is still the lamp the player actually lit")

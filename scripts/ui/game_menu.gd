@@ -9,7 +9,7 @@ const PARCHMENT := Color("#e8d9ae")
 const CONTROLS := [
 	["Move", "{move}"], ["Jump", "{jump}"], ["Run", "{sprint}"], ["Attack", "{slash}"],
 	["Hook", "{hook}"], ["Grab", "{grab}"], ["Interact", "{interact}"],
-	["Heal (hold)", "{player_heal}  /  B"], ["Dash (won from a boss)", "{player_dash}  /  LB"],
+	["Heal (hold)", "{player_heal}  /  B"], ["Dash (won from a boss)", "{player_dash}"],
 	["Back to lamp", "{player_reset}"], ["Pause", "{pause}  /  Start"],
 ]
 

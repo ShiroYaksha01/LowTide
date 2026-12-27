@@ -3,6 +3,8 @@ extends Node
 ## Turns the winches and climbs the finished stair with real input.
 
 const R2 := "res://scenes/rooms/r2_shallows_hub.tscn"
+const R3 := "res://scenes/rooms/r3_flooded_street.tscn"
+const DoorHint = preload("res://scripts/ui/input_hint.gd")
 const WINCHES: Array[Vector2] = [Vector2(545, 262), Vector2(690, 262), Vector2(885, 262)]
 ## Start and landing of each hop from the high walk to the loft.
 const STAIR: Array[Array] = [
@@ -18,10 +20,11 @@ var _player: CharacterBody2D
 
 
 func _ready() -> void:
+	await get_tree().process_frame
+	get_tree().current_scene = null
 	WorldState.new_game()
-	var room: Node = load(R2).instantiate()
-	add_child(room)
-	_player = room.get_node("Player")
+	var room: TransitionRoom = _load_hub()
+	var door_hint: DoorHint = room.get_node("R3Marker")
 	var hoists: Node = room.get_node("Hoists")
 	await _frames(20)
 
@@ -30,8 +33,7 @@ func _ready() -> void:
 	_check(_player.global_position.y > 200.0, "the loft is out of reach from the high walk")
 
 	# [1, 0, 2] — one turn of the rightmost winch — can also be climbed, but it is not the
-	# solution, so the loft door must stay shut for it. The condition is asked directly:
-	# driving the door with real input would transition the room out from under this test.
+	# solution, so the loft door must stay shut for it.
 	hoists.stops.assign([1, 0, 2])
 	await _frames(5)
 	_check(hoists.stops != hoists.TARGET, "the climbable [1, 0, 2] is not the solved arrangement")
@@ -39,6 +41,8 @@ func _ready() -> void:
 	_check(_player.is_on_floor() and room.get_node("R3Zone").overlaps_body(_player),
 			"the player can stand in the R3 doorway without solving the hoist")
 	_check(not room.can_enter_r3(), "but an unsolved hoist keeps the way to R3 shut")
+	_check(door_hint.get_parsed_text() == "Align all three hoists to unlock", "the doorway explains its lock")
+	_check(await _try_door(room) == room, "interact cannot enter the workshop with [1, 0, 2]")
 
 	# Put the pallets back where the room starts them for the rest of the run.
 	hoists.stops.assign([1, 0, 1])
@@ -52,6 +56,7 @@ func _ready() -> void:
 	await _turn(2)
 	_check(hoists.is_solved(), "two turns on each winch sets every hoist on its mark")
 	_check(not hoists.levers[0].can_interact(), "the finished stair locks")
+	_check(door_hint.prompt_text == "{interact} Workshop passage", "the door prompt updates when the hoists lock")
 
 	for hop in STAIR:
 		await _stand(hop[0])
@@ -60,19 +65,45 @@ func _ready() -> void:
 
 	room.queue_free()
 	await _frames(3)
-	room = load(R2).instantiate()
-	add_child(room)
+	room = _load_hub()
 	_check(room.get_node("Hoists").stops == [0, 1, 2], "the stair is still there on return")
+	_check(room.get_node("R3Marker").prompt_text == "{interact} Workshop passage",
+			"the normal doorway prompt persists on re-entry")
+	await _stand(Vector2(1390, -58))
+	var street: Node = await _try_door(room)
+	_check(street != null and street.scene_file_path == R3, "interact takes the solved doorway to R3")
 
 	print("R2 puzzle tests: %d checks, %d failed" % [_checks, _failures])
 	get_tree().quit(1 if _failures > 0 else 0)
+
+
+func _load_hub() -> TransitionRoom:
+	var room: TransitionRoom = load(R2).instantiate()
+	get_tree().root.add_child(room)
+	_player = room.player
+	return room
+
+
+func _try_door(room: TransitionRoom) -> Node:
+	get_tree().current_scene = room
+	for pressed: bool in [true, false]:
+		var event: InputEventAction = InputEventAction.new()
+		event.action = &"player_interact"
+		event.pressed = pressed
+		Input.parse_input_event(event)
+		Input.flush_buffered_events()
+		await _frames(3)
+	var destination: Node = get_tree().current_scene
+	if destination == room:
+		get_tree().current_scene = null
+	return destination
 
 
 func _check(passed: bool, what: String) -> void:
 	_checks += 1
 	if not passed:
 		_failures += 1
-		printerr("FAIL: ", what, " (player at ", _player.global_position, ")")
+		printerr("FAIL: ", what)
 
 
 func _frames(count: int) -> void:

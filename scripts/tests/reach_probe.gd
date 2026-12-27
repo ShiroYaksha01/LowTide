@@ -13,7 +13,7 @@ func _ready() -> void:
 	get_tree().current_scene = room
 	var player: CharacterBody2D = room.player
 	for n in ["WorkshopMite", "WorkshopMoth", "WalkwaySentry"]:
-		var node := room.get_node_or_null(n)
+		var node: Node = room.get_node_or_null(n)
 		if node != null:
 			node.queue_free()
 	# The mite is vulnerable at all times; the sentry only is while it pants,

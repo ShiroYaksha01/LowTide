@@ -70,6 +70,8 @@ func _keyboard_key(action: StringName) -> String:
 			var code: Key = event.physical_keycode if event.physical_keycode else event.keycode
 			if code == KEY_SHIFT and event.location == KEY_LOCATION_RIGHT:
 				return "Right Shift"
+			if code == KEY_PERIOD:
+				return "."
 			return OS.get_keycode_string(code)
 	return ""
 

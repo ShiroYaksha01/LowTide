@@ -31,6 +31,7 @@ const MarketPool = preload(\"res://scripts/world/tide_pool.gd\")
 @onready var pool: MarketPool = $TidePool
 @onready var wheel: Interactable = $Sluice
 @onready var chest: Interactable = $SigilChest
+@onready var guide: Label = $HUD/Guide
 @onready var ferry: Marker2D = $FerryDoor
 
 
@@ -51,6 +52,7 @@ func _ready() -> void:
 	WorldState.state_reset.connect(_refresh_market)
 	pool.tide_started.connect(_turn_wheel)
 	pool.tide_settled.connect(_refresh_market.unbind(1))
+	$TideController.change_refused.connect(_on_tide_refused)
 	$Player/WaterProbe.area_entered.connect(_on_water_changed.bind(true))
 	$Player/WaterProbe.area_exited.connect(_on_water_changed.bind(false))
 	_refresh_market()
@@ -72,6 +74,10 @@ func _on_flag_changed(flag: StringName, _value: bool) -> void:
 		_refresh_market()
 
 
+func _on_tide_refused(_target: GameTypes.Tide) -> void:
+	guide.text = \"Crate path blocked. Step clear and turn the wheel again.\"
+
+
 func _take_sigil() -> void:
 	# The Tide Sigil represents SW2 in the shared session state.
 	WorldState.set_flag(Ids.R4_SWITCH_HIGH)
@@ -85,7 +91,23 @@ func _refresh_market() -> void:
 	$Geometry/CashierGate/CollisionShape2D.set_deferred(\"disabled\", collected)
 	_refresh_booth(high, collected)
 	_refresh_dock(unlocked, collected)
-	wheel.prompt = \"Lower tide\" if high else \"Raise tide\"
+	wheel.prompt = \"\" if pool.is_transitioning else (\"Lower tide\" if high else \"Raise tide\")
+	_refresh_guide(high, collected, unlocked)
+
+
+func _refresh_guide(high: bool, collected: bool, unlocked: bool) -> void:
+	if pool.is_transitioning:
+		guide.text = \"The fish crate is rising…\" if high else \"The fish crate is lowering…\"
+	elif unlocked:
+		guide.text = \"Tide Sigil collected. Take the boat below the cashier to R2.\"
+	elif high and not collected:
+		guide.text = \"Use the east stairs and raised crate to reach the roof hatch.\"
+	elif high:
+		guide.text = \"Tide Sigil collected. Lower the water to use SW1.\"
+	elif not WorldState.has_flag(Ids.R4_SWITCH_LOW):
+		guide.text = \"Follow the lower walkway to SW1 in the Fish Auction Hall →\"
+	else:
+		guide.text = \"Turn the sluice wheel to lift the fish crate.\"
 
 
 func _refresh_booth(high: bool, collected: bool) -> void:
@@ -449,18 +471,18 @@ block_size = Vector2(100, 14)
 one_way = true
 
 [node name="TollPlankHigh" parent="Geometry" groups=["market_planks"] instance=ExtResource("platform")]
-position = Vector2(2180, 238)
-block_size = Vector2(110, 14)
+position = Vector2(2030, 214)
+block_size = Vector2(80, 14)
 one_way = true
 
 [node name="TollPlankEast" parent="Geometry" groups=["market_planks"] instance=ExtResource("platform")]
-position = Vector2(2310, 300)
-block_size = Vector2(100, 14)
+position = Vector2(2228, 178)
+block_size = Vector2(80, 14)
 one_way = true
 
 [node name="TollCrateEast" parent="Geometry" groups=["market_planks"] instance=ExtResource("platform")]
-position = Vector2(2410, 368)
-block_size = Vector2(70, 37)
+position = Vector2(2164, 226)
+block_size = Vector2(64, 30)
 one_way = true
 
 [node name="AuctionStairs" type="StaticBody2D" parent="Geometry" groups=["market_stairs"]]
@@ -739,11 +761,20 @@ mouse_filter = 2
 script = ExtResource("area_title")
 area = "Market Entrance"
 
+[node name="Guide" type="Label" parent="HUD"]
+offset_left = 26.0
+offset_top = 24.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.83, 0.59, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.08, 0.11, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+
 [node name="SwimHint" type="RichTextLabel" parent="HUD"]
 visible = false
 offset_left = 26.0
 offset_right = 820.0
-offset_top = 24.0
+offset_top = 58.0
 mouse_filter = 2
 fit_content = true
 scroll_active = false

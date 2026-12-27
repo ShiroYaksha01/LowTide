@@ -26,22 +26,33 @@ func _ready() -> void:
 	await _tap(&"player_interact")
 	_check(WorldState.has_flag(Ids.R1_LAMP_STAIR), "the stair lamp can be lit")
 
-	await _stand(Vector2(1900, 460))
+	await _stand(Vector2(2050, 460))
 	await _jump(&"player_right")
 	_check(_player.global_position.y > 400.0, "the high ledge is out of reach without the crate")
+
+	await _stand(Vector2(1675, 388))
+	_check(_player.is_on_floor() and absf(_player.position.y - 388.0) < 2.0,
+			"the stationary crate is the launch surface")
+	var jumped: bool = await _jump(&"player_right", INF, true)
+	_check(jumped and _player.global_position.y > 400.0, "a sprint jump from the stationary crate misses the lamp ledge")
+
+	await _stand(Vector2(1548, 290))
+	_check(_player.is_on_floor() and absf(_player.position.y - 290.0) < 2.0, "Step2 is the launch surface")
+	jumped = await _jump(&"player_right", INF, true)
+	_check(jumped and _player.global_position.y > 400.0, "a sprint jump from Step2 misses the lamp ledge")
 
 	await _stand(Vector2(1575, 460))
 	Input.action_press(&"player_grab")
 	Input.action_press(&"player_right")
-	await _frames(240)
+	await _frames(320)
 	Input.action_release(&"player_right")
 	Input.action_release(&"player_grab")
-	_check(absf(crate.global_position.x - 1840.0) < 2.0, "the crate slides under the ledge's edge")
+	_check(absf(crate.global_position.x - 1960.0) < 2.0, "the crate slides within jumping range of the ledge")
 
-	await _stand(Vector2(1765, 460))
-	await _jump(&"player_right", 1832.0)
+	await _stand(Vector2(1884, 460))
+	await _jump(&"player_right", 1958.0)
 	_check(absf(_player.global_position.y - 388.0) < 4.0, "the crate can be climbed")
-	await _jump(&"player_right", 1945.0)
+	await _jump(&"player_right", 2094.0)
 	_check(absf(_player.global_position.y - 310.0) < 4.0, "the crate gives the height for the ledge")
 	await _tap(&"player_interact")
 	_check(WorldState.has_flag(Ids.R1_LAMP_LEDGE), "the ledge lamp can be lit")
@@ -87,16 +98,23 @@ func _tap(action: StringName) -> void:
 
 
 ## Jumps in a direction, letting go of it once past stop_x.
-func _jump(action: StringName, stop_x := INF) -> void:
+func _jump(action: StringName, stop_x: float = INF, sprint: bool = false) -> bool:
+	var jumped: bool = false
 	Input.action_press(action)
+	if sprint:
+		Input.action_press(&"player_sprint")
 	Input.action_press(&"player_jump")
 	for i in 90:
 		await get_tree().physics_frame
+		jumped = jumped or _player.velocity.y < 0.0
 		if _player.global_position.x >= stop_x:
 			Input.action_release(action)
 		if i > 10 and _player.is_on_floor():
 			break
 	Input.action_release(action)
 	Input.action_release(&"player_jump")
+	if sprint:
+		Input.action_release(&"player_sprint")
 	# Long enough for the landing animation, which blocks other actions.
 	await _frames(60)
+	return jumped

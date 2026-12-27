@@ -128,6 +128,8 @@ func _physics_process(delta: float) -> void:
 
 	if _water.has_overlapping_areas() and _action != &"hurt":
 		if not _in_water:
+			_dash_left = 0.0
+			_ghost_wait = 0.0
 			# Keep entry momentum within swimming speed so a fast fall can brake in water.
 			velocity = velocity.limit_length(maxf(swim_speed.x, swim_speed.y))
 		_in_water = true

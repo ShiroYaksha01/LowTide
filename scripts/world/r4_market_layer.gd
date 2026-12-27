@@ -14,12 +14,8 @@ const WOOD := Color("#2a1e22")
 const TIMBER := Color("#ceA470")
 const BRONZE := Color("#94703c")
 ## Floating place names the scenery now makes unnecessary. Prompts still appear up close.
-## SW1/Status, SigilChest/Hint and FerryDoor/Sign are deliberately NOT here: they report state
-## ("Need Low Tide" / "Ready" / "Activated", and which lock the ferry still wants), which
-## R4-REQ-03 and R4-REQ-13 require on screen. The ferry uses distance checks rather than an
-## Interactable, so its sign is the only prompt the player gets.
-const SIGNS: Array[NodePath] = [^"Cashier", ^"Hatch", ^"Hall", ^"WheelSign", ^"Balcony",
-		^"Door/Sign"]
+## The switch status and door signs stay visible for puzzle state and departure prompts.
+const SIGNS: Array[NodePath] = [^"Cashier", ^"Hatch", ^"Hall", ^"WheelSign", ^"Balcony"]
 
 ## Its platforms carry the collision; this draws the stone and timber over them.
 @export var geometry: Node2D

@@ -190,7 +190,8 @@ func _draw_flames() -> void:
 			_row.draw_line(at + Vector2(7, -7), at + Vector2(-7, 7), Color("#c2564e"), 2.0)
 	# Lantern oil: three measures of three, each worth one flame.
 	for measure in MAX_OIL:
-		var left := 20.0 + measure * 15.0 + float(measure / HEAL_COST) * 6.0
+		var group_offset: float = floorf(float(measure) / HEAL_COST) * 6.0
+		var left: float = 20.0 + measure * 15.0 + group_offset
 		_row.draw_rect(Rect2(left, 112.0, 13.0, 7.0),
 				Color("#8fd3e8") if measure < oil else Color(0.6, 0.7, 0.75, 0.25))
 	if _heal_held > 0.0 and flames < max_flames():

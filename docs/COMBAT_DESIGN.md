@@ -14,7 +14,7 @@ This changes `MVP_SCOPE.md`, which makes combat conditional and excludes bosses.
 
 ## Fighting
 
-- **Moves:** the existing side slash, up slash, down slash with bounce, run and jump. No new buttons.
+- **Standard moves:** side slash, up slash, down slash with bounce, run and jump.
 - **Health:** 5 lantern flames, shown top left. A hit costs one and knocks the player back, followed by 1 second of safety.
 - **Healing:** touching a checkpoint lamp refills all flames.
 - **Death:** no flames left returns the player to the active lamp. Defeated bosses stay defeated; ordinary enemies return.
@@ -30,10 +30,12 @@ This changes `MVP_SCOPE.md`, which makes combat conditional and excludes bosses.
 ## Bosses
 
 **The Tollkeeper** (Market, R4): the drowned warden, a towering figure in diving armour with a ship's anchor and a lantern caged in its chest.
-- A gate drops behind the player and the auction stairs stay drawn up until it falls.
+- A gate drops behind the player. The auction stairs stay open throughout the encounter, so the
+  player can reach the balcony and complete the market puzzle with the Tollkeeper alive.
 - Anchor slam with shockwaves, anchor throw along the floor (jump it), leap onto the player (run under it).
 - At half health it roars, speeds up, and its blows shake bells from the rafters.
-- 7 hits stagger it. 20 hits defeat it and win the Lantern Dash.
+- Four successful swings reach the stagger threshold. Ten damaging swings defeat it and win the
+  Lantern Dash.
 
 ### The rhythm: read, dodge, punish
 
@@ -44,8 +46,10 @@ The fight is a loop, not a damage race. Each rule below is held by a check in `c
   thrown anchor's is low along the lane (jump it); the leap's is a square at the spot it has
   already committed to, so walking off it works. `marked_zone()` returns that span and is the same
   span the blow actually covers, so the marker cannot lie.
-- **Touching it only hurts while a blow is landing.** A wind-up is a warning, not a punishment:
-  the player is standing against it when one starts, and gets the whole wind-up to read and leave.
+- **Slam and throw damage follow the floor markers.** The slam checks its marked band, then
+  releases visible traveling shockwaves. The throw's marker includes the anchor's 30 px damage
+  radius along its full path to the endpoint fixed during the wind-up. The leap can hurt on contact
+  during flight and landing.
 - **Every attack leaves it winded.** `RECOVER` (1.25 s, 0.9 s enraged) follows every blow. It is
   slumped over the anchor, dimmed, harmless to touch, and open to a slash or a pogo. Recovery is
   longer than a heal, so a clean dodge can be spent on a flame instead of damage.
@@ -53,24 +57,24 @@ The fight is a loop, not a damage race. Each rule below is held by a check in `c
   range, and never the same one three times running.
 - **The turn into the second phase cannot wound.** The roar throws the player clear instead of
   catching them where the fight just taught them to stand.
-- **The arena gives the player somewhere to go.** It was a flat 835 px corridor: the only
-  platform sat 200 px above the top of a jump, so the whole move set was walk left, walk right.
-  It now has a climb on each side — a crate to step onto, a jump-through plank above it, and one
-  high perch in the middle. The planks sit above the slam's reach, so they are a refuge from a
-  ground blow and the height to come down on its head from; the crates do not, so they are a step
-  and not a hiding place.
+- **The arena platforms give the player height.** From the west crate, the west plank leads to the
+  high perch or continues east to the east crate and plank. All five platforms are one-way. The
+  walkable slope connects directly to the balcony and the route to SW2.
 - **A plank is a refuge, not a hiding place.** Fighting from above shakes one bell loose overhead,
   in either phase.
-- **Bells fall from where they hang.** They used to drop at the player's x and ±170 — a 370 px
-  blanket on your head, every heavy blow. They now come down from six fixed posts in the rafters,
-  two at a time, never from neighbouring posts, so there is always a lane to stand in and the
-  hall is something the player learns.
-- **A defeat costs seconds, not a room.** Stepping into the arena makes the gate the place a
-  defeat returns to (`Ids.SPAWN_ARENA`): a 0.6 s walk back, not a trip from the R2 dock. It sets
-  no lamp, so the three planned checkpoints are untouched.
+- **Bells fall from where they hang.** Two bells fall from four fixed rafter positions in the
+  second phase. The two posts are always separated by at least one lane.
+- **The active checkpoint stays selected.** Entering the arena keeps the player's active lamp.
+  Defeat or Reset returns the player to that lamp. Leaving the arena restores the warden's starting
+  position, facing and health, clears hazards and attack history, and reopens the gate.
 
-Measured with a bot that reads the tells, over three fights: 19–40 s, 0–10 hits taken, 7–13
-windows long enough to heal in. The harness lives in the scratchpad, not the repo.
+| One-way platform | World position (x, y) | Size (px) |
+| --- | --- | --- |
+| West crate | (1990, 368) | 70 × 37 |
+| West plank | (2060, 300) | 100 × 14 |
+| High perch | (2030, 214) | 80 × 14 |
+| East crate | (2164, 226) | 64 × 30 |
+| East plank | (2228, 178) | 80 × 14 |
 
 **The Snuffer** (lighthouse top, new room): a soot moth that ate the lighthouse flame.
 - Swoops, slams and drops soot that can be slashed.
@@ -83,21 +87,26 @@ Each stage leaves a playable game, so work can stop after any of them.
 
 1. Health, damage, death and the soot mite, tried in R3. **Built**: two mites in R3; `scripts/state/health.gd`, `scripts/enemies/soot_mite.gd`, `combat_test`. Spikes still send the player straight to the lamp.
 2. Lamp moth and drowned sentry, placed in R1–R4. **Built**: mites in R1–R3, moths in R2–R4, sentries in R3–R4; `scripts/enemies/`. `playable_respawn_test` removes enemies so it checks progression only.
-3. The Tollkeeper. **Built**: east floor of R4, with the read-dodge-punish rhythm above. Adds a checkpoint lamp at the R4 entrance, a fourth beyond the three planned checkpoints.
+3. The Tollkeeper. **Built** on the east floor of R4. The market entrance lamp activates on contact,
+   like the other lamps. The arena trigger leaves the active checkpoint alone.
 4. The lighthouse arena and the Snuffer.
 
 ## Metroidvania feel (built)
 
-- **Hit feel:** a split-second freeze, camera shake and sparks on every hit; a side slash pushes the player back (`scripts/world/juice.gd`).
+- **Hit feel:** a split-second freeze, camera shake and sparks on every hit. Overlapping hits keep
+  time slowed until the last outstanding freeze expires, even while paused. A side slash pushes
+  the player back (`scripts/world/juice.gd`).
 - **Lantern oil:** each wounding slash adds 1 of 9. Hold `,` (gamepad B) while standing still to spend 3 on a flame. Death empties it.
-- **Lantern Dash:** won by beating the Tollkeeper. Press `.` (gamepad LB); one dash per jump. A second traversal ability is outside `MVP_SCOPE.md` and needs approval.
+- **Lantern Dash:** beat the Tollkeeper to unlock one dash per jump on the keyboard period key (`.`).
+  Entering water cancels an active burst and keeps its cooldown. A second traversal ability is
+  outside `MVP_SCOPE.md` and needs approval.
 - **Not built:** paths that need the dash, a map, enemies returning when resting at a lamp.
 
 ## Ownership
 
 `plan.md` assigns attack and health (LT-069) and enemy AI (LT-080) to SOK SANA, and health UI (LT-076) to TEK CHANSETHA. Agree who builds what before coding. Bosses have no task yet.
 
-### Why the warden still takes twenty hits
+### Historical tuning at one wound per swing
 
 The fight felt long, so the obvious lever was to cut its health. Measured across 56 bot fights in
 the 525 px hall, that lever is backwards.
@@ -194,19 +203,17 @@ attempts to change his proportions programmatically (scaling the hood block,
 and cutting rows from the cloak) both wrecked the art and were abandoned;
 changing his shape needs a real redraw, not surgery.
 
-The size came off the scale instead: `AnimatedSprite2D` 1.5 -> 1.25, with the
-body collider following it from 34x76 to 28x66 so the art still sits on the
-collider. A smaller body only ever opens space up, never closes it, so no
-room's traversal tightens; all 12 test scenes still pass.
+The player sprite scale changed from 2.0 to 1.25. The body collider changed from 34 × 76 px to
+28 × 66 px to fit the sprite.
 
 **You had to stand on top of an enemy to hit it.** Measured with
-`scenes/tests/reach_probe.tscn`, which walks an enemy away from the player
-until the side slash stops landing:
+`scenes/tests/reach_probe.tscn` on Godot 4.8, increasing the distance from a stationary mite until
+the side slash stops landing.
 
 | | Before | After |
 |---|---|---|
-| Centre to centre | 116 px | 144 px |
-| Clear air between bodies | 78 px | 109 px |
+| Centre to centre | 116 px | 136 px |
+| Clear air between bodies | 78 px | 101 px |
 | `HookShape` | 79x65 at x=47.5 | 110x76 at x=63 |
 
 The hitbox also drops lower (down to the player's feet) so short enemies like

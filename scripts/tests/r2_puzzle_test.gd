@@ -29,6 +29,21 @@ func _ready() -> void:
 	await _jump(&"player_right", 1130.0)
 	_check(_player.global_position.y > 200.0, "the loft is out of reach from the high walk")
 
+	# [1, 0, 2] — one turn of the rightmost winch — can also be climbed, but it is not the
+	# solution, so the loft door must stay shut for it. The condition is asked directly:
+	# driving the door with real input would transition the room out from under this test.
+	hoists.stops.assign([1, 0, 2])
+	await _frames(5)
+	_check(hoists.stops != hoists.TARGET, "the climbable [1, 0, 2] is not the solved arrangement")
+	await _stand(Vector2(1390, -58))
+	_check(_player.is_on_floor() and room.get_node("R3Zone").overlaps_body(_player),
+			"the player can stand in the R3 doorway without solving the hoist")
+	_check(not room.can_enter_r3(), "but an unsolved hoist keeps the way to R3 shut")
+
+	# Put the pallets back where the room starts them for the rest of the run.
+	hoists.stops.assign([1, 0, 1])
+	await _frames(5)
+
 	await _turn(0)
 	_check(hoists.stops == [2, 1, 1], "the first winch moves hoists one and two")
 	for winch in [0, 1, 1, 2]:

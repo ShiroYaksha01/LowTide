@@ -162,6 +162,9 @@ func take_slash(_attacker: Node2D) -> void:
 	if health <= 0:
 		_die()
 	elif not enraged and health <= MAX_HEALTH / 2:
+		# A leap interrupted here never runs its landing code, so put it back on the floor
+		# before the roar, exactly as the stagger branch below does.
+		position.y = _floor
 		begin(State.ROAR)
 	elif _hits >= HITS_TO_STAGGER and state != State.LEAP:
 		position.y = _floor
@@ -182,9 +185,15 @@ func _behave(delta: float) -> void:
 	_timer = maxf(_timer - delta, 0.0)
 	_move_waves(delta, player)
 	_move_bells(delta, player)
+	# The auction stairs are always open, so the player can climb out mid-fight and go and
+	# solve the market. The warden must not keep attacking, shaking the camera and holding
+	# the screen's health bar while that happens.
+	if state not in [State.SLEEP, State.DYING] and not _in_arena(player):
+		_sleep()
+		return
 	match state:
 		State.SLEEP:
-			if player.position.x > trigger_x and player.position.x < arena_right and player.position.y > _floor - 60.0:
+			if _steps_in(player):
 				_wake()
 		State.INTRO:
 			_face(player)
@@ -237,8 +246,9 @@ func _behave(delta: float) -> void:
 
 func _wake() -> void:
 	begin(State.INTRO)
-	# From here on a defeat returns the player to the gate, not to the far side of the level.
-	WorldState.set_checkpoint(Ids.R4, Ids.SPAWN_ARENA)
+	# The active checkpoint lamp is NOT touched here. Overwriting it meant a player who
+	# walked into the arena, left, took the ferry to R2 and pressed Reset respawned back in
+	# R4, which breaks the recovery contract in LT-018 and LT-052.
 	_gate.get_child(0).set_deferred(&"disabled", false)
 	_gate.show()
 	var fall := create_tween()
@@ -259,7 +269,12 @@ func _choose(player: CharacterBody2D) -> void:
 		if gap >= attack["near"] and gap <= attack["far"] and not (index == _last_attack and _repeats >= 2):
 			open.append(index)
 	if open.is_empty():
-		open.append(0 if gap < 300.0 else 1)
+		# Close in, Slam is the only attack in range, so this branch used to hand back the
+		# very attack the repetition limit had just refused. Offer the other one instead.
+		var fallback := 0 if gap < 300.0 else 1
+		if fallback == _last_attack and _repeats >= 2:
+			fallback = 1 if fallback == 0 else 0
+		open.append(fallback)
 	var pick: int = open[randi() % open.size()]
 	_repeats = _repeats + 1 if pick == _last_attack else 1
 	_last_attack = pick
@@ -548,3 +563,35 @@ func _draw() -> void:
 		draw_colored_polygon(PackedVector2Array([at + Vector2(-9, -26), at + Vector2(9, -26), at + Vector2(13, -6),
 				at + Vector2(20, 0), at + Vector2(-20, 0), at + Vector2(-13, -6)]), Color("#a3855a"))
 		draw_circle(at + Vector2(0.0, 3.0), 4.0, Color("#4b626c"))
+
+
+## Stepping onto the east floor is what starts the fight.
+func _steps_in(player: CharacterBody2D) -> bool:
+	return player.position.x > trigger_x and player.position.x < arena_right \
+			and player.position.y > _floor - 60.0
+
+
+## Whether the player is still in the hall. Horizontal only: the arena has crates, planks and
+## a high perch that the fight is meant to be fought from, and an earlier version of this
+## check used height as well, which put the warden to sleep whenever the player climbed.
+func _in_arena(player: CharacterBody2D) -> bool:
+	return player.position.x > arena_left - 90.0 and player.position.x < arena_right + 90.0
+
+
+## Puts the encounter back as it was found, so leaving and returning starts a clean fight
+## rather than one the player has already chipped away at from outside.
+func _sleep() -> void:
+	state = State.SLEEP
+	health = MAX_HEALTH
+	enraged = false
+	_hits = 0
+	_repeats = 0
+	_last_attack = -1
+	position.y = _floor
+	waves.clear()
+	bells.clear()
+	_hud.hide()
+	_card.hide()
+	_gate.get_child(0).set_deferred(&"disabled", true)
+	_gate.hide()
+	_bar.queue_redraw()

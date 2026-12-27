@@ -58,6 +58,10 @@ func _run() -> void:
 			"walking into the real CP1 lamp activates it")
 	WorldState.set_flag(Ids.R3_HANDLE_COLLECTED)
 	WorldState.gain_ability(Ids.DIVING_BELL)
+	# The loft door now asks the hoist flag rather than trusting that the player reached the
+	# doorway, so the route tests have to seed it like the other prerequisites above. This
+	# suite checks routes, not puzzles; r2_puzzle_test is what proves the gate itself.
+	WorldState.set_flag(Ids.R2_HOIST_SOLVED)
 
 	WorldState.tide = GameTypes.Tide.HIGH
 	await _tap_key(KEY_R)

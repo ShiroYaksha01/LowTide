@@ -82,9 +82,17 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not player.is_on_floor() or not event.is_action_pressed(&\"player_interact\"):
 		return
 	if $R3Zone.overlaps_body(player):
-		RoomTransitions.go_to(Ids.R3, Ids.SPAWN_FROM_R2)
+		if can_enter_r3():
+			RoomTransitions.go_to(Ids.R3, Ids.SPAWN_FROM_R2)
 	elif player.position.distance_to($Spawns/from_r1.position) < 52:
 		RoomTransitions.go_to(Ids.R1, Ids.SPAWN_FROM_R2)
+
+## The hoist is what the loft door is for. Not every climbable arrangement of the pallets is
+## the solved one — [1, 0, 2] can be climbed too — so the way to R3 asks the flag rather than
+## trusting that standing in the loft means the puzzle was finished.
+func can_enter_r3() -> bool:
+	return WorldState.has_flag(Ids.R2_HOIST_SOLVED)
+
 
 func on_chest_opened() -> void:
 	hub_chest_opened = true

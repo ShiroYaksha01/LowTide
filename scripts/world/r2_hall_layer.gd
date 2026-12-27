@@ -14,7 +14,10 @@ const LANTERN := preload("res://sprite/rooms/lantern_lit.png")
 ## Optional moored boat that rides the swell.
 @export var boat: Node2D
 
-var _boat_rest := 0.0
+## The last bob applied to the boat. Kept so the swell can be added to whatever height the
+## room's own tide code last gave the boat, instead of to a rest position cached at startup
+## which went stale the moment the tide moved.
+var _boat_bob := 0.0
 
 
 func _ready() -> void:
@@ -22,14 +25,14 @@ func _ready() -> void:
 	if not Engine.is_editor_hint() and layer == Layer.ROOM:
 		# The backdrop's own window shows the lighthouse.
 		(get_parent().get_node(^"ViewpointOpening") as CanvasItem).hide()
-	if boat:
-		_boat_rest = boat.position.y
 
 
 func _process(delta: float) -> void:
 	super._process(delta)
 	if boat and not Engine.is_editor_hint():
-		boat.position.y = _boat_rest + snappedf(sin(_time * 1.6) * 3.0, 1.0)
+		var base := boat.position.y - _boat_bob
+		_boat_bob = snappedf(sin(_time * 1.6) * 3.0, 1.0)
+		boat.position.y = base + _boat_bob
 
 
 func _light_spots() -> Array[Array]:
@@ -58,7 +61,17 @@ func _draw_room() -> void:
 ## The flooded channel the ferry crosses.
 func _draw_water() -> void:
 	var drift := floorf(fposmod(_time * 8.0, 64.0)) * PIXEL
-	_tile(WATER, Rect2(-328.0 - drift, 750.0, 2176.0, 100.0))
+	# The surface is read from the room's own Water node, which its tide code moves between
+	# 750 at Low and 720 at High. Drawing at a fixed 750 left the painted surface behind the
+	# real one for the whole of High Tide. The bed stays put, so the channel just gets deeper.
+	var surface := _surface_y()
+	_tile(WATER, Rect2(-328.0 - drift, surface, 2176.0, 850.0 - surface))
+
+
+## Where the channel's surface is right now, in room coordinates.
+func _surface_y() -> float:
+	var water := get_parent().get_node(^"Water") as Node2D
+	return water.position.y
 
 
 ## A timber jetty on posts, with a broken rail.

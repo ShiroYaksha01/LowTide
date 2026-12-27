@@ -39,11 +39,17 @@ func _ready() -> void:
 func _try(player: CharacterBody2D, sentry: Area2D, floor_y: float, gap: float) -> bool:
 	sentry.health = 99
 	var before: int = sentry.health
-	sentry.global_position = Vector2(player.global_position.x + gap, floor_y)
+	# Turn the player to face right FIRST. Placing the target before this walked the player
+	# roughly 8 px of the gap closed before the swing, so the reach this probe reported was
+	# that much longer than the slash actually is.
 	player.velocity = Vector2.ZERO
 	Input.action_press(&"player_right")
 	await _frames(2)
 	Input.action_release(&"player_right")
+	player.velocity = Vector2.ZERO
+	await _frames(1)
+	sentry.global_position = Vector2(player.global_position.x + gap, floor_y)
+	await _frames(1)
 	var event := InputEventAction.new()
 	event.action = &"player_hook"
 	event.pressed = true

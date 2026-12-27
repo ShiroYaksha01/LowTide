@@ -300,23 +300,26 @@ def save(path, width, height, pixels):
 SHEETS = {"soot_mite": (mite, 32, 24, 4), "lamp_moth": (moth, 48, 40, 4),
           "drowned_sentry": (sentry, 72, 56, 7), "tollkeeper": (warden, 192, 144, 12), "tollkeeper_anchor": (thrown, 64, 64, 1)}
 
-preview, preview_w, preview_y = {}, 0, 0
-for name, (draw, w, h, count) in SHEETS.items():
-    sheet = {}
-    for f in range(count):
-        canvas = Canvas(w, h)
-        draw(canvas, f)
-        for (x, y), colour in canvas.px.items():
-            sheet[(x + f * w, y)] = colour
-    save("sprite/enemies/%s.png" % name, w * count, h, sheet)
-    for (x, y), colour in sheet.items():
-        preview[(x, y + preview_y)] = colour
-    preview_w, preview_y = max(preview_w, w * count), preview_y + h + 4
+# Guarded so make_room_art.py can run_path() this file for its drawing helpers
+# without rewriting every enemy sheet as a side effect.
+if __name__ == "__main__":
+    preview, preview_w, preview_y = {}, 0, 0
+    for name, (draw, w, h, count) in SHEETS.items():
+        sheet = {}
+        for f in range(count):
+            canvas = Canvas(w, h)
+            draw(canvas, f)
+            for (x, y), colour in canvas.px.items():
+                sheet[(x + f * w, y)] = colour
+        save("sprite/enemies/%s.png" % name, w * count, h, sheet)
+        for (x, y), colour in sheet.items():
+            preview[(x, y + preview_y)] = colour
+        preview_w, preview_y = max(preview_w, w * count), preview_y + h + 4
 
-if len(sys.argv) > 1:
-    big = {}
-    scale = 3
-    for x in range(preview_w * scale):
-        for y in range(preview_y * scale):
-            big[(x, y)] = preview.get((x // scale, y // scale), (40, 66, 90, 255))
-    save(sys.argv[1], preview_w * scale, preview_y * scale, big)
+    if len(sys.argv) > 1:
+        big = {}
+        scale = 3
+        for x in range(preview_w * scale):
+            for y in range(preview_y * scale):
+                big[(x, y)] = preview.get((x // scale, y // scale), (40, 66, 90, 255))
+        save(sys.argv[1], preview_w * scale, preview_y * scale, big)

@@ -84,6 +84,7 @@ func _ready() -> void:
 	await _test_boss()
 	await _test_fight_rhythm()
 	await _test_arena()
+	await _test_arena_checkpoint()
 	await _test_oil_and_dash()
 	await _test_rooms()
 	print("Combat tests: %d checks, %d failed" % [_checks, _failures])
@@ -349,10 +350,13 @@ func _test_fight_rhythm() -> void:
 
 	player.position = Vector2(boss.trigger_x + 20.0, 405.0)
 	await _frames(5)
-	_check(WorldState.checkpoint_room == Ids.R4 and WorldState.checkpoint_spawn == Ids.SPAWN_ARENA,
-			"stepping in makes the gate the place a defeat returns to")
+	# The arena spawn still exists and still sits by the gate, but stepping in no longer
+	# makes it the active checkpoint: that would overwrite the lamp the player actually lit
+	# and send a Reset in R2 back to R4 (LT-018, LT-052).
+	_check(WorldState.checkpoint_room != Ids.R4 or WorldState.checkpoint_spawn != Ids.SPAWN_ARENA,
+			"stepping in does not steal the active checkpoint")
 	var gate: Node2D = room.find_spawn(Ids.SPAWN_ARENA)
-	_check(absf(gate.position.x - boss.arena_left) < 200.0, "and that place is beside the arena")
+	_check(absf(gate.position.x - boss.arena_left) < 200.0, "the arena spawn is still beside the arena")
 	await _wait_for(boss, boss.State.IDLE)
 
 	# Each wind-up names the ground its blow will cover.
@@ -538,3 +542,30 @@ func _test_oil_and_dash() -> void:
 	await _hold(&"player_dash", 3)
 	await _frames(25)
 	_check(player.position.x - from > 90.0, "the dash carries the player forward")
+
+
+## LT-018 / LT-052: walking into the warden's hall must not move the player's checkpoint.
+## It used to: _wake() wrote R4/arena over the active lamp, so a player who stepped in, left
+## by the auction stairs, took the ferry to R2 and pressed Reset woke up back in R4.
+func _test_arena_checkpoint() -> void:
+	var room := await _load_market(Vector2(1700.0, 405.0))
+	var boss: Area2D = room.get_node("Tollkeeper")
+	var player: CharacterBody2D = room.player
+	WorldState.set_checkpoint(Ids.R2, Ids.SPAWN_FROM_R4)
+	var before_room: StringName = WorldState.checkpoint_room
+	var before_spawn: StringName = WorldState.checkpoint_spawn
+
+	# Step into the hall so the fight starts for real.
+	player.position = Vector2(boss.trigger_x + 20.0, 405.0)
+	await _frames(10)
+	_check(boss.state != boss.State.SLEEP, "stepping in wakes the warden")
+	_check(WorldState.checkpoint_room == before_room and WorldState.checkpoint_spawn == before_spawn,
+			"entering the arena leaves the active checkpoint alone")
+
+	# Climb back out the way the auction stairs now allow.
+	player.position = Vector2(boss.arena_left - 260.0, 405.0)
+	await _frames(20)
+	_check(boss.state == boss.State.SLEEP, "leaving the hall puts the warden back to sleep")
+	_check(boss.health == boss.MAX_HEALTH, "and the fight resets rather than staying half-fought")
+	_check(WorldState.checkpoint_room == before_room,
+			"the checkpoint is still the lamp the player actually lit")

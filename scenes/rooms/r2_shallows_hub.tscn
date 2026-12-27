@@ -81,6 +81,8 @@ func _ready() -> void:
 	WorldState.state_reset.connect(refresh_gate)
 	WorldState.state_reset.connect(_refresh_r3_prompt)
 	WorldState.flag_changed.connect(_on_flag_changed)
+	WorldState.state_reset.connect(_refresh_dock)
+	_refresh_dock()
 	refresh_gate()
 	_refresh_r3_prompt()
 
@@ -92,6 +94,15 @@ func _unhandled_input(event: InputEvent) -> void:
 			RoomTransitions.go_to(Ids.R3, Ids.SPAWN_FROM_R2)
 	elif player.position.distance_to($Spawns/from_r1.position) < 52:
 		RoomTransitions.go_to(Ids.R1, Ids.SPAWN_FROM_R2)
+	elif player.position.distance_to($Spawns/from_r4.position) < 58 and Rules.are_r4_locks_open():
+		RoomTransitions.go_to(Ids.R4, Ids.SPAWN_FROM_R2)
+
+func _physics_process(_delta: float) -> void:
+	$BoatRoute.visible = player.is_on_floor() and player.position.distance_to($Spawns/from_r4.position) < 58
+
+
+func _refresh_dock() -> void:
+	$BoatRoute.prompt_text = \"{interact} Ferry to R4\" if Rules.are_r4_locks_open() else \"R4 ferry · Locked\"
 
 ## The hoist is what the loft door is for. Not every climbable arrangement of the pallets is
 ## the solved one — [1, 0, 2] can be climbed too — so the way to R3 asks the flag rather than
@@ -101,7 +112,9 @@ func can_enter_r3() -> bool:
 
 
 func _on_flag_changed(flag: StringName, _value: bool) -> void:
-	if flag == Ids.R2_HOIST_SOLVED:
+	if flag == Ids.R4_SWITCH_LOW or flag == Ids.R4_SWITCH_HIGH:
+		_refresh_dock()
+	elif flag == Ids.R2_HOIST_SOLVED:
 		_refresh_r3_prompt()
 
 
@@ -123,7 +136,6 @@ func refresh_gate() -> void:
 	var high := WorldState.tide == GameTypes.Tide.HIGH
 	$TideAnchorMarker.prompt = \"Lower tide\" if high else \"Raise tide\"
 	# The dock stays dry. Move the skiff with the surface below it.
-	$Geometry/BoatRoute.visible = not high
 	$Water.position.y = 720 if high else 750
 	$Water.scale.y = 84.0 / 54.0 if high else 1.0
 	$Boat.position.y = $Water.position.y + 24
@@ -486,7 +498,7 @@ default_color = Color(0.176, 0.259, 0.275, 1.0)
 
 [node name="Boat" type="Polygon2D" parent="."]
 z_index = -2
-position = Vector2(104, 774)
+position = Vector2(1162, 774)
 color = Color(0.62, 0.49, 0.34, 1)
 polygon = PackedVector2Array(-65, -4, 65, -4, 53, 14, -53, 14)
 
@@ -503,15 +515,22 @@ default_color = Color(0.329, 0.263, 0.224, 1.0)
 [node name="Geometry" type="Node2D" parent="."]
 visible = false
 
-[node name="BoatRoute" type="Label" parent="Geometry"]
-offset_left = 34.0
-offset_top = 719.0
-offset_right = 188.0
+[node name="BoatRoute" type="RichTextLabel" parent="."]
+z_index = 3
+offset_left = 1072.0
+offset_top = 578.0
+offset_right = 1252.0
+mouse_filter = 2
+fit_content = true
+scroll_active = false
+autowrap_mode = 0
+theme_override_constants/outline_size = 5
 theme_override_colors/font_color = Color(1.0, 0.863, 0.596, 1.0)
 theme_override_font_sizes/font_size = 14
 theme_override_styles/normal = ExtResource("wayfinding_card")
-text = "Boat from R4"
 horizontal_alignment = 1
+script = ExtResource("input_hint")
+prompt_text = "R4 ferry · Locked"
 
 [node name="LowerFloor" parent="Geometry" instance=ExtResource("1_platform")]
 position = Vector2(10, 700)

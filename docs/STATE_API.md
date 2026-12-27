@@ -101,6 +101,7 @@ Add new IDs to `ids.gd` and this table in the same pull request.
 | `R3_LEVER_RELEASED` | `r3.release_lever.released` | R3 release lever |
 | `R4_SWITCH_LOW` | `r4.switch_low.activated` | R4 SW1, at Low Tide |
 | `R4_SWITCH_HIGH` | `r4.switch_high.activated` | R4 SW2, at High Tide |
+| `R5_VAULT_OPENED` | `r5.vault.opened` | Opening the archive chest lights the vault socket and extends the return bridge. Both restore on revisit. |
 | `R4_TOLLKEEPER_DEFEATED` | `r4.tollkeeper.defeated` | R4 boss beaten, its toll bar gone, proposed ([COMBAT_DESIGN.md](COMBAT_DESIGN.md)) |
 | `R7_SWITCH_A` | `r7.switch_a.activated` | R7 SW1, Low Tide route |
 | `R7_SWITCH_B` | `r7.switch_b.activated` | R7 SW2, High Tide platforming |

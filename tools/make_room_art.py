@@ -1,4 +1,4 @@
-"""Draws the pixel art of the four rooms in sprite/rooms/. Run from the project root:
+"""Draws the castle room pixel art in sprite/rooms/. Run from the project root:
 python tools/make_room_art.py
 
 Every room uses the same pieces in its own colours. The walls stay dim, so that everything
@@ -325,6 +325,48 @@ def market():
     return c
 
 
+def archive():
+    """The lower stacks: dry reading galleries above a drowned catalogue."""
+    r = Room("cellar", -160, -160, 2512, 848, 57)
+    for x, top, bottom in ((420, -38, 312), (1190, -86, 220), (1810, -20, 410)):
+        r.window(x, top, bottom, 62, moon=x == 1190)
+    for x in (42, 548, 1028, 1360, 1640, 1940, 2300):
+        r.pillar(x, 726, -72)
+    for x in (330, 1110, 1872, 2224):
+        r.banner(x, -26, TEAL_CLOTH, 42)
+    # Books are grouped by shelf bay. Gaps, leaning spines and submerged
+    # brass catalogue plates keep the stacks legible through the water.
+    for left, floor, rows in ((215, 365, 4), (570, 462, 3),
+                              (1028, 462, 5), (1210, 722, 5), (1524, 722, 4),
+                              (1770, 461, 3), (2190, 398, 4)):
+        x, y = r.x(left), r.y(floor)
+        width = 63
+        fill(r.c, box(x, y - rows * 19, width, rows * 19), (16, 26, 32))
+        for side in (x, x + width - 3):
+            fill(r.c, box(side, y - rows * 19, 3, rows * 19), WOOD[1])
+        for row in range(rows):
+            base = y - row * 19 - 3
+            fill(r.c, box(x - 2, base, width + 4, 3), WOOD[1])
+            fill(r.c, box(x + 25, base, 9, 2), BRASS[1])
+            for i in range(10):
+                if r.rng.random() < 0.18:
+                    continue
+                spine = x + 4 + i * 5
+                h = r.rng.randint(9, 15)
+                tone = r.rng.choice(((87, 57, 49), (53, 76, 73), (90, 76, 55), (49, 61, 78)))
+                fill(r.c, box(spine, base - h, 4, h), tone)
+                fill(r.c, box(spine, base - h + 2, 3, 1), BRASS[1])
+        fill(r.c, box(x - 2, y - rows * 19, width + 4, 3), WOOD[2])
+    for x, y in ((250, 110), (607, 182), (1060, 182), (1938, 208), (2296, 208)):
+        r.lamp(x, y)
+    # Salt residue just above the old waterline in the lower stacks.
+    for _ in range(95):
+        x = r.rng.randrange(r.x(1184), r.x(1760))
+        y = r.y(513) + r.rng.randrange(-2, 3)
+        fill(r.c, box(x, y, r.rng.randrange(2, 8), 1), (59, 82, 80))
+    return r.c
+
+
 def stone_tiles(name, t):
     """The body of a stone block, and the lit edge that marks where feet can go."""
     body = Canvas(32, 32)
@@ -420,6 +462,7 @@ pieces = {
     "ferry": ferry(),
     "workshop": workshop(),
     "market": market(),
+    "archive": archive(),
     "plank": tile(44, 10, WOOD, (214, 170, 116), (0, 22)),
     "pier": tile(30, 22, THEMES["market"]["stone"], THEMES["market"]["edge"], (0, 15)),
     "water": water(),

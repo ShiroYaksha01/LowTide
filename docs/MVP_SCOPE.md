@@ -3,7 +3,7 @@
 **Task:** LT-002, Define MVP scope and explicit exclusions  
 **Project:** LowTide · YAG V3 · IT Project Management (I5, 2026–2027 Semester 1)  
 **Owner:** TEK CHANSETHA, Project Manager + Game Systems Developer  
-**Revision:** v0.2, 2026-11-25 (aligned with proposed plan v0.11)  
+**Revision:** v0.3, 2026-12-27 (Sprint 2 PM decision)
 **Scheduled review:** 2026-11-27; scope/re-estimation gate 2026-12-04  
 **Status:** Revised proposal, pending team and instructor review; LT-002 remains open in the repository checklist  
 **Planning reference:** [plan.md](../plan.md) · **Dependency:** LT-001
@@ -28,7 +28,7 @@ The M01–M12 identifiers are preserved from the initial scope document. M09 is 
 | M06 | Required: room transitions and return paths | Correct door/spawn behavior; opened routes persist for the current session | Sopheakanha / Toek | LT-018, LT-029, LT-040, LT-051, LT-071 |
 | M07 | Required: Diving Bell | Ability pickup unlocks deep-water traversal and a safe return | Sana / Sopheakanha | LT-048, LT-049, LT-059, LT-062, LT-071 |
 | M08 | Required: checkpoint recovery | Approved checkpoint count works; hazards and a player-accessible reset restore the last active checkpoint without debug controls or combat | Sopheakanha / Sana | LT-039, LT-042, LT-062; LT-069 conditional |
-| M09 | Conditional: basic combat and one enemy | If approved, player can attack, take damage and defeat a simple enemy | Sana | LT-069, LT-080 |
+| M09 | Optional combat (see §5) | Players can fight, heal and recover after defeat. The required route remains playable without defeating enemies or unlocking Dash. | Sana | LT-069, LT-080 |
 | M10 | Required: essential feedback; health/polish conditional | Visible tide, interaction, gate and checkpoint states; readable hazards and necessary audiovisual cues | Tek / Nakry / Sana | LT-033, LT-044, LT-055, LT-066, LT-087, LT-097; LT-076 conditional |
 | M11 | Required: ending | Approved final mechanism or completion trigger ends the game clearly and only once | Tek / Toek | LT-072, LT-074, LT-082, LT-084 |
 | M12 | Required: tested PC delivery | Windows build launches; required route passes; controls, credits and test evidence provided | All workstreams | LT-085, LT-091, LT-095, LT-098, LT-099 |
@@ -67,12 +67,24 @@ These are provisional scenarios from [scope-alternatives.md](scope-alternatives.
 
 ## 5. Conditional and excluded features
 
+### Sprint 2 combat decision
+
+**2026-12-27 · TEK CHANSETHA, project manager · [PR #74](https://github.com/ShiroYaksha01/LowTide/pull/74)**
+
+The PM approved retaining the existing optional combat in the seven-room build, including the enemies, health, healing, Shade recovery, R4 Tollkeeper and its Lantern Dash reward. This keeps the encounter available while protecting the puzzle route. The Diving Bell remains the only ability required for progression. No required puzzle, shortcut, checkpoint or ending may depend on winning a fight or using Dash.
+
+The developer may independently refine the encounter in a separate change. No further boss work is required for this promotion. Additional bosses, including the proposed Snuffer, and new abilities require separate review. Team agreement and any required instructor approval remain unconfirmed. This decision leaves the planned dates, estimates and task completion states unchanged.
+
+Verify M07–M10 with [Market progression](../scenes/tests/market_progression_test.tscn), [checkpoint recovery](../scenes/tests/checkpoint_route_test.tscn) and [combat](../scenes/tests/combat_test.tscn). See [combat design](COMBAT_DESIGN.md) for the mechanics and LT-069/076/080 ownership.
+
+### Remaining boundaries
+
 Conditional work may begin only after capacity and core progression are protected: LT-021, LT-022, LT-043, LT-054, LT-065, LT-069, LT-076, LT-080, LT-086. Minimum functional cues remain required even if expanded style, sound specifications or decorative polish are deferred.
 
 | Exclusion | Boundary |
 |---|---|
-| Boss fight | No boss encounter or boss AI |
-| Second traversal ability | Diving Bell is the single required collectible traversal ability |
+| Mandatory or additional boss fights | Only the optional R4 Tollkeeper is covered by the PM decision |
+| Second required traversal ability | Lantern Dash is optional. Only the Diving Bell can gate required traversal. |
 | Realistic water simulation | Discrete tide states and prescribed object behavior, not fluid physics |
 | Disk save/load | No save slots, disk serialization or cross-session persistence |
 | Multiplayer/online play | Local single-player only |
@@ -142,3 +154,4 @@ Completion is documentation and review of scope, not implementation of the liste
 |---|---|---|
 | 2026-11-21 | Draft v0.1 | Original seven-room scope and exclusions from proposed plan v0.5 |
 | 2026-11-25 | Draft v0.2 | Align with v0.11 ownership, conditional combat/polish, hazard/reset recovery, alternatives and provisional gates; approval remains pending |
+| 2026-12-27 | Draft v0.3 | Record the PM decision on existing optional combat, the Tollkeeper and Lantern Dash in §5. The wider scope review remains open. |

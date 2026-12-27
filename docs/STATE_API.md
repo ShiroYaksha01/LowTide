@@ -22,7 +22,7 @@
 | `has_flag(flag) -> bool` | Is the flag set? | Anyone |
 | `set_flag(flag, value := true)` | Sets or clears a flag | Interactables, puzzle logic |
 | `has_ability(ability) -> bool` | Is the ability owned? | Anyone |
-| `gain_ability(ability)` | Grants an ability | Ability pickup |
+| `gain_ability(ability)` | Grants an ability | Diving Bell pedestal or Tollkeeper defeat |
 | `checkpoint_room`, `checkpoint_spawn` | Active respawn point | Read only |
 | `set_checkpoint(room_id, spawn_id)` | Changes the respawn point | Checkpoints |
 | `new_game()` | Restores initial values: no progress, R1 start, Low Tide | Game start or restart |
@@ -49,17 +49,20 @@ Nothing in this table is stored. Call the rule instead of repeating its conditio
 
 | Rule | True when | Re-check on | Used by |
 |---|---|---|---|
-| `Rules.are_r4_locks_open()` | Both R4 switches set | `flag_changed` | R4–R5 gate and R2–R4 shortcut, both directions |
+| `Rules.are_r4_locks_open()` | Both R4 switches set | `flag_changed`, `state_reset` | Both ferry departures and the Market guide |
 | `Rules.can_depart_r2_to_r6()` | Diving Bell owned **and** tide is High | `ability_gained`, `tide_changed` | R2 exit to R6 only |
 | `Rules.is_engine_ready()` | All three R7 switches set | `flag_changed` | Engine appearance |
 | `Rules.can_trigger_ending()` | Engine ready and ending not yet triggered | `flag_changed` | Engine interaction |
 
+- [LT-061](LT-061.md) defines `Rules.R4_LOCKS` as the ordered flag IDs for SW1 and SW2. The Floodgate receives this list as `required_flags` before entering the tree. Both docks use the same list to decide which flag changes refresh their prompts. There is no separate shortcut flag.
 - Departure conditions are checked in the source room, before the destination spawn's tide is applied.
 - The return from R6 to R2 has no condition.
 
 ## 5. Using it
 
-Read the current state in `_ready()`, then listen. Connect **methods**, so Godot disconnects them when the node is freed. Example for the R2 passage, which depends on two kinds of change:
+Read the current state in `_ready()`, then listen. Connect **methods**, so Godot disconnects them when the node is freed.
+
+Every room is rebuilt from its scene file on each visit, so anything a player has opened, collected or solved must be a `WorldState` flag or ability, read back in `_ready()` (LT-051). Do not keep progress in a node variable, a room script variable or a `static var`: the first resets on revisit, and the last survives `new_game()` unless every caller remembers to clear it. Connect `state_reset` as well as `flag_changed`, because `new_game()` clears flags without emitting `flag_changed`. Example for the R2 passage, which depends on two kinds of change:
 
 ```gdscript
 func _ready() -> void:
@@ -96,17 +99,26 @@ Add new IDs to `ids.gd` and this table in the same pull request.
 | Constant | Value | Set by |
 |---|---|---|
 | `DIVING_BELL` | `diving_bell` | R5 pedestal |
+| `LANTERN_DASH` | `lantern_dash` | Optional reward for defeating the R4 Tollkeeper |
 | `R3_LEVER_RELEASED` | `r3.release_lever.released` | R3 release lever |
 | `R4_SWITCH_LOW` | `r4.switch_low.activated` | R4 SW1, at Low Tide |
 | `R4_SWITCH_HIGH` | `r4.switch_high.activated` | R4 SW2, at High Tide |
+| `R5_VAULT_OPENED` | `r5.vault.opened` | Opening the archive chest lights the vault socket and extends the return bridge. Both restore on revisit. |
+| `R4_TOLLKEEPER_DEFEATED` | `r4.tollkeeper.defeated` | [Tollkeeper defeat](COMBAT_DESIGN.md) removes the encounter for the session. Both R4 routes depend only on the switches. |
 | `R7_SWITCH_A` | `r7.switch_a.activated` | R7 SW1, Low Tide route |
 | `R7_SWITCH_B` | `r7.switch_b.activated` | R7 SW2, High Tide platforming |
 | `R7_SWITCH_C` | `r7.switch_c.activated` | R7 SW3, Diving Bell route |
 | `ENDING_TRIGGERED` | `game.ending.triggered` | Engine completion interaction |
+| `R1_LAMP_STAIR`, `R1_LAMP_LEDGE` | `r1.lamp.stair`, `r1.lamp.ledge` | R1 stair lamps; both open the exit door, proposed ([STORY.md](STORY.md)) |
+| `R2_HOIST_SOLVED` | `r2.hoist.solved` | R2 cargo hoists left as a stair to the loft, proposed ([STORY.md](STORY.md)) |
+| `R2_CHEST_OPENED` | `r2.chest.opened` | R2 hub chest, optional (LT-051) |
+| `R1_PAGE` to `R7_PAGE` | `r1.page.found` to `r7.page.found` | Keeper's pages, optional and proposed ([PAGES_AND_FINALE.md](PAGES_AND_FINALE.md)) |
 
 The LT-020 workshop uses `Ids.R3_HANDLE_COLLECTED` for the opened maintenance chest and `Ids.R3_HANDLE_INSTALLED` for the repaired socket. The movable box resets on room entry.
 
 Rooms are `r1`–`r7`. Checkpoints use spawn `checkpoint`: R1 start, then CP1 in R2, CP2 in R5 and CP3 in R6. Door spawns are `from_<room>`.
+
+The R4 `arena` marker locates the encounter. The Market has no `checkpoint` spawn and never changes the active lamp.
 
 ## 7. Arrival tides (reference for LT-018)
 

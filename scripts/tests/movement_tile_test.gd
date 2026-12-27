@@ -256,7 +256,7 @@ func _run_all_tests() -> void:
 		if p5.is_on_ceiling():
 			hit_ceiling = true
 	var ceiling_bottom := floor_y - 96.0
-	var player_top_min := min_y5 - 76.0
+	var player_top_min := min_y5 - _body_box(p5).y
 	_assert_true(hit_ceiling and player_top_min >= ceiling_bottom - 1.5 and p5.is_on_floor(), "Test 5: Ceiling bump stopped cleanly without clipping (min_top=%.1f, ceiling=%.1f)" % [player_top_min, ceiling_bottom])
 	root5.queue_free()
 	await _wait_physics(2)
@@ -277,7 +277,7 @@ func _run_all_tests() -> void:
 	var hit_wall := p6.is_on_wall()
 	_set_action(&"player_right", false)
 	var wall_left := float(6 * TILE_SIZE)
-	var player_right_edge := p6.position.x + 17.0
+	var player_right_edge := p6.position.x + _body_box(p6).x * 0.5
 	_assert_true(hit_wall and player_right_edge <= wall_left + 1.5, "Test 6: Wall collision stopped cleanly (right_edge=%.1f, wall=%.1f)" % [player_right_edge, wall_left])
 	root6.queue_free()
 	await _wait_physics(2)
@@ -405,3 +405,11 @@ func _run_all_tests() -> void:
 
 	if get_tree().current_scene == self:
 		get_tree().quit(0 if _failures.is_empty() else 1)
+
+
+## The body box is read from the player scene instead of hard-coded, so a collider
+## resize cannot silently invalidate these edge assertions. It did once: the box
+## went 34x76 -> 28x66 and these two tests failed on stale numbers.
+func _body_box(node: Node) -> Vector2:
+	var shape := node.get_node(^"BodyShape") as CollisionShape2D
+	return (shape.shape as RectangleShape2D).size

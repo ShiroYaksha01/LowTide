@@ -25,9 +25,11 @@ default_color = Color(0.878, 0.408, 0.329, 1)
 closed = true
 
 [node name="Status" type="Label" parent="."]
-offset_left = -56.0
+offset_left = 0.0
 offset_top = -152.0
-offset_right = 56.0
+offset_right = 0.0
+offset_bottom = -152.0
+grow_horizontal = 2
 mouse_filter = 2
 theme_override_font_sizes/font_size = 13
 text = "Locked Gate"

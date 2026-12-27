@@ -34,6 +34,8 @@ func _set_action(action: StringName, pressed: bool) -> void:
 
 func _run_all_tests() -> void:
 	print("=== LT-048 Deep-Water Movement Verification ===")
+	WorldState.new_game()
+	WorldState.gain_ability(Ids.DIVING_BELL)
 	await _wait_physics(6)
 
 	# 1. Starts dry on left deck
@@ -69,8 +71,9 @@ func _run_all_tests() -> void:
 	_set_action(&"player_right", false)
 	_set_action(&"player_down", false)
 	_assert_true(_player.position.x > x0 + 25.0 and _player.position.y > y0 + 25.0, "Test 3a: Diagonal swim moved right and down (dx=%.1f, dy=%.1f)" % [_player.position.x - x0, _player.position.y - y0])
-	_assert_true(diagonal.is_equal_approx(Vector2.ONE.normalized() * _player.swim_speed),
-			"Diagonal swim reached normalized speed (%.1f)" % diagonal.length())
+	var expected_diagonal: Vector2 = Vector2.ONE.normalized() * _player.swim_speed * _player.diving_bell_swim_multiplier
+	_assert_true(diagonal.is_equal_approx(expected_diagonal),
+			"Diagonal swim reached normalized Bell-equipped speed (%.1f)" % diagonal.length())
 
 	# Release input -> drag brings velocity smoothly to zero
 	await _wait_physics(30)
@@ -93,7 +96,7 @@ func _run_all_tests() -> void:
 	_set_action(&"player_up", true)
 	await _wait_physics(30)
 	var hit_ceil: bool = _player.is_on_ceiling()
-	var top_edge: float = _player.position.y - 76.0
+	var top_edge: float = _player.position.y - _body_box(_player).y
 	_set_action(&"player_up", false)
 	_assert_true(hit_ceil and top_edge >= 398.5, "Test 4a: Submerged ceiling stopped upward swim cleanly (top=%.1f, ceiling=400.0)" % top_edge)
 
@@ -103,7 +106,7 @@ func _run_all_tests() -> void:
 	_set_action(&"player_right", true)
 	await _wait_physics(30)
 	var hit_wall: bool = _player.is_on_wall()
-	var right_edge: float = _player.position.x + 17.0
+	var right_edge: float = _player.position.x + _body_box(_player).x * 0.5
 	_set_action(&"player_right", false)
 	_assert_true(hit_wall and right_edge <= 761.5, "Test 4b: Submerged wall stopped horizontal swim cleanly (right=%.1f, wall=760.0)" % right_edge)
 
@@ -125,6 +128,8 @@ func _run_all_tests() -> void:
 	await _wait_physics(15)
 	_assert_true(breached and not _player.is_underwater() and _player.is_on_floor() and absf(_player.position.y - 224.0) < 2.0, "Test 5: Breached surface and exited cleanly onto dry RightDeck (x=%.1f, y=%.1f)" % [_player.position.x, _player.position.y])
 
+	await _test_interrupted_dash()
+
 	if _failures.is_empty():
 		print("=== ALL LT-048 DEEP-WATER MOVEMENT TESTS PASSED ===")
 	else:
@@ -132,3 +137,45 @@ func _run_all_tests() -> void:
 
 	if get_tree().current_scene == self:
 		get_tree().quit(0 if _failures.is_empty() else 1)
+
+
+func _test_interrupted_dash() -> void:
+	WorldState.gain_ability(Ids.LANTERN_DASH)
+	# Put the surface just above the deck so a horizontal dash can meet it.
+	$DeepPool.high_depth = 380.0
+	$DeepPool.initialize_tide(GameTypes.Tide.HIGH)
+	_player.position = Vector2(150.0, 224.0)
+	_player.velocity = Vector2.ZERO
+	await _wait_physics(10)
+	_set_action(&"player_right", true)
+	await _wait_physics(2)
+	_set_action(&"player_right", false)
+	_set_action(&"player_dash", true)
+	for frame: int in 3:
+		await _wait_physics(1)
+		if _player._dash_left > 0.0:
+			break
+	_set_action(&"player_dash", false)
+	_assert_true(_player._dash_left > 0.0 and not _player.is_underwater(), "the burst starts on dry ground")
+	for frame: int in 10:
+		if _player.is_underwater():
+			break
+		await _wait_physics(1)
+	_assert_true(_player.is_underwater() and _player._dash_left == 0.0 and _player._ghost_wait == 0.0
+			and _player._dash_wait > 0.0, "water cancels the burst and ghost timer while the cooldown continues")
+	_set_action(&"player_up", true)
+	for frame: int in 24:
+		if not _player.is_underwater():
+			break
+		await _wait_physics(1)
+	_set_action(&"player_up", false)
+	_assert_true(not _player.is_underwater() and _player.velocity.y < -250.0
+			and absf(_player.velocity.x) < _player.DASH_SPEED, "surfacing keeps the vertical boost and leaves Dash canceled")
+
+
+## The body box is read from the player scene instead of hard-coded, so a collider
+## resize cannot silently invalidate these edge assertions. It did once: the box
+## went 34x76 -> 28x66 and these two tests failed on stale numbers.
+func _body_box(node: Node) -> Vector2:
+	var shape := node.get_node(^"BodyShape") as CollisionShape2D
+	return (shape.shape as RectangleShape2D).size

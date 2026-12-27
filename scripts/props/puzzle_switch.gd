@@ -10,6 +10,7 @@ extends Interactable
 
 
 func _ready() -> void:
+	WorldLabel.apply(_status)
 	WorldState.flag_changed.connect(_on_flag_changed)
 	WorldState.tide_changed.connect(_on_tide_changed)
 	WorldState.state_reset.connect(_update_presentation)

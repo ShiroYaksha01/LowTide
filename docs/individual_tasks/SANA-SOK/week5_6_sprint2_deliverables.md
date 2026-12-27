@@ -27,11 +27,13 @@
 **Depends on:** `LT-048`, `LT-017`<br>
 **Done when:** Deep-water entry respects ability flag.
 
+**Recorded evidence** — The Diving Bell chamber passed 9/9 checks on Godot 4.8 after resolving the dev conflicts in [PR #54](https://github.com/ShiroYaksha01/LowTide/pull/54). See the [LT-049 retest results](../../LT-049.md#pr-54-retest-on-2026-12-22).
+
 ### Action Items
-- [ ] **Create `DeepWaterBarrier` (`docs/STATE_MODEL.md` §7):** Add a reusable barrier/guard (`scenes/world/deep_water_barrier.tscn` + `scripts/world/deep_water_barrier.gd`) that reads `WorldState.has_ability(Ids.DIVING_BELL)` and listens to `ability_gained` and `state_reset`.
-- [ ] **Block deep-water entry before pickup:** While `Ids.DIVING_BELL` is unowned, prevent the player from entering deep-water zones and display clear unmet-requirement feedback (`Need Diving Bell`).
-- [ ] **Allow entry once owned:** Automatically disable blocking collision once `WorldState.has_ability(Ids.DIVING_BELL)` is `true` (and re-enable on `WorldState.new_game()`).
-- [ ] **Verify in Godot 4.7.2 & PR:** Add an automated test scene verifying blocked vs. unlocked deep-water entry, commit on branch `LT-049`, and open PR to `dev`.
+- [x] **Create `DeepWaterBarrier` (`docs/STATE_MODEL.md` §7):** Added reusable `scenes/world/deep_water_barrier.tscn` + `scripts/world/deep_water_barrier.gd` reading `WorldState.has_ability(Ids.DIVING_BELL)` and reacting to `ability_gained`, `tide_changed`, and `state_reset`.
+- [x] **Block deep-water entry before pickup:** Blocks diving past barrier (`y = 320.0`) with clear `Need Diving Bell` visual cue while unowned.
+- [x] **Allow entry once owned:** Unlocks live on `DivingBellPedestal` pickup (`access_changed(true)`), supports optional `require_high_tide`, and re-locks on `WorldState.new_game()`.
+- [ ] **Review [PR #54](https://github.com/ShiroYaksha01/LowTide/pull/54):** Review the conflict resolution and retest evidence before merging to dev.
 
 ---
 
@@ -40,12 +42,12 @@
 **Depends on:** `LT-048`, `LT-049`<br>
 **Done when:** Pickup changes underwater traversal as designed.
 
+**Recorded evidence** — Implemented on branch `LT-059` and verified in `scenes/tests/diving_bell_traversal_test.tscn` on Godot `4.7.2.stable.official.ed1daf0bf` (**8/8 PASS**, 0 new errors, 0 warnings). See [docs/LT-059.md](../../LT-059.md).
+
 ### Action Items
-- [ ] **Connect `Ids.DIVING_BELL` to `scripts/player/player.gd`:** Gate deep-dive traversal behavior on `WorldState.has_ability(Ids.DIVING_BELL)`:
-  - Without Diving Bell: surface-only swimming / depth cap so the player cannot dive into deep conduits (`R6`).
-  - With Diving Bell: full deep-water diving, stable underwater control, and unobstructed submerged traversal.
-- [ ] **Live pickup transition:** Verify collecting `DivingBellPedestal` (`WorldState.gain_ability(Ids.DIVING_BELL)`) immediately enables deep-dive movement without requiring a room reload, and persists across room transitions/respawns (`LT-018`).
-- [ ] **Verify in Godot 4.7.2 & PR:** Test before pickup, immediately after pickup, and after `WorldState.new_game()` in Godot 4.7.2; commit on branch `LT-059` and open PR to `dev`.
+- [x] **Connect `Ids.DIVING_BELL` to `scripts/player/player.gd`:** Added `has_diving_bell()`, `can_deep_dive()`, `max_surface_swim_depth` (`72.0 px`), `surface_buoyancy_speed` (`160.0 px/s`), and `diving_bell_swim_multiplier` (`1.2×`).
+- [x] **Live pickup transition:** Verified `DivingBellPedestal` (`E`) immediately unlocks deep diving (`depth = 242.5 px`) and `DeepPassageBarrier` without reload, and `WorldState.new_game()` revokes it cleanly.
+- [ ] **Open reviewed PR to `dev`:** Commit & push branch `LT-059` and open PR to `dev`.
 
 ---
 
@@ -54,13 +56,12 @@
 **Depends on:** `LT-059`<br>
 **Done when:** Underwater entrance route works in test scene.
 
+**Recorded evidence** — Implemented on branch `LT-060` and verified in `scenes/tests/r6_entrance_prototype.tscn` on Godot `4.7.2.stable.official.ed1daf0bf` (**7/7 PASS**, 0 new errors, 0 warnings). See [docs/LT-060.md](../../LT-060.md).
+
 ### Action Items
-- [ ] **Build R6 entrance physics test scene:** Prototype the `R2 → R6` submerged entrance chute and `R6 → R2` safe High-Tide return landing (`docs/GDD.md` §10 & `docs/LT-018.md` §7).
-- [ ] **Verify departure & arrival physics:**
-  - `R2 → R6` requires `WorldState.has_ability(Ids.DIVING_BELL)` **and** `WorldState.tide == GameTypes.Tide.HIGH`.
-  - Swimming through the underwater entrance route reaches the transition cleanly without snagging on conduit corners.
-  - Returning `R6 → R2` arrives at a safe High-Tide landing with no repeated Bell/tide departure block and clear access to the hub & Tide Anchor.
-- [ ] **Verify in Godot 4.7.2 & PR:** Run automated entrance & return traversal checks in Godot 4.7.2, commit on branch `LT-060`, and open PR to `dev`.
+- [x] **Build R6 entrance physics test scene:** Created `scenes/tests/r6_entrance_prototype.tscn` & `scripts/tests/r6_entrance_prototype.gd` with `TideController`, `ConduitPool`, `TideAnchor`, `DivingBellPedestal`, `R6Barrier` (`require_high_tide = true`), submerged shaft + conduit, `R6EntranceZone`, and `FromR6Spawn`.
+- [x] **Verify departure & arrival physics:** Verified Bell + `HIGH` tide gating, smooth vertical dive (`y = 499.0`) → submerged conduit traversal (`x = 982.0`), and safe `R6 → R2` High-Tide return with direct route to `TideAnchor`.
+- [ ] **Open reviewed PR to `dev`:** Commit & push branch `LT-060` and open PR to `dev`.
 
 ---
 

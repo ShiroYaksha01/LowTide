@@ -99,7 +99,9 @@
 
 ## 5. Out of scope
 
-Boss fights; a second traversal ability; realistic water simulation; disk save/load or cross-session persistence; multiplayer or online play; non-PC releases. Additional rooms or enemy types, procedural levels, elaborate cutscenes, advanced AI, localization and complex settings are not promised. Main and pause menus are **undecided and unestimated**.
+The [2026-12-27 PM decision](MVP_SCOPE.md#sprint-2-combat-decision) retains the optional R4 Tollkeeper, Lantern Dash and existing combat systems. Required boss victories, additional bosses and routes requiring Dash remain out of scope. The Diving Bell is the only required traversal ability.
+
+Realistic water simulation, disk save/load, cross-session persistence, multiplayer, online play and non-PC releases remain excluded. Additional rooms or enemy types, procedural levels, elaborate cutscenes, advanced AI, localization and complex settings are not promised. Main and pause menus are **undecided and unestimated**.
 
 ## 6. Assumptions, constraints and open questions
 

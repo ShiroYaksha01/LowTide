@@ -29,6 +29,15 @@
 | *Input Prompts Pack* | UI / Keys | Kenney.nl | `16×16` / `32×32` PNG | `CC0 1.0` | High (matches `E`/`F`/`R`) | To verify |
 | *Ruin / Lighthouse Tileset* | Tiles / Props | itch.io / OGA | `16×16` or `32×32` PNG | `CC0` or `CC-BY` | Check contrast vs. player | To select |
 | *Basic Tide / Switch SFX* | Audio | Kenney / OGA | `.wav` / `.ogg` | `CC0` | Godot 4 native | To select |
+| High School USA Sans Regular · AbdulMakesFonts | UI font | [FontSpace](https://www.fontspace.com/high-school-usa-font-f16127) | [TTF, 75,908 bytes](../../../assets/fonts/HighSchoolUsaSans-52vx.ttf) | Listed as Freeware | Godot 4.8 project font | Redistribution terms pending |
+
+### Sprint 2 release check · 2026-12-27
+
+The PM retained High School USA Sans for PR #74. The [designer’s listing](https://www.fontspace.com/abdulmakesfonts) identifies the family. The project uses the Sans face. The available listing does not specify terms for distributing the font file with the repository or game.
+
+- [ ] Record permission or license terms covering source and game redistribution, including any required attribution, before marking the PR asset check complete ([NFR-11](../../REQUIREMENTS.md#4-non-functional-requirements)).
+
+On a fresh Godot 4.8 import, the project font can load before its imported data exists. Let the first import finish, rerun `--headless --import` and check title startup for font errors.
 
 ---
 

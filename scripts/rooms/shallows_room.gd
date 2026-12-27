@@ -4,9 +4,7 @@ const R1_SCENE := "res://scenes/rooms/r1_shallows_tutorial.tscn"
 const R2_SCENE := "res://scenes/rooms/r2_shallows_hub.tscn"
 const R3_SCENE := "res://scenes/rooms/r3_flooded_street.tscn"
 const R4_SCENE := "res://scenes/rooms/r4_market_entrance.tscn"
-
-# Keep the optional chest open across room changes and checkpoint recovery.
-static var hub_chest_opened: bool = false
+const R5_SCENE := "res://scenes/rooms/r5_sunken_archive.tscn"
 
 
 func _enter_tree() -> void:
@@ -15,15 +13,20 @@ func _enter_tree() -> void:
 	RoomTransitions.register_room(Ids.R2, R2_SCENE)
 	RoomTransitions.register_room(Ids.R3, R3_SCENE)
 	RoomTransitions.register_room(Ids.R4, R4_SCENE)
+	RoomTransitions.register_room(Ids.R5, R5_SCENE)
 
 
 func _ready() -> void:
-	WorldState.state_reset.connect(_clear_room_progress)
 	RoomTransitions.transition_completed.connect(_align_camera)
 
 
-func _clear_room_progress() -> void:
-	hub_chest_opened = false
+## Both docks describe the same puzzle, even when the player returns via R3.
+func _ferry_requirement() -> String:
+	if WorldState.has_flag(Ids.R4_SWITCH_HIGH):
+		return "Needs SW1"
+	if WorldState.has_flag(Ids.R4_SWITCH_LOW):
+		return "Needs Tide Sigil (SW2)"
+	return "Both locks needed"
 
 
 func _align_camera(_room_id: StringName, _spawn_id: StringName, room: TransitionRoom) -> void:

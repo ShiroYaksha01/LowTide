@@ -2,11 +2,12 @@ class_name Rules
 ## Conditions derived from WorldState, so every consumer uses the same definition.
 ## Nothing here is stored. Source: docs/GDD.md sections 9 to 16.
 
+const R4_LOCKS: Array[StringName] = [Ids.R4_SWITCH_LOW, Ids.R4_SWITCH_HIGH]
+
 
 ## R4: opens both the Floodgate to R5 and the R2 shortcut, in both directions.
 static func are_r4_locks_open() -> bool:
-	return WorldState.has_flag(Ids.R4_SWITCH_LOW) \
-			and WorldState.has_flag(Ids.R4_SWITCH_HIGH)
+	return R4_LOCKS.all(WorldState.has_flag)
 
 
 ## Checked only when leaving R2 for R6. The return from R6 has no condition.

@@ -2,6 +2,8 @@ extends VBoxContainer
 ## The button list shared by the title and pause menus, with its Controls page.
 ## Works with the mouse, arrows and Enter, the movement keys and Interact, and a gamepad.
 
+signal controls_page_changed(open: bool)
+
 const HINT := preload("res://scripts/ui/input_hint.gd")
 
 const GOLD := Color("#d8b878")
@@ -64,6 +66,7 @@ func _show_list() -> void:
 			_add_button("Fullscreen", _toggle_fullscreen)
 		_add_button(entries[index][0], entries[index][1])
 	(get_child(0) as Button).grab_focus()
+	controls_page_changed.emit(false)
 
 
 func _show_controls() -> void:
@@ -87,6 +90,7 @@ func _show_controls() -> void:
 		hint.custom_minimum_size.x = 170.0
 		grid.add_child(hint)
 	_add_button("Back", _show_list).grab_focus()
+	controls_page_changed.emit(true)
 
 
 func _toggle_fullscreen() -> void:
@@ -106,9 +110,6 @@ func _add_button(text: String, action: Callable) -> Button:
 	button.text = text
 	button.custom_minimum_size = Vector2(300.0, 40.0)
 	button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	var serif := SystemFont.new()
-	serif.font_names = PackedStringArray(["Georgia", "Times New Roman", "serif"])
-	button.add_theme_font_override(&"font", serif)
 	button.add_theme_font_size_override(&"font_size", 25)
 	button.add_theme_color_override(&"font_color", Color(PARCHMENT, 0.65))
 	for state in [&"font_focus_color", &"font_hover_color", &"font_pressed_color",

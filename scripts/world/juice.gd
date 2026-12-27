@@ -4,6 +4,7 @@ extends Node
 
 const FREEZE_SCALE := 0.05
 const SHAKE_FADE := 40.0
+const COLLECT_BURST: Texture2D = preload("res://pixelfx/exports/collect-burst.png")
 
 var _shake := 0.0
 var _freeze_timer: Timer
@@ -22,6 +23,52 @@ func _ready() -> void:
 ## A camera shake alone.
 func shake(pixels: float) -> void:
 	_shake = maxf(_shake, pixels)
+
+
+## Animate a visual copy so the actual pickup can grant its reward immediately.
+func fly_pickup(item: Node2D, target: Node2D, tint: Color) -> Tween:
+	var room: Node2D = target.get_parent() as Node2D
+	var token: Node2D = item.duplicate() as Node2D
+	room.add_child(token)
+	token.z_index = 18
+	token.show()
+	var start: Vector2 = item.global_position
+	var crown: Vector2 = start + Vector2(0, -106)
+	token.global_position = start
+	_pickup_flash(room, start, tint, 0.78)
+	var flight: Tween = token.create_tween()
+	flight.tween_property(token, ^"global_position", crown, 0.24).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
+	flight.tween_method(func(t: float) -> void:
+		var angle: float = t * TAU
+		token.global_position = crown + Vector2(27.0 * sin(angle), 10.0 * (cos(angle) - 1.0))
+		token.rotation = 0.24 * sin(angle)
+	, 0.0, 1.0, 0.48)
+	flight.tween_method(func(t: float) -> void:
+		token.global_position = crown.lerp(target.global_position + Vector2(0, -33), t)
+		token.scale = Vector2.ONE * lerpf(1.0, 0.4, t)
+	, 0.0, 1.0, 0.32).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	flight.tween_callback(func() -> void:
+		_pickup_flash(target, target.global_position + Vector2(0, -33), tint, 1.25)
+		token.queue_free())
+	return flight
+
+
+func _pickup_flash(parent: Node2D, at: Vector2, tint: Color, size: float) -> void:
+	var flash: Sprite2D = Sprite2D.new()
+	flash.texture = COLLECT_BURST
+	flash.hframes = 7
+	flash.vframes = 6
+	flash.offset.y = -9.0
+	flash.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	flash.material = preload("res://resources/pickup_glow.tres")
+	flash.modulate = tint
+	flash.scale = Vector2.ONE * size
+	flash.z_index = 22
+	parent.add_child(flash)
+	flash.global_position = at
+	var animation: Tween = flash.create_tween()
+	animation.tween_property(flash, ^"frame", 41, 1.35)
+	animation.tween_callback(flash.queue_free)
 
 
 ## strength 1 is an ordinary hit; a kill or a wound to the player is stronger.

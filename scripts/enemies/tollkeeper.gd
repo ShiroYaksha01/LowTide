@@ -479,7 +479,7 @@ func _add_hud() -> void:
 func _draw_bar() -> void:
 	var width := _bar.size.x * 0.5
 	var at := Vector2((_bar.size.x - width) * 0.5, 22.0)
-	_bar.draw_string(ThemeDB.fallback_font, at + Vector2(0.0, -8.0), "The Tollkeeper",
+	_bar.draw_string(_bar.get_theme_default_font(), at + Vector2(0.0, -8.0), "The Tollkeeper",
 			HORIZONTAL_ALIGNMENT_CENTER, width, 18, Color("#f2e3bd"))
 	_bar.draw_rect(Rect2(at - Vector2(3.0, 3.0), Vector2(width + 6.0, 16.0)), Color("#05090d"))
 	_bar.draw_rect(Rect2(at, Vector2(width * maxi(health, 0) / MAX_HEALTH, 10.0)), Color("#d9573f"))

@@ -30,14 +30,10 @@ func _ready() -> void:
 	column.offset_top = 70.0
 	column.add_theme_constant_override(&"separation", 14)
 	_page.add_child(column)
-	var serif := SystemFont.new()
-	serif.font_names = PackedStringArray(["Georgia", "Times New Roman", "serif"])
-	var italic: SystemFont = serif.duplicate()
-	italic.font_italic = true
-	_title = _label(column, serif, 17, GOLD)
+	_title = _label(column, 17, GOLD)
 	_title.text = "T H E   K E E P E R ' S   P A G E"
 	_ornament(column)
-	_quote = _label(column, italic, 27, INK)
+	_quote = _label(column, 27, INK)
 	_quote.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_quote.custom_minimum_size = Vector2(620.0, 0.0)
 	_quote.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -46,7 +42,7 @@ func _ready() -> void:
 	_marks.custom_minimum_size = Vector2(0.0, 16.0)
 	_marks.draw.connect(_draw_marks)
 	column.add_child(_marks)
-	_count = _label(column, serif, 15, GOLD)
+	_count = _label(column, 15, GOLD)
 	hide()
 
 
@@ -108,10 +104,9 @@ func _shade() -> TextureRect:
 	return shade
 
 
-func _label(parent: Control, font: Font, size: int, color: Color) -> Label:
+func _label(parent: Control, size: int, color: Color) -> Label:
 	var label := Label.new()
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_font_override(&"font", font)
 	label.add_theme_font_size_override(&"font_size", size)
 	label.add_theme_color_override(&"font_color", color)
 	parent.add_child(label)

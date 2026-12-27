@@ -1,7 +1,6 @@
 extends Node
 ## Title and pause menus, driven with real input. Run scenes/tests/menu_test.tscn.
 
-const ShallowsRoom := preload("res://scripts/rooms/shallows_room.gd")
 const TITLE := "res://scenes/ui/title_menu.tscn"
 
 var _checks := 0
@@ -18,7 +17,7 @@ func _run() -> void:
 	tree.current_scene = null
 	_check(ProjectSettings.get_setting("application/run/main_scene") == TITLE, "starts at the title")
 
-	ShallowsRoom.hub_chest_opened = true
+	WorldState.set_flag(Ids.R2_CHEST_OPENED)
 	WorldState.set_flag(Ids.R1_PAGE)
 	tree.change_scene_to_file(TITLE)
 	await _wait(5)
@@ -48,7 +47,7 @@ func _run() -> void:
 	var room := tree.current_scene
 	_check(room is TransitionRoom, "New Game loads a room")
 	_check(not WorldState.has_flag(Ids.R1_PAGE), "New Game clears flags")
-	_check(not ShallowsRoom.hub_chest_opened, "New Game closes the hub chest")
+	_check(not WorldState.has_flag(Ids.R2_CHEST_OPENED), "New Game closes the hub chest")
 	var intro := false
 	for child in room.get_children():
 		intro = intro or (child is CanvasLayer and child.layer == 10)

@@ -59,7 +59,9 @@ Nothing in this table is stored. Call the rule instead of repeating its conditio
 
 ## 5. Using it
 
-Read the current state in `_ready()`, then listen. Connect **methods**, so Godot disconnects them when the node is freed. Example for the R2 passage, which depends on two kinds of change:
+Read the current state in `_ready()`, then listen. Connect **methods**, so Godot disconnects them when the node is freed.
+
+Every room is rebuilt from its scene file on each visit, so anything a player has opened, collected or solved must be a `WorldState` flag or ability, read back in `_ready()` (LT-051). Do not keep progress in a node variable, a room script variable or a `static var`: the first resets on revisit, and the last survives `new_game()` unless every caller remembers to clear it. Connect `state_reset` as well as `flag_changed`, because `new_game()` clears flags without emitting `flag_changed`. Example for the R2 passage, which depends on two kinds of change:
 
 ```gdscript
 func _ready() -> void:
@@ -106,6 +108,7 @@ Add new IDs to `ids.gd` and this table in the same pull request.
 | `ENDING_TRIGGERED` | `game.ending.triggered` | Engine completion interaction |
 | `R1_LAMP_STAIR`, `R1_LAMP_LEDGE` | `r1.lamp.stair`, `r1.lamp.ledge` | R1 stair lamps; both open the exit door, proposed ([STORY.md](STORY.md)) |
 | `R2_HOIST_SOLVED` | `r2.hoist.solved` | R2 cargo hoists left as a stair to the loft, proposed ([STORY.md](STORY.md)) |
+| `R2_CHEST_OPENED` | `r2.chest.opened` | R2 hub chest, optional (LT-051) |
 | `R1_PAGE` to `R7_PAGE` | `r1.page.found` to `r7.page.found` | Keeper's pages, optional and proposed ([PAGES_AND_FINALE.md](PAGES_AND_FINALE.md)) |
 
 The LT-020 workshop uses `Ids.R3_HANDLE_COLLECTED` for the opened maintenance chest and `Ids.R3_HANDLE_INSTALLED` for the repaired socket. The movable box resets on room entry.

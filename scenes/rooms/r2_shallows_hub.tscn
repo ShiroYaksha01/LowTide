@@ -69,6 +69,8 @@ const DoorHint = preload(\"res://scripts/ui/input_hint.gd\")
 
 func _ready() -> void:
 	super._ready()
+	# new_game() clears flags without emitting flag_changed, so a reset while the hub is
+	# loaded only reaches the chest through state_reset.
 	WorldState.state_reset.connect(_refresh_chest)
 	_refresh_chest()
 	$Chest/Hint.hide()
@@ -103,6 +105,8 @@ func can_enter_r3() -> bool:
 func _on_flag_changed(flag: StringName, _value: bool) -> void:
 	if flag == Ids.R2_HOIST_SOLVED:
 		_refresh_r3_prompt()
+	elif flag == Ids.R2_CHEST_OPENED:
+		_refresh_chest()
 
 
 func _refresh_r3_prompt() -> void:
@@ -110,14 +114,18 @@ func _refresh_r3_prompt() -> void:
 
 
 func on_chest_opened() -> void:
-	hub_chest_opened = true
+	WorldState.set_flag(Ids.R2_CHEST_OPENED)
 
+## The room is rebuilt from disk on every revisit, so the chest's open state is read back out
+## of WorldState rather than carried on the node. It used to ride on a static var, which sat
+## outside the LT-017 state contract and needed clearing by hand in two places (LT-051).
 func _refresh_chest() -> void:
-	if hub_chest_opened:
+	if WorldState.has_flag(Ids.R2_CHEST_OPENED):
 		$Chest.set_opened()
 	else:
 		$Chest.used = false
 		$Chest/Lid.rotation = 0.0
+		$Chest/Hint.text = \"Chest\"
 
 func refresh_gate() -> void:
 	var high := WorldState.tide == GameTypes.Tide.HIGH

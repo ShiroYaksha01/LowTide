@@ -5,9 +5,6 @@ const R2_SCENE := "res://scenes/rooms/r2_shallows_hub.tscn"
 const R3_SCENE := "res://scenes/rooms/r3_flooded_street.tscn"
 const R4_SCENE := "res://scenes/rooms/r4_market_entrance.tscn"
 
-# Keep the optional chest open across room changes and checkpoint recovery.
-static var hub_chest_opened: bool = false
-
 
 func _enter_tree() -> void:
 	# The playable rooms can be launched directly during development.
@@ -18,12 +15,7 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
-	WorldState.state_reset.connect(_clear_room_progress)
 	RoomTransitions.transition_completed.connect(_align_camera)
-
-
-func _clear_room_progress() -> void:
-	hub_chest_opened = false
 
 
 func _align_camera(_room_id: StringName, _spawn_id: StringName, room: TransitionRoom) -> void:

@@ -76,7 +76,8 @@ func _cp2_before_the_bell() -> void:
 	_check(_landed(Ids.R5, Respawn.REASON_HAZARD), "a hazard after lighting CP2 returns to CP2")
 	_check(WorldState.tide == GameTypes.Tide.LOW, "CP2 recovers at Low Tide")
 	_check(not WorldState.has_ability(Ids.DIVING_BELL), "and the Bell is still not owned")
-	_check(_bell().can_interact(), "so the pedestal still offers it")
+	_check(not _dives(), "so the player cannot deep-dive yet")
+	_check(_bell().can_interact(), "and the pedestal still offers it")
 
 
 ## The pickup itself, through the real interact input rather than a direct call.
@@ -90,6 +91,7 @@ func _the_bell_pickup() -> void:
 	_check(not bell.can_interact(), "the pedestal cannot be used twice")
 	_check(not bell.get_node("BellDome").visible, "the Bell leaves the pedestal")
 	_check(bell.get_node("Status").text == "Collected", "and the pedestal says it was collected")
+	_check(_dives(), "the player can deep-dive straight after the pickup")
 	_check(_active(Ids.R5), "taking the Bell leaves CP2 as the checkpoint")
 
 
@@ -98,15 +100,23 @@ func _cp2_after_the_bell() -> void:
 	_check(await _press_reset(), "the reset action is accepted in the Archive")
 	_check(_landed(Ids.R5, Respawn.REASON_RESET), "reset after taking the Bell returns to CP2")
 	_check(WorldState.has_ability(Ids.DIVING_BELL), "the Bell is kept through recovery")
+	_check(_dives(), "and the rebuilt player can still deep-dive after a reset")
 	_check(not _bell().can_interact() and not _bell().get_node("BellDome").visible,
 			"the rebuilt Archive still shows the Bell as taken")
-	_check(_room().find_spawn(Ids.SPAWN_FROM_R4) != null, "the Archive keeps its doorway back to R4")
+	# Only the arrival spawn. A working door back to R4 cannot be tested yet: R4 has no
+	# from_r5 landing to arrive at, and the Archive's door is LT-064's to build.
+	_check(_room().find_spawn(Ids.SPAWN_FROM_R4) != null, "the Archive has its from_r4 arrival spawn")
+
+	await _touch_spikes()
+	_check(_landed(Ids.R5, Respawn.REASON_HAZARD), "a hazard after taking the Bell returns to CP2")
+	_check(_dives(), "and the player can still deep-dive after the hazard")
 
 	# Below the floor and above the out-of-bounds strip (y 700 to 820), so gravity carries
 	# the player into it the way a real fall would.
 	_player().global_position = Vector2(480.0, 600.0)
 	_check(await _wait_for_respawn(120), "falling out of the Archive triggers recovery")
 	_check(_landed(Ids.R5, Respawn.REASON_OUT_OF_BOUNDS), "an out-of-bounds fall returns to CP2")
+	_check(_dives(), "and the player can still deep-dive after the fall")
 
 
 ## CP3, the Conduit landing, which unlike the other two is a High Tide checkpoint.
@@ -122,11 +132,13 @@ func _cp3_at_high_tide() -> void:
 	_check(WorldState.tide == GameTypes.Tide.HIGH and _room().get_meta("ready_tide") == GameTypes.Tide.HIGH,
 			"CP3 recovers at High Tide, applied before the room loaded")
 	_check(WorldState.has_ability(Ids.DIVING_BELL), "and the Bell is still owned")
+	_check(_dives(), "so the player can deep-dive at CP3")
 
 	_player().global_position = Vector2(480.0, 600.0)
 	_check(await _wait_for_respawn(120), "falling out of the Conduit triggers recovery")
 	_check(_landed(Ids.R6, Respawn.REASON_OUT_OF_BOUNDS), "an out-of-bounds fall returns to CP3")
 	_check(WorldState.tide == GameTypes.Tide.HIGH, "still at High Tide")
+	_check(_dives(), "and still able to deep-dive")
 
 
 ## Whichever lamp was lit last is the one recovery uses, from any room.
@@ -144,7 +156,8 @@ func _last_lamp_lit_wins() -> void:
 	_check(await _press_reset(), "and reset is accepted")
 	_check(_landed(Ids.R2, Respawn.REASON_RESET), "reset then returns to CP1")
 	_check(WorldState.tide == GameTypes.Tide.LOW, "at CP1's Low Tide")
-	_check(WorldState.has_ability(Ids.DIVING_BELL), "with the Bell kept for the whole session")
+	_check(WorldState.has_ability(Ids.DIVING_BELL) and _dives(),
+			"with the Bell, and deep diving, kept for the whole session")
 
 
 func _go(room_id: StringName, spawn_id: StringName) -> void:
@@ -241,6 +254,12 @@ func _player() -> CharacterBody2D:
 
 func _lamp() -> Area2D:
 	return _room().get_node("CheckpointLamp") as Area2D
+
+
+## The player's own deep-dive check, which is what actually lets them under the barrier.
+## Asked of the current player every time: each recovery builds a new one.
+func _dives() -> bool:
+	return _player().call(&"can_deep_dive")
 
 
 func _bell() -> Interactable:

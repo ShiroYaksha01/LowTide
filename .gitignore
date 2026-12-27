@@ -19,6 +19,7 @@
 *.iml
 *.code-workspace
 /out/
+/.history/
 
 # Local Python tooling
 .venv/
@@ -29,13 +30,19 @@ __pycache__/
 .ruff_cache/
 
 # Local credentials and signing keys
+/.aws/
+/.docker/
+/.ssh/
 /export_credentials.cfg
+*.key
 *.keystore
 *.jks
 *.p12
 *.pfx
+*.pem
 .env
 .env.*
+.envrc
 !.env.example
 !.env.*.example
 

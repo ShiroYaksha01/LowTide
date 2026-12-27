@@ -14,10 +14,9 @@ Keep this file at the root of the repository (or in `docs/`) and update it every
 | TAK TOEK | Level designer + developer: grayboxes, puzzles, navigation, collision |
 | TANG NAKRY | Technical lead + developer: Godot setup, tide mechanics, reviews, UX/assets integration |
 
-
 **Version:** v0.11 (repository synchronization and weekly integration policy; proposed, not baselined). Official start: 2026-11-23. Provisional external deadline: 2027-01-24; target submission: 2027-01-23, or earlier if acceptance passes. Midterm January 4 and graybox review January 11 are provisional course dates; build evidence due December 31 and January 8 respectively. Only the reduced Sprint 0 gate work and delivery gates are candidates for initial approval; Sprint 1 onward remains a forecast pending measured effort and team agreement. Completion states are reconciled with the repository v0.5 checklist: LT-001 remains recorded complete; LT-002 remains open for revised scope review. Historical planning work is not erased.
 
-**Product:** Godot 4 PC puzzle-first Metroidvania with seven interconnected rooms, Low/High Tide puzzles, Diving Bell, safe return routes, three checkpoints, hazard/reset recovery and a lighthouse ending. Combat and decorative polish are conditional, not baseline. No boss, second ability, realistic water simulation, disk save/load or multiplayer.
+**Product:** Godot 4 PC puzzle-first Metroidvania with seven interconnected rooms, Low/High Tide puzzles, Diving Bell, safe return routes, three checkpoints, hazard/reset recovery and a lighthouse ending. The [Sprint 2 PM decision](docs/MVP_SCOPE.md#sprint-2-combat-decision) retains existing combat, the R4 Tollkeeper and Lantern Dash as optional features. The Diving Bell is the only required ability. Decorative polish remains conditional. Realistic water simulation, disk save/load and multiplayer remain excluded.
 
 **Import note:** Task lines restore the v0.5 `date to date` syntax previously used for import. Preview all 99 tasks and ten milestones before saving; estimates, notes and dependencies may require manual entry. Do not approve the whole forecast as a committed baseline.
 
@@ -214,6 +213,7 @@ The [LT-046 Sprint 2 review](docs/LT-046.md) records weekly capacity, active blo
 | 2026-11-25 | Synchronize v0.11 repository documents and weekly integration policy | Preserve 99 IDs, owners, dates and estimates; reconcile LT-002 with repository status; document reviewed task PRs into dev and PM weekend promotion to main; correct candidate-core capacity total. |
 | 2026-12-12 | Record Nakry and Tek’s LT-014 and LT-023 approvals and link the LT-025 weekly review | Reconcile the earlier gate decision with the approvals confirmed during review and track pending actual hours, capacity, and integration evidence. |
 | 2026-12-20 | Reopen LT-034 and LT-035 after [PR #51](https://github.com/ShiroYaksha01/LowTide/pull/51) | [LT-035](docs/LT-035.md) includes human feedback from Review 01 and accepted automated Review 03. LT-034 has 0/3 documented first-run sessions. Tek’s review, Dec 18 feedback and priority approval remain pending. |
+| 2026-12-27 | Record Tek’s [optional combat decision](docs/MVP_SCOPE.md#sprint-2-combat-decision) and retain three checkpoints | Preserve the R4 encounter without requiring a boss win or Dash to reach R5. Keep the last active checkpoint through R4 under LT-018. Further tuning is independent of the promotion. |
 
 ### Scrum estimates and dependencies (reference for website task fields)
 

@@ -1,15 +1,15 @@
-# The Last Lamplighter: action design (proposed, not approved)
+# The Last Lamplighter · Optional combat design
 
-LowTide becomes an action Metroidvania: enemies in every room and two bosses. Puzzles stay as short breaks between fights.
+On 2026-12-27, TEK CHANSETHA approved retaining the existing enemies, combat, health, healing, Shade, Tollkeeper and Lantern Dash as optional features. Players must be able to complete the required puzzle route without winning a fight or using Dash. Developers can refine the encounter independently of this promotion. See the [PM decision and remaining approvals](MVP_SCOPE.md#sprint-2-combat-decision).
 
-This changes `MVP_SCOPE.md`, which makes combat conditional and excludes bosses. It needs team and instructor approval. Enemy names and art are original.
+## Original proposal and alternatives
 
-## Approaches considered
+The original proposal called for enemies in every room and two bosses. The enemy names and art are original.
 
 | Approach | Trade-off | Decision |
 |---|---|---|
 | One final boss | Rooms stay as they are; little combat before the end | Not chosen |
-| Full action game | Most work; fighting in every room | **Chosen** |
+| Full action game | Fighting in every room | Original proposal only. The PM decision covers the existing optional encounters. |
 | Puzzle boss with no health | Cheapest; not real fighting | Not chosen |
 
 ## Fighting
@@ -76,7 +76,7 @@ The fight is a loop, not a damage race. Each rule below is held by a check in `c
 | East crate | (2164, 226) | 64 × 30 |
 | East plank | (2228, 178) | 80 × 14 |
 
-**The Snuffer** (lighthouse top, new room): a soot moth that ate the lighthouse flame.
+**The Snuffer (unapproved proposal)** would be a soot moth at the lighthouse that ate its flame.
 - Swoops, slams and drops soot that can be slashed.
 - At half health it snuffs the arena lamps and cannot be hurt in the dark. Relight them while dodging.
 - Defeating it relights the lighthouse and ends the game.
@@ -87,9 +87,8 @@ Each stage leaves a playable game, so work can stop after any of them.
 
 1. Health, damage, death and the soot mite, tried in R3. **Built**: two mites in R3; `scripts/state/health.gd`, `scripts/enemies/soot_mite.gd`, `combat_test`. Spikes still send the player straight to the lamp.
 2. Lamp moth and drowned sentry, placed in R1–R4. **Built**: mites in R1–R3, moths in R2–R4, sentries in R3–R4; `scripts/enemies/`. `playable_respawn_test` removes enemies so it checks progression only.
-3. The Tollkeeper. **Built** on the east floor of R4. The market entrance lamp activates on contact,
-   like the other lamps. The arena trigger leaves the active checkpoint alone.
-4. The lighthouse arena and the Snuffer.
+3. The Tollkeeper. **Built** on the east floor of R4. Neither the Market entrance nor the arena sets a checkpoint. Before CP2, defeat and reset return to CP1 or to the R1 start if CP1 was missed.
+4. The lighthouse arena and the Snuffer remain outside the current approval.
 
 ## Metroidvania feel (built)
 
@@ -98,8 +97,7 @@ Each stage leaves a playable game, so work can stop after any of them.
   the player back (`scripts/world/juice.gd`).
 - **Lantern oil:** each wounding slash adds 1 of 9. Hold `,` (gamepad B) while standing still to spend 3 on a flame. Death empties it.
 - **Lantern Dash:** beat the Tollkeeper to unlock one dash per jump on the keyboard period key (`.`).
-  Entering water cancels an active burst and keeps its cooldown. A second traversal ability is
-  outside `MVP_SCOPE.md` and needs approval.
+  Entering water cancels an active burst and keeps its cooldown. Dash is optional throughout the required route.
 - **Not built:** paths that need the dash, a map, enemies returning when resting at a lamp.
 
 ## Ownership

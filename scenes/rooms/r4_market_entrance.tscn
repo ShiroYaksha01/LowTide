@@ -32,6 +32,7 @@ const MarketPool = preload(\"res://scripts/world/tide_pool.gd\")
 @onready var pool: MarketPool = $TidePool
 @onready var wheel: Interactable = $Sluice
 @onready var chest: Interactable = $SigilChest
+@onready var sigil_hint: Label = $SigilChest/Hint
 @onready var guide: Label = $HUD/Guide
 @onready var ferry: Marker2D = $FerryDoor
 @onready var floodgate: ConditionalGate = $Floodgate
@@ -47,14 +48,19 @@ func _enter_tree() -> void:
 	$SW1.flag = Ids.R4_SWITCH_LOW
 	$SW1.required_tide = FlagSwitch.TideRequirement.LOW
 	$SW1.linked_gate = $Floodgate
-	var locks: Array[StringName] = [Ids.R4_SWITCH_LOW, Ids.R4_SWITCH_HIGH]
-	$Floodgate.required_flags = locks
+	$Floodgate.required_flags = Rules.R4_LOCKS
 
 
 func _ready() -> void:
 	super._ready()
 	# Keep the static names above the player's interaction cards.
-	$SigilChest/Hint.offset_top = -167.0
+	WorldLabel.apply(sigil_hint)
+	sigil_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	sigil_hint.offset_top = -167.0
+	sigil_hint.offset_bottom = -132.0
+	WorldLabel.apply($FerryDoor/Sign)
+	$FerryDoor/Sign.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	$FerryDoor/Sign.offset_bottom = -110.0
 	$SW1/Status.offset_top = -185.0
 	$SW1/Status.offset_bottom = -146.0
 	chest.activated.connect(_take_sigil)
@@ -97,7 +103,7 @@ func _turn_wheel(high: bool) -> void:
 
 
 func _on_flag_changed(flag: StringName, _value: bool) -> void:
-	if flag == Ids.R4_SWITCH_LOW or flag == Ids.R4_SWITCH_HIGH:
+	if flag in Rules.R4_LOCKS:
 		_refresh_market()
 
 
@@ -117,7 +123,7 @@ func _refresh_market() -> void:
 	$Geometry/CashierGate.visible = not collected
 	$Geometry/CashierGate/CollisionShape2D.set_deferred(\"disabled\", collected)
 	_refresh_booth(high, collected)
-	_refresh_dock(unlocked, collected)
+	_refresh_dock(unlocked)
 	wheel.prompt = \"\" if pool.is_transitioning else (\"Lower tide\" if high else \"Raise tide\")
 	$ArchiveDoor/Sign.visible = unlocked
 	_refresh_guide(high, collected, unlocked)
@@ -144,23 +150,22 @@ func _refresh_booth(high: bool, collected: bool) -> void:
 	$SigilChest/Sigil.visible = not collected
 	if collected:
 		chest.set_opened()
+		sigil_hint.text = \"SW2 · Activated\"
 	else:
 		chest.used = false
 		$SigilChest/Lid.rotation = 0.0
-		$SigilChest/Hint.text = \"SW2 · Tide Sigil\"
+		if pool.is_transitioning:
+			sigil_hint.text = \"SW2 · Wait for tide\"
+		elif high:
+			sigil_hint.text = \"SW2 · Tide Sigil\"
+		else:
+			sigil_hint.text = \"SW2 · Need High Tide\"
 	# Only expose the chest to the player's interactable scan at settled High Tide.
 	chest.set_collision_layer_value(3, high and not pool.is_transitioning and not collected)
 
 
-func _refresh_dock(unlocked: bool, collected: bool) -> void:
-	var dock_hint: String = \"R2 dock · Both locks needed\"
-	if unlocked:
-		dock_hint = \"{interact} Boat to R2\"
-	elif collected:
-		dock_hint = \"R2 dock · Needs SW1\"
-	elif WorldState.has_flag(Ids.R4_SWITCH_LOW):
-		dock_hint = \"R2 dock · Needs Tide Sigil\"
-	$FerryDoor/Sign.prompt_text = dock_hint
+func _refresh_dock(unlocked: bool) -> void:
+	$FerryDoor/Sign.prompt_text = \"{interact} Boat to R2\" if unlocked else \"R2 dock · \" + _ferry_requirement()
 	$FerryDoor/Locks/First.color = _lock_color(Ids.R4_SWITCH_LOW)
 	$FerryDoor/Locks/Second.color = _lock_color(Ids.R4_SWITCH_HIGH)
 

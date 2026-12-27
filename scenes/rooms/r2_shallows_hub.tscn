@@ -110,7 +110,7 @@ func _at_ferry() -> bool:
 
 
 func _refresh_dock() -> void:
-	$BoatRoute.prompt_text = \"{interact} Ferry to R4\" if Rules.are_r4_locks_open() else \"R4 ferry · Locked\"
+	$BoatRoute.prompt_text = \"{interact} Ferry to R4\" if Rules.are_r4_locks_open() else \"R4 ferry · Locked\\n\" + _ferry_requirement()
 
 ## The hoist is what the loft door is for. Not every climbable arrangement of the pallets is
 ## the solved one — [1, 0, 2] can be climbed too — so the way to R3 asks the flag rather than
@@ -120,7 +120,7 @@ func can_enter_r3() -> bool:
 
 
 func _on_flag_changed(flag: StringName, _value: bool) -> void:
-	if flag == Ids.R4_SWITCH_LOW or flag == Ids.R4_SWITCH_HIGH:
+	if flag in Rules.R4_LOCKS:
 		_refresh_dock()
 	elif flag == Ids.R2_HOIST_SOLVED:
 		_refresh_r3_prompt()

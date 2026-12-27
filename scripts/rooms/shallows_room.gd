@@ -20,6 +20,15 @@ func _ready() -> void:
 	RoomTransitions.transition_completed.connect(_align_camera)
 
 
+## Both docks describe the same puzzle, even when the player returns via R3.
+func _ferry_requirement() -> String:
+	if WorldState.has_flag(Ids.R4_SWITCH_HIGH):
+		return "Needs SW1"
+	if WorldState.has_flag(Ids.R4_SWITCH_LOW):
+		return "Needs Tide Sigil (SW2)"
+	return "Both locks needed"
+
+
 func _align_camera(_room_id: StringName, _spawn_id: StringName, room: TransitionRoom) -> void:
 	if room == self:
 		var camera: Camera2D = get_viewport().get_camera_2d()

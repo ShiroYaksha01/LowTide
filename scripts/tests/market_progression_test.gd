@@ -4,6 +4,7 @@ extends Node
 const R2: String = "res://scenes/rooms/r2_shallows_hub.tscn"
 const R3: String = "res://scenes/rooms/r3_flooded_street.tscn"
 const R4: String = "res://scenes/rooms/r4_market_entrance.tscn"
+const R5: String = "res://scenes/rooms/r5_sunken_archive.tscn"
 const Tollkeeper = preload("res://scripts/enemies/tollkeeper.gd")
 const TidePool = preload("res://scripts/world/tide_pool.gd")
 const DoorHint = preload("res://scripts/ui/input_hint.gd")
@@ -127,6 +128,23 @@ func _play_route() -> void:
 		return
 	_check(_recoveries.is_empty() and _cp1_active() and Rules.are_r4_locks_open(),
 			"the ferry reaches R2 with both locks and CP1 intact and no intervening recovery")
+	# Board again at each arrival without moving, before any checkpoint reload or Bell pickup.
+	await _ticks(10)
+	await _tap(KEY_E)
+	market = await _wait_for_room(R4, Ids.SPAWN_FROM_R2)
+	if market == null:
+		return
+	await _ticks(10)
+	_check(WorldState.tide == GameTypes.Tide.LOW and not WorldState.has_ability(Ids.DIVING_BELL)
+			and market.get_node("Floodgate/Blocker").disabled, "immediate return restores the open gate")
+	await _tap(KEY_E)
+	hub = await _wait_for_room(R2, Ids.SPAWN_FROM_R4)
+	if hub == null:
+		return
+	await _ticks(10)
+	_check(hub.player.is_on_floor() and not hub.player.is_underwater()
+			and WorldState.tide == GameTypes.Tide.LOW and hub.get_node("BoatRoute").visible,
+			"Low Tide ferry returns to a dry, usable R2 dock")
 	await _tap(KEY_R)
 	for tick: int in 180:
 		if not _recoveries.is_empty():
@@ -140,6 +158,48 @@ func _play_route() -> void:
 	_check(WorldState.has_flag(Ids.R4_SWITCH_LOW) and WorldState.has_flag(Ids.R4_SWITCH_HIGH)
 			and Rules.are_r4_locks_open() and not WorldState.has_flag(Ids.R4_TOLLKEEPER_DEFEATED),
 			"both switch flags and the unlocked shortcut persist with the boss undefeated")
+	if hub == null or not _cp1_active():
+		return
+	await _ticks(60)
+	await _move_to(hub.player, hub.find_spawn(Ids.SPAWN_FROM_R4).position.x)
+	if not _check(hub.get_node("BoatRoute").visible and not WorldState.has_ability(Ids.DIVING_BELL),
+			"the R2 ferry is available after reset before collecting the Bell"):
+		return
+	await _tap(KEY_E)
+	market = await _wait_for_room(R4, Ids.SPAWN_FROM_R2)
+	if market == null:
+		return
+	await _ticks(10)
+	player = market.player
+	_check(player.is_on_floor() and not player.is_underwater() and WorldState.tide == GameTypes.Tide.LOW
+			and player.position.distance_to(market.get_node("FerryDoor").position) < 2.0
+			and market.get_node("Floodgate/Blocker").disabled,
+			"return ferry lands dry at the Low Tide dock with the gate already clear")
+	# Walk from the dock across the balcony, drop past the lift, and cross the gate.
+	await _move_to(player, 2460.0, false, true)
+	await _move_to(player, market.get_node("ArchiveDoor").position.x, false, true)
+	if not _check(is_instance_valid(player) and player.is_on_floor()
+			and player.position.x > market.get_node("Floodgate").position.x
+			and not WorldState.has_flag(Ids.R4_TOLLKEEPER_DEFEATED),
+			"the open Floodgate is passable without defeating the Tollkeeper"):
+		return
+	await _tap(KEY_E)
+	var archive: TransitionRoom = await _wait_for_room(R5, Ids.SPAWN_FROM_R4)
+	if archive == null:
+		return
+	await _ticks(10)
+	_check(archive.player.is_on_floor() and not archive.player.is_underwater()
+			and WorldState.tide == GameTypes.Tide.LOW and not WorldState.has_ability(Ids.DIVING_BELL),
+			"the shortcut leads to a dry Archive arrival before pickup")
+	await _move_to(archive.player, archive.get_node("MarketDoor").position.x)
+	await _tap(KEY_E)
+	market = await _wait_for_room(R4, Ids.SPAWN_FROM_R5)
+	if market == null:
+		return
+	await _ticks(10)
+	_check(Rules.are_r4_locks_open() and market.get_node("Floodgate/Blocker").disabled
+			and market.get_node("FerryDoor/Sign").prompt_text == "{interact} Boat to R2"
+			and _recoveries == [Respawn.REASON_RESET], "Archive return keeps both routes open")
 
 
 func _cp1_active() -> bool:

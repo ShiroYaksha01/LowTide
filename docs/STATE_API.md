@@ -49,11 +49,12 @@ Nothing in this table is stored. Call the rule instead of repeating its conditio
 
 | Rule | True when | Re-check on | Used by |
 |---|---|---|---|
-| `Rules.are_r4_locks_open()` | Both R4 switches set | `flag_changed` | R4–R5 gate and R2–R4 shortcut, both directions |
+| `Rules.are_r4_locks_open()` | Both R4 switches set | `flag_changed`, `state_reset` | Both ferry departures and the Market guide |
 | `Rules.can_depart_r2_to_r6()` | Diving Bell owned **and** tide is High | `ability_gained`, `tide_changed` | R2 exit to R6 only |
 | `Rules.is_engine_ready()` | All three R7 switches set | `flag_changed` | Engine appearance |
 | `Rules.can_trigger_ending()` | Engine ready and ending not yet triggered | `flag_changed` | Engine interaction |
 
+- [LT-061](LT-061.md) defines `Rules.R4_LOCKS` as the ordered flag IDs for SW1 and SW2. The Floodgate receives this list as `required_flags` before entering the tree. Both docks use the same list to decide which flag changes refresh their prompts. There is no separate shortcut flag.
 - Departure conditions are checked in the source room, before the destination spawn's tide is applied.
 - The return from R6 to R2 has no condition.
 

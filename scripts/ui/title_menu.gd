@@ -4,7 +4,6 @@ extends Control
 ## wide and narrow windows.
 
 const GameMenu := preload("res://scripts/ui/game_menu.gd")
-const ShallowsRoom := preload("res://scripts/rooms/shallows_room.gd")
 const HINT := preload("res://scripts/ui/input_hint.gd")
 const HERO := preload("res://sprite/player/player_frames.tres")
 const START_ROOM := "res://scenes/rooms/r1_shallows_tutorial.tscn"
@@ -52,7 +51,6 @@ func _process(delta: float) -> void:
 
 
 func _new_game() -> void:
-	ShallowsRoom.hub_chest_opened = false
 	WorldState.new_game()
 	# A new game arrives in the Shallows for the first time again.
 	AreaTitle.forget()

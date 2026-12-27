@@ -12,6 +12,13 @@ var _failures := 0
 
 
 func _ready() -> void:
+	# Progression routes only: combat_test covers the enemies. Stripping them keeps this
+	# suite measuring geometry rather than a fight, but it also means a boss that closes a
+	# required route would not fail here. The guard for that lives in combat_test, which
+	# asserts the auction stairs stay usable while the Tollkeeper is alive.
+	get_tree().node_added.connect(func(node: Node):
+		if node.is_in_group(&"enemies"):
+			node.queue_free())
 	_run.call_deferred()
 
 
@@ -31,7 +38,10 @@ func _run() -> void:
 	var tutorial := tree.current_scene as TransitionRoom
 	if tutorial.player.sprite.animation == &"respawn" and tutorial.player.sprite.is_playing():
 		await tutorial.player.sprite.animation_finished
-	_place_player(Vector2(1016, 459))
+	# R1's door stays sealed until both stair lamps burn (r1_puzzle_test covers lighting them).
+	WorldState.set_flag(Ids.R1_LAMP_STAIR)
+	WorldState.set_flag(Ids.R1_LAMP_LEDGE)
+	_place_player(Vector2(2120, -56))
 	await _ticks(6)
 	await _tap_key(KEY_E)
 	if not await _require_room(R2):
@@ -48,6 +58,10 @@ func _run() -> void:
 			"walking into the real CP1 lamp activates it")
 	WorldState.set_flag(Ids.R3_HANDLE_COLLECTED)
 	WorldState.gain_ability(Ids.DIVING_BELL)
+	# The loft door now asks the hoist flag rather than trusting that the player reached the
+	# doorway, so the route tests have to seed it like the other prerequisites above. This
+	# suite checks routes, not puzzles; r2_puzzle_test is what proves the gate itself.
+	WorldState.set_flag(Ids.R2_HOIST_SOLVED)
 
 	WorldState.tide = GameTypes.Tide.HIGH
 	await _tap_key(KEY_R)
@@ -93,13 +107,13 @@ func _test_doors() -> void:
 	hub.get_node("Chest").activated.emit()
 	if not await _door(Vector2(84, 700), Ids.R1, Ids.SPAWN_FROM_R2):
 		return
-	if not await _door(Vector2(1016, 459), Ids.R2, Ids.SPAWN_FROM_R1):
+	if not await _door(Vector2(2120, -56), Ids.R2, Ids.SPAWN_FROM_R1):
 		return
-	if not await _door(Vector2(1390, 261), Ids.R3, Ids.SPAWN_FROM_R2):
+	if not await _door(Vector2(1390, -59), Ids.R3, Ids.SPAWN_FROM_R2):
 		return
 	if not await _door(Vector2(84, 374), Ids.R2, Ids.SPAWN_FROM_R3):
 		return
-	if not await _door(Vector2(1390, 261), Ids.R3, Ids.SPAWN_FROM_R2):
+	if not await _door(Vector2(1390, -59), Ids.R3, Ids.SPAWN_FROM_R2):
 		return
 	var street: TransitionRoom = get_tree().current_scene
 	_check(street.get_node("TideController").request_toggle(), "released log can rise")
@@ -236,10 +250,10 @@ func _record_door(id: StringName, spawn: StringName, room: TransitionRoom) -> vo
 		var pool: Node = room.get_node("TidePool")
 		var high: bool = spawn == Ids.SPAWN_FROM_R4
 		var depth: float = pool.high_depth if high else pool.low_depth
-		var log: Node2D = room.get_node("FloatingLog")
+		var floating_log: Node2D = room.get_node("FloatingLog")
 		_check(not pool.is_transitioning and pool.target_is_high == high
 				and pool.get_node("WaterShape").shape.size.y == depth
-				and is_equal_approx(log.position.y, pool.position.y - depth - log.freeboard),
+				and is_equal_approx(floating_log.position.y, pool.position.y - depth - floating_log.freeboard),
 				"water, collision and log settled at handoff")
 		_check(room.get_node("MaintenanceChest").used and not room.get_node("BrassHandle").visible
 				and room.get_node("TideSocket/Handle").visible, "workshop progress restored")
@@ -282,7 +296,7 @@ func _use_door(id: StringName, spawn: StringName, tide: GameTypes.Tide) -> bool:
 
 
 func _enter_r3() -> void:
-	_place_player(Vector2(1390, 261))
+	_place_player(Vector2(1390, -59))
 	await _ticks(6)
 	await _tap_key(KEY_E)
 

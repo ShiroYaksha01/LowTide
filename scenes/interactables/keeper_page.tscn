@@ -1,0 +1,21 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/interactables/keeper_page.gd" id="1_page"]
+[ext_resource type="Script" path="res://scripts/ui/keeper_page_popup.gd" id="2_popup"]
+
+[sub_resource type="RectangleShape2D" id="Reach"]
+size = Vector2(50, 56)
+
+[node name="KeeperPage" type="Area2D"]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_page")
+prompt = "Read page"
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+position = Vector2(0, -20)
+shape = SubResource("Reach")
+
+[node name="Popup" type="CanvasLayer" parent="."]
+script = ExtResource("2_popup")

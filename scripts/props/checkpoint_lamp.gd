@@ -9,6 +9,7 @@ extends Area2D
 
 
 func _ready() -> void:
+	WorldLabel.apply(_status)
 	body_entered.connect(_on_body_entered)
 	WorldState.checkpoint_changed.connect(_on_checkpoint_changed)
 	WorldState.state_reset.connect(_update_presentation)
@@ -23,6 +24,7 @@ func _on_body_entered(body: Node2D) -> void:
 	if not (body is CharacterBody2D):
 		return
 	WorldState.set_checkpoint(room_id, spawn_id)
+	Health.refill()
 
 
 func _on_checkpoint_changed(_room: StringName, _spawn: StringName) -> void:

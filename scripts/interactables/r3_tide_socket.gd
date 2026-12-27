@@ -1,15 +1,18 @@
 extends Interactable
 
-@export var controller: Node
+const TideController = preload("res://scripts/tests/tide_test_controller.gd")
+
+@export var controller: TideController
 
 
 func _ready() -> void:
-	WorldState.tide_changed.connect(_on_tide_changed)
+	controller.tide_pool.tide_started.connect(refresh.unbind(1))
+	controller.tide_pool.tide_settled.connect(refresh.unbind(1))
 	refresh()
 
 
-func _on_tide_changed(_tide: GameTypes.Tide) -> void:
-	refresh()
+func can_interact() -> bool:
+	return not controller.is_changing
 
 
 func refresh() -> void:
@@ -18,7 +21,9 @@ func refresh() -> void:
 	$SquareHole.visible = not installed
 	$Handle.rotation_degrees = 28 if WorldState.tide == GameTypes.Tide.HIGH else -28
 	if installed:
-		prompt = "Lower tide" if WorldState.tide == GameTypes.Tide.HIGH else "Raise tide"
+		prompt = ""
+		if not controller.tide_pool.is_transitioning:
+			prompt = "Lower tide" if WorldState.tide == GameTypes.Tide.HIGH else "Raise tide"
 	elif WorldState.has_flag(Ids.R3_HANDLE_COLLECTED):
 		prompt = "Fit brass handle"
 		$Message.text = "Brass handle ready"

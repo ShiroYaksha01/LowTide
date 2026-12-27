@@ -1,5 +1,12 @@
 extends "res://scripts/rooms/shallows_room.gd"
 
+const TidePool = preload("res://scripts/world/tide_pool.gd")
+const DoorHint = preload("res://scripts/ui/input_hint.gd")
+
+@onready var _pool: TidePool = $TidePool
+@onready var _guide: Label = $HUD/Guide
+@onready var _market_sign: DoorHint = $MarketSign
+
 var from_market: bool:
 	get:
 		return arrival_spawn_id == Ids.SPAWN_FROM_R4
@@ -13,11 +20,9 @@ func _ready() -> void:
 		$BrassHandle.hide()
 
 	$FloatingLog.set_physics_process(WorldState.has_flag(Ids.R3_LEVER_RELEASED))
-	$TidePool.tide_started.connect(queue_redraw.unbind(1))
-	$TidePool.tide_settled.connect(queue_redraw.unbind(1))
 	WorldState.flag_changed.connect(_on_flag_changed)
-	$TidePool.tide_started.connect(_refresh_guide.unbind(1))
-	$TidePool.tide_settled.connect(_refresh_guide.unbind(1))
+	_pool.tide_started.connect(_refresh_guide.unbind(1))
+	_pool.tide_settled.connect(_refresh_guide.unbind(1))
 	$TideController.change_refused.connect(_on_tide_refused)
 	_refresh_guide()
 
@@ -26,7 +31,6 @@ func _collect_handle() -> void:
 	WorldState.set_flag(Ids.R3_HANDLE_COLLECTED)
 	$BrassHandle.hide()
 	$TideSocket.refresh()
-	_refresh_guide()
 
 
 func _on_flag_changed(flag: StringName, value: bool) -> void:
@@ -34,48 +38,43 @@ func _on_flag_changed(flag: StringName, value: bool) -> void:
 		WorldState.set_flag(Ids.R3_LEVER_RELEASED)
 	elif flag == Ids.R3_LEVER_RELEASED:
 		$FloatingLog.set_physics_process(value)
-	_refresh_guide()
+	if flag in [Ids.R3_HANDLE_COLLECTED, Ids.R3_HANDLE_INSTALLED, Ids.R3_LEVER_RELEASED]:
+		_refresh_guide()
 
 
 func _physics_process(_delta: float) -> void:
-	$HUD/SwimHint.visible = $Player/WaterProbe.overlaps_area($TidePool)
-
-
-func _draw() -> void:
-	if $TidePool.is_transitioning or not $TidePool.target_is_high:
-		return
-	var direction := -1 if from_market else 1
-	for start in [Vector2(1048, 358), Vector2(1358, 358)]:
-		var ink: Color = Color(0.93, 0.94, 0.83)
-		for i in range(0, 12, 2):
-			draw_line(_jump_hint(start, i), _jump_hint(start, i + 1), ink, 2.5, true)
-		var tip: Vector2 = _jump_hint(start, 12)
-		draw_polyline(PackedVector2Array([tip - Vector2(12 * direction, 3), tip, tip - Vector2(2 * direction, 13)]), ink, 2.5, true)
-
-
-func _jump_hint(start: Vector2, step: int) -> Vector2:
-	var t: float = (12 - step if from_market else step) / 12.0
-	return start + Vector2(138 * t, -156 * t * (1 - t))
+	$HUD/SwimHint.visible = $Player/WaterProbe.overlaps_area(_pool)
 
 
 func _refresh_guide() -> void:
-	var guide: Label = $HUD/Guide
-	if not WorldState.has_flag(Ids.R3_HANDLE_COLLECTED):
-		guide.text = "Push the workshop box to reach the brass handle."
+	if _pool.is_transitioning:
+		_guide.text = "The log is rising…" if _pool.target_is_high else "The log is lowering…"
+	elif not WorldState.has_flag(Ids.R3_HANDLE_COLLECTED):
+		_guide.text = "Push the workshop box to reach the brass handle."
 	elif not WorldState.has_flag(Ids.R3_HANDLE_INSTALLED):
-		guide.text = "Fit the brass handle into the socket by the water."
-	elif $TidePool.is_transitioning:
-		guide.text = "Wait for the tide to settle."
+		_guide.text = "Fit the brass handle into the socket by the water."
 	elif WorldState.tide == GameTypes.Tide.LOW:
-		guide.text = "Pull the lever to raise the log."
+		_guide.text = "Pull the lever to raise the log."
 	elif from_market:
-		guide.text = "← Jump across the log to R2"
+		_guide.text = "← Jump across the log to R2"
 	else:
-		guide.text = "Jump across the log to R4 →"
+		_guide.text = "Jump across the log to R4 →"
+
+	if _can_enter_market():
+		_market_sign.prompt_text = "{interact} Market hall"
+	elif _pool.is_transitioning:
+		_market_sign.prompt_text = "Wait for the tide to settle"
+	else:
+		_market_sign.prompt_text = "Market hall · Requires High Tide and a working lever"
 
 
 func _on_tide_refused(_target: GameTypes.Tide) -> void:
-	$HUD/Guide.text = "Log path blocked · Step clear and try again."
+	_guide.text = "Log path blocked · Step clear and try again."
+
+
+func _can_enter_market() -> bool:
+	return WorldState.has_flag(Ids.R3_LEVER_RELEASED) and WorldState.tide == GameTypes.Tide.HIGH \
+			and not _pool.is_transitioning
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -83,6 +82,5 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if player.position.distance_to($HubDoor.position) < 55:
 		RoomTransitions.go_to(Ids.R2, Ids.SPAWN_FROM_R3)
-	elif player.position.distance_to($MarketDoor.position) < 55:
-		if WorldState.has_flag(Ids.R3_LEVER_RELEASED) and WorldState.tide == GameTypes.Tide.HIGH and not $TidePool.is_transitioning:
-			RoomTransitions.go_to(Ids.R4, Ids.SPAWN_FROM_R3)
+	elif player.position.distance_to($MarketDoor.position) < 55 and _can_enter_market():
+		RoomTransitions.go_to(Ids.R4, Ids.SPAWN_FROM_R3)

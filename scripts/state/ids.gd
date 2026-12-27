@@ -18,7 +18,7 @@ const R7 := &"r7"
 
 # Spawn points. SPAWN_CHECKPOINT is the R1 start and the lamp spawn in R2, R5 and R6.
 const SPAWN_CHECKPOINT := &"checkpoint"
-## Just outside the Tollkeeper's gate: the fight sets this so a defeat costs seconds, not a room.
+## Arena marker for encounter positioning. Entering R4 preserves the last active checkpoint.
 const SPAWN_ARENA := &"arena"
 const SPAWN_FROM_R1 := &"from_r1"
 const SPAWN_FROM_R2 := &"from_r2"

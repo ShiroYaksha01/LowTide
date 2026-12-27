@@ -36,6 +36,11 @@ func _run() -> void:
 	await _cp2_before_the_bell()
 	await _the_bell_pickup()
 	await _cp2_after_the_bell()
+	await _open_vault()
+	await _check_market_reset(Ids.R5)
+	_check(_dives(), "reset from the Market keeps the Bell at CP2")
+	_check(_room().scene_file_path == ARCHIVE and _bridge_open(),
+			"the Archive restores the open bridge on return to CP2")
 	await _cp3_at_high_tide()
 	await _last_lamp_lit_wins()
 	await _check_dock_and_anchor()
@@ -48,11 +53,40 @@ func _run() -> void:
 func _cp1_in_the_hub() -> void:
 	await _go(Ids.R2, Ids.SPAWN_FROM_R1)
 	_check(WorldState.checkpoint_room == Ids.R1, "a new game starts on the R1 start, with no lamp lit")
+	# Seed the workshop and SW1 only. The market progression test earns both switches.
+	WorldState.set_flag(Ids.R3_LEVER_RELEASED)
+	WorldState.set_flag(Ids.R4_SWITCH_LOW)
+	await _check_market_reset(Ids.R1)
+	await _go(Ids.R2, Ids.SPAWN_FROM_R1)
 	await _touch_lamp()
 	_check(_active(Ids.R2), "touching the hub lamp makes CP1 the checkpoint")
 	_check(await _press_reset(), "the reset action is accepted in the hub")
 	_check(_landed(Ids.R2, Respawn.REASON_RESET), "reset returns to CP1")
 	_check(WorldState.tide == GameTypes.Tide.LOW, "CP1 recovers at Low Tide")
+	await _check_market_reset(Ids.R2)
+	WorldState.set_flag(Ids.R4_SWITCH_HIGH)
+
+
+## Walk west past the R3 door across the old lamp site before resetting.
+func _check_market_reset(expected_room: StringName) -> void:
+	var had_sigil: bool = WorldState.has_flag(Ids.R4_SWITCH_HIGH)
+	await _go(Ids.R4, Ids.SPAWN_FROM_R3)
+	_send(&"player_left", true)
+	for tick: int in 90:
+		if _player().position.x <= 120.0:
+			break
+		await _ticks(1)
+	_send(&"player_left", false)
+	await _ticks(6)
+	_check(_player().position.x <= 120.0 and _player().is_on_floor(), "crossed the west Market entrance")
+	_check(_room().find_spawn(Ids.SPAWN_CHECKPOINT) == null and _active(expected_room),
+			"R4 has no checkpoint and keeps %s active" % expected_room)
+	var reset: bool = await _press_reset()
+	_check(reset and _landed(expected_room, Respawn.REASON_RESET)
+			and WorldState.tide == GameTypes.Tide.LOW, "Market reset returns to %s at Low Tide" % expected_room)
+	_check(WorldState.has_flag(Ids.R3_LEVER_RELEASED) and WorldState.has_flag(Ids.R4_SWITCH_LOW)
+			and WorldState.has_flag(Ids.R4_SWITCH_HIGH) == had_sigil,
+			"Market reset preserves the workshop and earned locks")
 
 
 ## CP2, the Archive landing, before the Bell is taken.
@@ -115,6 +149,24 @@ func _cp2_after_the_bell() -> void:
 	_check(await _archive_fall(Respawn.REASON_OUT_OF_BOUNDS), "falling out of the Archive triggers recovery")
 	_check(_landed(Ids.R5, Respawn.REASON_OUT_OF_BOUNDS), "an out-of-bounds fall returns to CP2")
 	_check(_dives(), "and the player can still deep-dive after the fall")
+
+
+## Exercise the chest interaction and allow the pearl flight and bridge reveal to finish.
+func _open_vault() -> void:
+	await _ticks(60)
+	var chest: Node2D = _room().get_node("VaultChest")
+	_player().global_position = chest.global_position + Vector2(-8, -2)
+	_player().velocity = Vector2.ZERO
+	await _ticks(10)
+	var opened: bool = await _press_interact_until(func() -> bool: return WorldState.has_flag(Ids.R5_VAULT_OPENED))
+	await _ticks(100)
+	_check(opened and _bridge_open(), "the vault chest reveals a solid return bridge")
+
+
+func _bridge_open() -> bool:
+	var bridge: StaticBody2D = _room().get_node("ReturnBridge")
+	var deck: CollisionShape2D = bridge.get_node("Deck")
+	return bridge.is_visible_in_tree() and not deck.disabled
 
 
 ## CP3, the Conduit landing, which unlike the other two is a High Tide checkpoint.

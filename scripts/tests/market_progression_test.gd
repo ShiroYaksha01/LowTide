@@ -180,8 +180,9 @@ func _play_route() -> void:
 	await _move_to(player, market.get_node("ArchiveDoor").position.x, false, true)
 	if not _check(is_instance_valid(player) and player.is_on_floor()
 			and player.position.x > market.get_node("Floodgate").position.x
-			and not WorldState.has_flag(Ids.R4_TOLLKEEPER_DEFEATED),
-			"the open Floodgate is passable without defeating the Tollkeeper"):
+			and not WorldState.has_flag(Ids.R4_TOLLKEEPER_DEFEATED)
+			and not WorldState.has_ability(Ids.LANTERN_DASH),
+			"the open Floodgate is passable without defeating the Tollkeeper or using Dash"):
 		return
 	await _tap(KEY_E)
 	var archive: TransitionRoom = await _wait_for_room(R5, Ids.SPAWN_FROM_R4)

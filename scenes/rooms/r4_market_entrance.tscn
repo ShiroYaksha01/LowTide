@@ -1,7 +1,6 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/enemies/tollkeeper.gd" id="tollkeeper"]
-[ext_resource type="PackedScene" path="res://scenes/props/checkpoint_lamp.tscn" id="r4_lamp"]
 [ext_resource type="Script" path="res://scripts/enemies/drowned_sentry.gd" id="drowned_sentry"]
 [ext_resource type="Script" path="res://scripts/enemies/lamp_moth.gd" id="lamp_moth"]
 [ext_resource type="Script" path="res://scripts/world/oak_door.gd" id="oak_door"]
@@ -401,10 +400,6 @@ player = NodePath("Player")
 spawns = NodePath("Spawns")
 
 [node name="Spawns" type="Node2D" parent="."]
-
-[node name="checkpoint" type="Marker2D" parent="Spawns"]
-position = Vector2(130, 405)
-script = ExtResource("spawn")
 
 [node name="arena" type="Marker2D" parent="Spawns"]
 position = Vector2(1860, 405)
@@ -975,10 +970,6 @@ patrol = 100.0
 [node name="WalkwayMoth" type="Area2D" parent="."]
 position = Vector2(1300, 315)
 script = ExtResource("lamp_moth")
-
-[node name="CheckpointLamp" parent="." instance=ExtResource("r4_lamp")]
-position = Vector2(130, 405)
-room_id = &"r4"
 
 [node name="Tollkeeper" type="Area2D" parent="."]
 position = Vector2(2240, 405)

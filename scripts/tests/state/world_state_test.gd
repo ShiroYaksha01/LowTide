@@ -128,16 +128,18 @@ func _test_gate_requirements() -> void:
 
 
 func _test_reloaded_objects_match_state() -> void:
+	# Other autoloads (including DevMenu) also watch flags. Count only the gate's contribution.
+	var listeners: int = WorldState.flag_changed.get_connections().size()
 	var needed: Array[StringName] = [Ids.R3_LEVER_RELEASED]
 	var first := _make_gate(needed)
 	WorldState.set_flag(Ids.R3_LEVER_RELEASED)
 	first.free()
 	var reloaded := _make_gate(needed)
 	_check(reloaded.open, "reloaded object reads current state")
-	# A freed listener must not stay connected.
-	_check(WorldState.flag_changed.get_connections().size() == 2,
-			"only the test and the live object listen")
+	_check(WorldState.flag_changed.get_connections().size() == listeners + 1,
+			"only the live gate adds a listener")
 	reloaded.free()
+	_check(WorldState.flag_changed.get_connections().size() == listeners, "gate releases its listener")
 
 
 func _test_interaction() -> void:

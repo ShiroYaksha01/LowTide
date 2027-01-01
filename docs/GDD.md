@@ -14,7 +14,7 @@
 
 The MVP scope defines the requirements used in this draft. The hybrid specifies proposed room layouts, connections, and puzzle sequences within those boundaries. LT-002 appears checked in the plan checklist, while the plan narrative and the scope approval record still indicate pending review. Resolve that discrepancy using decision evidence at LT-014. [Project plan](../plan.md) · [MVP scope and approval record](MVP_SCOPE.md) · [Project charter](PROJECT_CHARTER.md)
 
-The current Godot entry point is the animation practice room. Its player and practice props show source for movement, jumping, swimming, interaction, bounded crate handling, and a hook against a practice target. This is prototype source evidence. The room route, session progression, and checkpoint behavior below are design specifications awaiting gameplay verification. [Godot project](../project.godot) · [Practice scene](../scenes/tests/animation_test.tscn) · [Player script](../scripts/player/player.gd)
+The [Godot project](../project.godot) opens the [title menu](../scenes/ui/title_menu.tscn). New Game starts in R1. Use the [midterm guide](LT-056.md) for the playable R1–R5 route. The [practice scene](../scenes/tests/animation_test.tscn) remains available for isolated movement and animation checks.
 
 ## 2. Game overview
 
@@ -35,7 +35,7 @@ The working MVP requires movement and jumping, interactions, safe tide switching
 | Five rooms | Merge the Archive into the Market and combine the Conduit with the Engine. Simplify the Floodgate, use two checkpoints and a single-switch ending. |
 | Three rooms | Combine tutorial and hub, put the Bell with the tide puzzle, and combine underwater access with the ending. Omit the Floodgate, use one checkpoint and a completion trigger. |
 
-Both contingencies preserve tide manipulation, ability acquisition, and a return to an ability-gated route. Realistic water simulation, bosses, a second permanent ability, multiplayer, disk save/load, and mandatory combat progression are excluded. Basic combat and one enemy remain conditional under M09.
+Both contingencies preserve tide manipulation, ability acquisition, and a return to an ability-gated route. Realistic water simulation, multiplayer, disk save/load and mandatory combat progression remain excluded. Section 15 covers the optional R4 encounter and Dash in the seven-room design.
 
 The seven-room core forecast is **406 engineering hours**, against **382.5 hours** of conservative engineering capacity and a **318.75-hour** stress budget. The gaps are **23.5 hours** and **87.25 hours**, respectively. These are project forecasts, including inherited effort estimates. LT-014 uses updated owner estimates, actual effort, prototype evidence, and the instructor response or outstanding approval blocker to decide the room count and feasible scope. The 22.5 hours of routine coordination and future unestimated review and weekend promotion work belong to the project plan. [Scope alternatives](scope-alternatives.md) · [Capacity and milestones](../plan.md)
 
@@ -50,11 +50,13 @@ The early game teaches the effect of changing tide. The Market asks the player t
 | Action | Player-facing behavior |
 |---|---|
 | Move and jump | Traverse dry ground, stairs and gaps. Introduce both actions safely in R1. |
-| Interact | Operate a nearby Tide Anchor, lever, or switch, or use a marked transition or pickup as prompted. |
+| Interact | Operate a nearby Tide Anchor, lever, or switch, or use a door or pickup. A small glint shows when an object is in reach. |
 | Traverse deep water | With the Diving Bell, navigate the underwater route. R5 gives the player a safe place to learn the movement before R6. |
 | Reset to checkpoint | Invoke the same recovery path as a hazard or out-of-bounds event using a player-accessible action. |
 
-Practice bindings are A/D for movement, W for jump, E for interact, and W/S for vertical swim in the practice pool. R reloads the practice scene and triggers shared checkpoint recovery in the playable R1–R3 rooms. Release key bindings and the player-facing reset presentation are to be verified with the implemented controls and documented for delivery. [Project input map](../project.godot) · [LT-039 and LT-098](../plan.md)
+The room camera stays close to the player so a room is discovered piece by piece. It leads the way they face, and holding W or S while standing still looks up or down. It widens only where a machine or an arena must be read whole: the R2 hoists, R3 crossing, R4 sluice, R5 vault and the Tollkeeper fight.
+
+Practice bindings are A/D for movement, Right Shift for jump (hold longer to jump higher), E for interact, and W/S for vertical swim in the practice pool. Press `/` to attack, or hold W or S while pressing `/` to attack up or down, respectively. R reloads the practice scene and triggers shared checkpoint recovery in the playable R1–R3 rooms. Release key bindings and the player-facing reset presentation are to be verified with the implemented controls and documented for delivery. [Project input map](../project.godot) · [LT-039 and LT-098](../plan.md)
 
 ## 7. Gameplay mechanics
 
@@ -65,7 +67,7 @@ These design classifications describe the working scope for this draft. Ticket p
 | **P0 · Working MVP requirements** | Move, jump, interact, change between Low and High Tide at an anchor, use reusable two-position platforms, activate persistent switches, open conditional gates, acquire the Diving Bell, traverse deep water, move between rooms, unlock a permanent bidirectional shortcut, recover at checkpoints, and complete the lighthouse puzzle once. Include session persistence and essential visual and audio cues. |
 | **P1 · Compatible design enhancements** | Ferry Hall storytelling and viewpoint, Market layout and landmarks, scripted boat presentation, and visual or audio detail beyond functional cues. Deterministic, predefined crate positions can support the Market layout using the required tide platform behavior. |
 | **P2 · Optional mechanics** | Independently pushable boxes or crates, collectible/installable brass handle, local Tide Sigil, extra chest interactions, boat-hook interaction, or water-driven crate movement. |
-| **Conditional or excluded** | Combat, one simple enemy, and its health feedback require scope and capacity approval. The exclusions in section 4 apply throughout the route. |
+| **Optional combat** | The existing encounters, health and Lantern Dash are optional under the [Sprint 2 PM decision](MVP_SCOPE.md#sprint-2-combat-decision). Further expansion requires separate review. |
 
 ## 8. Hybrid world map
 
@@ -134,7 +136,7 @@ Use ordinary dock transitions in both directions. A scripted R4-to-R2 boat ride 
 
 ### R5 · Sunken Archive
 
-Place the Diving Bell on a readable pedestal near proposed CP2. The pickup grants the sole permanent ability. Provide a short underwater demonstration with a safe exit back to dry ground. The dry doorway to R4 is reachable before and after collecting the Bell. Returning through R4 and the dock lets the player apply the new ability to the passage seen in Ferry Hall. On respawn or revisit, reflect Bell ownership and keep the return route available.
+Place the Diving Bell on a readable pedestal near CP2. The pickup grants the only traversal ability required for progression. Provide a short underwater demonstration with a safe exit back to dry ground. The dry doorway to R4 is reachable before and after collecting the Bell. Returning through R4 and the dock lets the player apply the new ability to the passage seen in Ferry Hall. On respawn or revisit, reflect Bell ownership and keep the return route available.
 
 ### R6 · Drowned Conduit
 
@@ -173,6 +175,7 @@ A room arrival sets the tide to the destination spawn's `entry_tide` before the 
 | `R3_LEVER_RELEASED` | The log is released for this session. Its position is derived from this flag and the current tide. |
 | `R4_SWITCH_LOW`, `R4_SWITCH_HIGH` | Independent permanent switches. Their conjunction determines both Floodgate completion and shortcut availability. |
 | `DIVING_BELL` | Permanent session ability. R2 departure for R6 additionally requires the current tide to be High. |
+| `R4_TOLLKEEPER_DEFEATED`, `LANTERN_DASH` | Defeating the optional boss grants Dash for the session. Neither state controls the Floodgate or ferry. |
 | `R7_SWITCH_A`, `R7_SWITCH_B`, `R7_SWITCH_C` | Independent permanent Engine mechanisms. Their conjunction enables the completion interaction. |
 | `ENDING_TRIGGERED` | Records that the ending has fired during this session. |
 | Active checkpoint | Retains the last activated room and spawn selection. |
@@ -192,7 +195,9 @@ Use touch-activated lamps as the proposed default, pending review of LT-007's op
 
 ## 15. Combat scope
 
-M09 conditionally permits basic combat and one enemy. If approved, health depletion uses the shared checkpoint recovery path and the health display follows the conditional scope. The practice hook, hurt action, and dummy show prototype behavior. The tutorial, puzzles, traversal gates, and ending are completable through movement and interaction. Combat scope is decided at review. [MVP scope](MVP_SCOPE.md) · [LT-069, LT-076 and LT-080](../plan.md)
+On 2026-12-27 the PM approved keeping the [existing combat systems](COMBAT_DESIGN.md) optional. The player can take the auction stairs while the Tollkeeper is alive. Defeating it unlocks Lantern Dash (`.`). The tutorial, puzzles, traversal gates and ending must remain accessible without winning a fight or using Dash.
+
+R4 has no checkpoint. Defeat and reset use the same recovery path. Before CP2, return to CP1 in Ferry Hall or to the R1 start if CP1 was missed. After touching CP2, return to the Archive until another lamp is activated. See [LT-018](LT-018.md#6-checkpoint-positions) and the [decision record](MVP_SCOPE.md#sprint-2-combat-decision).
 
 ## 16. Final puzzle and ending
 
@@ -208,7 +213,7 @@ The Engine becomes usable when all three flags are set. The completion interacti
 
 ## 17. Visual and audio feedback
 
-Show the current tide with a label or distinct symbol and visible waterline. Use readable silhouettes and prompts for anchors, switches, hazards, and gates. Show the R2 requirements on the blocked passage, clearly mark both R4 switches and the open shortcut, identify the active lamp, and show Bell acquisition and the Engine's result. Use text, shape, or motion alongside color when feedback communicates a required state.
+Show the current tide with a label or distinct symbol and visible waterline. Use readable silhouettes and light for anchors, switches, hazards, and gates, with no permanent written directions in the rooms ([STORY.md](STORY.md), Look). At the R2 and R4 docks and tide mechanisms, show a single nearby HUD prompt for the available action and binding, missing locks, required tide or moving water. Hide it out of reach. Show the R2 requirements on the blocked passage, clearly mark both R4 switches and the open shortcut, identify the active lamp, and show Bell acquisition and the Engine's result. Use shape or motion alongside color when feedback communicates a required state.
 
 Provide short functional cues for tide success or refusal, pickup, gate unlock, and ending. Keep the audiovisual feedback consistent with collision and available actions. Expanded sound, decoration, animation, and conditional health presentation remain subject to capacity. [Functional cues and delivery requirements](MVP_SCOPE.md) · [LT-003 requirements](REQUIREMENTS.md)
 

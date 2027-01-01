@@ -1,23 +1,92 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/ui/input_hint.gd" id="input_hint"]
+[ext_resource type="Script" path="res://scripts/world/room_camera.gd" id="room_camera"]
+[ext_resource type="Script" path="res://scripts/enemies/soot_mite.gd" id="soot_mite"]
+[ext_resource type="Script" path="res://scripts/interactables/stair_door.gd" id="stair_door"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/stair_lamp.tscn" id="stair_lamp"]
+[ext_resource type="PackedScene" path="res://scenes/world/cargo_crate.tscn" id="cargo_crate"]
+[ext_resource type="Script" path="res://scripts/world/oak_door.gd" id="oak_door"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/keeper_page.tscn" id="keeper_page"]
 [ext_resource type="Script" path="res://scripts/rooms/r1_shallows_tutorial.gd" id="1_room"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://scenes/tests/practice_lamp.tscn" id="4_switch"]
 [ext_resource type="PackedScene" path="res://scenes/tests/practice_dummy.tscn" id="5_dummy"]
 [ext_resource type="Script" path="res://scripts/world/room_spawn.gd" id="6_spawn"]
+[ext_resource type="Script" path="res://scripts/world/r1_cellar_layer.gd" id="7_quay"]
+[ext_resource type="Script" path="res://scripts/ui/area_title.gd" id="area_title"]
+[ext_resource type="PackedScene" path="res://scenes/world/tide_pool.tscn" id="pool"]
 
-[sub_resource type="RectangleShape2D" id="MainFloor"]
-size = Vector2(555, 188)
+[sub_resource type="RectangleShape2D" id="Floor"]
+size = Vector2(2400, 480)
 
-[sub_resource type="RectangleShape2D" id="FarBank"]
-size = Vector2(457, 188)
+[sub_resource type="RectangleShape2D" id="LeftWall"]
+size = Vector2(160, 1540)
 
-[sub_resource type="RectangleShape2D" id="PoolBed"]
-size = Vector2(140, 124)
+[sub_resource type="RectangleShape2D" id="RightWall"]
+size = Vector2(200, 1540)
 
-[sub_resource type="RectangleShape2D" id="RoomWall"]
-size = Vector2(16, 648)
+[sub_resource type="RectangleShape2D" id="TopLedge"]
+size = Vector2(950, 48)
+
+[sub_resource type="RectangleShape2D" id="Step1"]
+size = Vector2(160, 24)
+
+[sub_resource type="RectangleShape2D" id="Step2"]
+size = Vector2(160, 24)
+
+[sub_resource type="RectangleShape2D" id="Step3"]
+size = Vector2(160, 24)
+
+[sub_resource type="RectangleShape2D" id="Step4"]
+size = Vector2(200, 24)
+
+[sub_resource type="RectangleShape2D" id="Step5"]
+size = Vector2(160, 24)
+
+[sub_resource type="RectangleShape2D" id="Side1"]
+size = Vector2(140, 24)
+
+[sub_resource type="RectangleShape2D" id="Side2"]
+size = Vector2(200, 24)
+
+[sub_resource type="RectangleShape2D" id="LampLedgeShape"]
+size = Vector2(140, 24)
+
+[sub_resource type="RectangleShape2D" id="CellRoof"]
+size = Vector2(640, 870)
+
+[sub_resource type="RectangleShape2D" id="CellFloor"]
+size = Vector2(720, 480)
+
+[sub_resource type="RectangleShape2D" id="UndercroftFloor"]
+size = Vector2(700, 150)
+
+[sub_resource type="RectangleShape2D" id="GateFloor"]
+size = Vector2(420, 480)
+
+[sub_resource type="RectangleShape2D" id="StepWestLow"]
+size = Vector2(120, 24)
+
+[sub_resource type="RectangleShape2D" id="StepWestHigh"]
+size = Vector2(100, 24)
+
+[sub_resource type="RectangleShape2D" id="StepEastLow"]
+size = Vector2(130, 24)
+
+[sub_resource type="RectangleShape2D" id="StepEastHigh"]
+size = Vector2(120, 24)
+
+[sub_resource type="RectangleShape2D" id="Gallery1"]
+size = Vector2(130, 24)
+
+[sub_resource type="RectangleShape2D" id="Gallery2"]
+size = Vector2(150, 24)
+
+[sub_resource type="RectangleShape2D" id="Gallery3"]
+size = Vector2(150, 24)
+
+[sub_resource type="RectangleShape2D" id="Gallery4"]
+size = Vector2(200, 24)
 
 [node name="R1ShallowsTutorial" type="Node2D" node_paths=PackedStringArray("player", "spawns")]
 script = ExtResource("1_room")
@@ -27,11 +96,11 @@ spawns = NodePath("Spawns")
 [node name="Spawns" type="Node2D" parent="."]
 
 [node name="checkpoint" type="Marker2D" parent="Spawns"]
-position = Vector2(120, 460)
+position = Vector2(-1640, 460)
 script = ExtResource("6_spawn")
 
 [node name="from_r2" type="Marker2D" parent="Spawns"]
-position = Vector2(985, 460)
+position = Vector2(2150, -55)
 script = ExtResource("6_spawn")
 
 [node name="Backdrop" type="CanvasLayer" parent="."]
@@ -46,95 +115,235 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0.047, 0.075, 0.102, 1)
 
-[node name="Camera2D" type="Camera2D" parent="."]
-position = Vector2(576, 324)
-
 [node name="Terrain" type="StaticBody2D" parent="."]
 collision_mask = 0
 
-[node name="MainFloor" type="CollisionShape2D" parent="Terrain"]
-position = Vector2(277.5, 554)
-shape = SubResource("MainFloor")
-
-[node name="FarBank" type="CollisionShape2D" parent="Terrain"]
-position = Vector2(923.5, 554)
-shape = SubResource("FarBank")
-
-[node name="PoolBed" type="CollisionShape2D" parent="Terrain"]
-position = Vector2(625, 586)
-shape = SubResource("PoolBed")
+[node name="Floor" type="CollisionShape2D" parent="Terrain"]
+position = Vector2(1200, 700)
+shape = SubResource("Floor")
 
 [node name="LeftWall" type="CollisionShape2D" parent="Terrain"]
-position = Vector2(-8, 324)
-shape = SubResource("RoomWall")
+position = Vector2(-1840, 170)
+shape = SubResource("LeftWall")
 
 [node name="RightWall" type="CollisionShape2D" parent="Terrain"]
-position = Vector2(1160, 324)
-shape = SubResource("RoomWall")
+position = Vector2(2500, 170)
+shape = SubResource("RightWall")
 
-[node name="Ground" type="Polygon2D" parent="Terrain"]
-color = Color(0.085, 0.134, 0.158, 1)
-polygon = PackedVector2Array(0, 460, 555, 460, 555, 524, 695, 524, 695, 460, 1152, 460, 1152, 648, 0, 648)
+[node name="TopLedge" type="CollisionShape2D" parent="Terrain"]
+position = Vector2(1925, -31)
+shape = SubResource("TopLedge")
 
-[node name="GroundEdge" type="Line2D" parent="Terrain"]
-points = PackedVector2Array(0, 460, 555, 460, 555, 524, 695, 524, 695, 460, 1152, 460)
-width = 2.0
-default_color = Color(0.28, 0.42, 0.44, 1)
+[node name="Step1" type="CollisionShape2D" parent="Terrain"]
+position = Vector2(1250, 387)
+shape = SubResource("Step1")
+one_way_collision = true
 
-[node name="FerryDoor" type="Polygon2D" parent="."]
+[node name="Step2" type="CollisionShape2D" parent="Terrain"]
+position = Vector2(1470, 302)
+shape = SubResource("Step2")
+one_way_collision = true
+
+[node name="Step3" type="CollisionShape2D" parent="Terrain"]
+position = Vector2(1270, 212)
+shape = SubResource("Step3")
+one_way_collision = true
+
+[node name="Step4" type="CollisionShape2D" parent="Terrain"]
+position = Vector2(1050, 127)
+shape = SubResource("Step4")
+one_way_collision = true
+
+[node name="Step5" type="CollisionShape2D" parent="Terrain"]
+position = Vector2(1290, 42)
+shape = SubResource("Step5")
+one_way_collision = true
+
+[node name="Side1" type="CollisionShape2D" parent="Terrain"]
+position = Vector2(760, 52)
+shape = SubResource("Side1")
+one_way_collision = true
+
+[node name="Side2" type="CollisionShape2D" parent="Terrain"]
+position = Vector2(520, -18)
+shape = SubResource("Side2")
+one_way_collision = true
+
+[node name="LampLedge" type="CollisionShape2D" parent="Terrain"]
+position = Vector2(2120, 322)
+shape = SubResource("LampLedgeShape")
+one_way_collision = true
+
+[node name="CellRoof" type="CollisionShape2D" parent="Terrain"]
+position = Vector2(-1520, -165)
+shape = SubResource("CellRoof")
+
+[node name="CellFloor" type="CollisionShape2D" parent="Terrain"]
+position = Vector2(-1480, 700)
+shape = SubResource("CellFloor")
+
+[node name="UndercroftFloor" type="CollisionShape2D" parent="Terrain"]
+position = Vector2(-770, 865)
+shape = SubResource("UndercroftFloor")
+
+[node name="GateFloor" type="CollisionShape2D" parent="Terrain"]
+position = Vector2(-210, 700)
+shape = SubResource("GateFloor")
+
+[node name="StepWestLow" type="CollisionShape2D" parent="Terrain"]
+position = Vector2(-920, 630)
+shape = SubResource("StepWestLow")
+one_way_collision = true
+
+[node name="StepWestHigh" type="CollisionShape2D" parent="Terrain"]
+position = Vector2(-1070, 550)
+shape = SubResource("StepWestHigh")
+one_way_collision = true
+
+[node name="StepEastLow" type="CollisionShape2D" parent="Terrain"]
+position = Vector2(-655, 630)
+shape = SubResource("StepEastLow")
+one_way_collision = true
+
+[node name="StepEastHigh" type="CollisionShape2D" parent="Terrain"]
+position = Vector2(-480, 550)
+shape = SubResource("StepEastHigh")
+one_way_collision = true
+
+[node name="Gallery1" type="CollisionShape2D" parent="Terrain" groups=["timber"]]
+position = Vector2(-1025, 387)
+shape = SubResource("Gallery1")
+one_way_collision = true
+metadata/hang = -300.0
+
+[node name="Gallery2" type="CollisionShape2D" parent="Terrain" groups=["timber"]]
+position = Vector2(-825, 302)
+shape = SubResource("Gallery2")
+one_way_collision = true
+metadata/hang = -350.0
+
+[node name="Gallery3" type="CollisionShape2D" parent="Terrain" groups=["timber"]]
+position = Vector2(-615, 217)
+shape = SubResource("Gallery3")
+one_way_collision = true
+metadata/hang = -350.0
+
+[node name="Gallery4" type="CollisionShape2D" parent="Terrain"]
+position = Vector2(-380, 142)
+shape = SubResource("Gallery4")
+one_way_collision = true
+
+[node name="FarDepth" type="Node2D" parent="."]
+z_index = -30
+
+
+[node name="Art" type="Node2D" parent="FarDepth"]
+script = ExtResource("7_quay")
+layer = 0
+horizon = 330.0
+
+[node name="MidDepth" type="Node2D" parent="."]
+z_index = -20
+
+
+[node name="Art" type="Node2D" parent="MidDepth"]
+script = ExtResource("7_quay")
+layer = 1
+horizon = 330.0
+
+[node name="RoomArt" type="Node2D" parent="." node_paths=PackedStringArray("terrain", "player")]
+z_index = -9
+script = ExtResource("7_quay")
+terrain = NodePath("../Terrain")
+player = NodePath("../Player")
+
+[node name="Undercroft" parent="." instance=ExtResource("pool")]
+position = Vector2(-1120, 790)
+pool_width = 700.0
+low_depth = 150.0
+high_depth = 150.0
+
+[node name="Door" type="Node2D" parent="."]
+z_index = -2
+position = Vector2(2150, -55)
+script = ExtResource("oak_door")
+crowned = true
+
+[node name="StairLamp" parent="." instance=ExtResource("stair_lamp")]
 z_index = -1
-position = Vector2(1048, 460)
-polygon = PackedVector2Array(-35, 0, -35, -109, -21, -126, 21, -126, 35, -109, 35, 0)
-color = Color(0.19, 0.32, 0.34, 1)
+position = Vector2(1000, 115)
+flag = &"r1.lamp.stair"
 
-[node name="Switch" parent="." instance=ExtResource("4_switch")]
-position = Vector2(1048, 431)
-prompt = "Open Ferry Hall door"
+[node name="LedgeLamp" parent="." instance=ExtResource("stair_lamp")]
+z_index = -1
+position = Vector2(2120, 310)
+flag = &"r1.lamp.ledge"
+
+[node name="CellsLamp" parent="." instance=ExtResource("stair_lamp")]
+z_index = -1
+position = Vector2(-380, 130)
+flag = &"r1.lamp.cells"
+
+[node name="LampCrate" parent="." instance=ExtResource("cargo_crate")]
+position = Vector2(1640, 424)
+travel_left = 40.0
+travel_right = 320.0
+
+[node name="Switch" parent="." node_paths=PackedStringArray("door") instance=ExtResource("4_switch")]
+script = ExtResource("stair_door")
+door = NodePath("../Door")
+position = Vector2(2150, -84)
+prompt = "Open door"
+
+[node name="Label" parent="Switch" index="3"]
+text = ""
+
+[node name="DoorSwitchOutline" type="Line2D" parent="Switch" unique_id=680260130]
+points = PackedVector2Array(-11, 28, -11, -16, -6, -25, 6, -25, 11, -16, 11, 28)
+width = 3.0
+default_color = Color(1, 0.8, 0.45, 1)
 
 [node name="PracticeEnemy" parent="." instance=ExtResource("5_dummy")]
-position = Vector2(374, 428)
+position = Vector2(620, 428)
 
-[node name="EnemyLabel" parent="PracticeEnemy" index="4"]
-prompt_text = "{slash} Hit dummy"
+[node name="KeeperPage" parent="." instance=ExtResource("keeper_page")]
+position = Vector2(500, -30)
+flag = &"r1.page.found"
+page_text = "Day one of the storm. The engine groans. I tell the apprentice it is nothing."
+
+[node name="FloorMite" type="Area2D" parent="."]
+position = Vector2(780, 460)
+script = ExtResource("soot_mite")
+patrol = 140.0
+
+[node name="UndercroftMite" type="Area2D" parent="."]
+position = Vector2(-250, 460)
+script = ExtResource("soot_mite")
+patrol = 70.0
+
+[node name="WaterGateMite" type="Area2D" parent="."]
+position = Vector2(240, 460)
+script = ExtResource("soot_mite")
+patrol = 160.0
 
 [node name="Player" parent="." instance=ExtResource("2_player")]
-position = Vector2(120, 460)
+position = Vector2(-1640, 460)
 
-[node name="MoveSign" type="RichTextLabel" parent="."]
-offset_left = 64.0
-offset_top = 254.0
-mouse_filter = 2
-texture_filter = 1
-fit_content = true
-scroll_active = false
-autowrap_mode = 0
-script = ExtResource("input_hint")
-prompt_text = "R1 · Shallows Tutorial\n{move} Move\n{player_reset} Return to checkpoint"
-
-[node name="JumpSign" type="RichTextLabel" parent="."]
-offset_left = 435.0
-offset_top = 291.0
-mouse_filter = 2
-texture_filter = 1
-fit_content = true
-scroll_active = false
-autowrap_mode = 0
-script = ExtResource("input_hint")
-prompt_text = "{jump} Jump across →"
-
-[node name="ExitSign" type="RichTextLabel" parent="."]
-offset_left = 930.0
-offset_right = 1145.0
-offset_top = 265.0
-horizontal_alignment = 1
-mouse_filter = 2
-texture_filter = 1
-fit_content = true
-scroll_active = false
-autowrap_mode = 0
-script = ExtResource("input_hint")
-prompt_text = "R2 · Ferry Hall\n{interact} Use the door switch"
+[node name="Camera" type="Camera2D" parent="Player"]
+zoom = Vector2(1.25, 1.25)
+limit_left = -1840
+limit_top = -580
+limit_right = 2480
+limit_bottom = 900
+script = ExtResource("room_camera")
 
 [connection signal="target_hit" from="Player" to="." method="_on_target_hit"]
 
-[editable path="PracticeEnemy"]
+[editable path="Switch"]
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="AreaTitle" type="Label" parent="HUD"]
+mouse_filter = 2
+script = ExtResource("area_title")
+area = "The Shallows"

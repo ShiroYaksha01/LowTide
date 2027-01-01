@@ -1,5 +1,9 @@
 extends Node2D
 
+const R3: String = "res://scenes/rooms/r3_flooded_street.tscn"
+const R4: String = "res://scenes/rooms/r4_market_entrance.tscn"
+const TideController = preload("res://scripts/tests/tide_test_controller.gd")
+
 @onready var _controller = $TideController
 @onready var _pool = $TidePool
 @onready var _raft = $TideRaft
@@ -119,7 +123,77 @@ func _run_all_tests() -> void:
 	_assert_true(safe_ride_ok and WorldState.tide == GameTypes.Tide.HIGH and not _controller.is_changing, "Test 4c: With clear headroom, TideRaft safely carried rider to HIGH tide")
 	_assert_true(_player.global_position.y <= _raft.global_position.y + 4.0, "Test 4d: Rider remained on/above raft deck (player_y=%.1f, raft_y=%.1f)" % [_player.global_position.y, _raft.global_position.y])
 
+	for child: Node in get_children():
+		child.queue_free()
+	await _wait_physics(3)
+	await _test_room_feedback(R3, ^"TideSocket", ^"FloatingLog", "log", Vector2(982, 374))
+	await _test_room_feedback(R4, ^"Sluice", ^"FishCrate", "fish crate", Vector2(1910, 405))
+
 	if _failures.is_empty():
 		print("=== ALL LT-038 TIDE SOFTLOCK GUARD TESTS PASSED ===")
 	else:
 		print("=== LT-038 TESTS FAILED: %d ===" % _failures.size())
+	if get_tree().current_scene == self:
+		get_tree().quit(int(not _failures.is_empty()))
+
+
+func _test_room_feedback(path: String, anchor_path: NodePath, raft_path: NodePath,
+	raft_name: String, anchor_feet: Vector2) -> void:
+	WorldState.new_game()
+	WorldState.set_flag(Ids.R3_HANDLE_COLLECTED)
+	WorldState.set_flag(Ids.R3_HANDLE_INSTALLED)
+	WorldState.set_flag(Ids.R3_LEVER_RELEASED)
+	var room: TransitionRoom = (load(path) as PackedScene).instantiate()
+	add_child(room)
+	var controller: TideController = room.get_node("TideController")
+	var anchor: Interactable = room.get_node(anchor_path)
+	var raft: Node2D = room.get_node(raft_path)
+	var player: CharacterBody2D = room.player
+	player.position = anchor_feet
+	await _wait_physics(8)
+	_assert_true(anchor.can_interact() and anchor.prompt == "Raise tide",
+			"%s shows the settled Low Tide prompt" % raft_name)
+	await _tap_action(&"player_interact")
+	await _wait_for_tide(controller, true)
+	_assert_true(controller.is_changing
+			and not anchor.can_interact() and anchor.prompt.is_empty(),
+			"%s shows rising feedback and hides the reverse action" % raft_name)
+	await _tap_action(&"player_interact")
+	_assert_true(controller.is_changing and WorldState.tide == GameTypes.Tide.HIGH,
+			 "%s ignores repeated input while rising" % raft_name)
+	await _wait_for_tide(controller, false)
+	_assert_true(anchor.can_interact() and anchor.prompt == "Lower tide",
+			"%s restores the action at settled High Tide" % raft_name)
+
+	var pool_bottom: float = controller.tide_pool.global_position.y
+	var low_deck: float = pool_bottom - controller.tide_pool.low_depth - raft.freeboard
+	player.set_physics_process(false)
+	player.position = Vector2(raft.position.x, low_deck + 12.0)
+	await _wait_physics(4)
+	_assert_true(not controller.request_toggle()
+			and anchor.prompt == "Lower tide" and WorldState.tide == GameTypes.Tide.HIGH,
+			"%s explains the refusal and lets the player retry" % raft_name)
+	player.position = anchor_feet
+	player.velocity = Vector2.ZERO
+	player.set_physics_process(true)
+	await _wait_physics(6)
+	await _tap_action(&"player_interact")
+	await _wait_for_tide(controller, true)
+	_assert_true(controller.is_changing
+			and not anchor.can_interact() and anchor.prompt.is_empty(),
+			"%s shows lowering feedback and hides the reverse action" % raft_name)
+	await _tap_action(&"player_interact")
+	_assert_true(controller.is_changing and WorldState.tide == GameTypes.Tide.LOW,
+			 "%s ignores repeated input while lowering" % raft_name)
+	await _wait_for_tide(controller, false)
+	_assert_true(anchor.can_interact() and anchor.prompt == "Raise tide",
+			"%s restores the action at settled Low Tide" % raft_name)
+	room.queue_free()
+	await _wait_physics(3)
+
+
+func _wait_for_tide(controller: TideController, changing: bool) -> void:
+	for frame: int in 240:
+		if controller.is_changing == changing:
+			return
+		await _wait_physics(1)

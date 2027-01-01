@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/tests/deep_water_access_test.gd" id="1_test"]
+[ext_resource type="PackedScene" path="res://scenes/world/tide_pool.tscn" id="2_pool"]
+[ext_resource type="PackedScene" path="res://scenes/components/graybox_platform.tscn" id="3_plat"]
+[ext_resource type="PackedScene" path="res://scenes/world/deep_water_barrier.tscn" id="4_barrier"]
+[ext_resource type="PackedScene" path="res://scenes/props/diving_bell_pedestal.tscn" id="5_bell"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="6_player"]
+
+[node name="DeepWaterAccessTest" type="Node2D"]
+script = ExtResource("1_test")
+
+[node name="Backdrop" type="CanvasLayer" parent="."]
+layer = -1
+
+[node name="Color" type="ColorRect" parent="Backdrop"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.047, 0.075, 0.102, 1)
+
+[node name="DeepPool" parent="." instance=ExtResource("2_pool")]
+position = Vector2(360, 600)
+pool_width = 432.0
+low_depth = 360.0
+high_depth = 360.0
+
+[node name="LeftDeck" parent="." instance=ExtResource("3_plat")]
+position = Vector2(0, 224)
+block_size = Vector2(360, 376)
+
+[node name="RightDeck" parent="." instance=ExtResource("3_plat")]
+position = Vector2(792, 224)
+block_size = Vector2(360, 376)
+
+[node name="ChamberFloor" parent="." instance=ExtResource("3_plat")]
+position = Vector2(0, 600)
+block_size = Vector2(1152, 48)
+
+[node name="DeepWaterBarrier" parent="." instance=ExtResource("4_barrier")]
+position = Vector2(360, 320)
+barrier_size = Vector2(432, 24)
+
+[node name="DivingBellPedestal" parent="." instance=ExtResource("5_bell")]
+position = Vector2(220, 224)
+
+[node name="Player" parent="." instance=ExtResource("6_player")]
+position = Vector2(120, 224)

@@ -259,7 +259,9 @@ Owner: SRENG SOPHEAKANHA. Detailed contract follows in LT-018.
 
 | Call | Meaning |
 |---|---|
-| `RoomTransitions.go_to(room_id, spawn_id)` | Used by doors |
+| `RoomTransitions.travel_to(room_id, spawn_id)` | Used by doors: fades out, calls `go_to()`, fades in |
+| `RoomTransitions.go_to(room_id, spawn_id)` | The change itself; used directly by respawn |
+| `Respawn.reset()` | The player's reset: fades out, calls `respawn()`, fades in |
 | `Respawn.respawn(reason)` | Used by hazards (`&"hazard"`), bounds (`&"out_of_bounds"`) and the reset action (`&"reset"`) |
 
 Order, for both: lock input → set `WorldState.tide` to the spawn's `entry_tide` → load or reload the room → place the player with zero velocity → unlock input. Repeated requests during this sequence are ignored.

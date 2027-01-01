@@ -1,0 +1,16 @@
+@startuml
+class PlayerPC
+class Windows
+class LowTideExecutable {
+  Godot4Runtime
+  SessionProgressInMemory
+}
+class EmbeddedGamePack {
+  Scenes
+  Scripts
+  Assets
+}
+PlayerPC --> Windows : runs
+Windows --> LowTideExecutable : executes
+LowTideExecutable *-- EmbeddedGamePack : embeds
+@enduml

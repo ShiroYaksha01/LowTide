@@ -2,11 +2,14 @@
 
 [ext_resource type="Script" uid="uid://6hdn6hxkarx5" path="res://scripts/player/player.gd" id="1_player"]
 [ext_resource type="SpriteFrames" path="res://sprite/player/player_frames.tres" id="2_frames"]
-[ext_resource type="Texture2D" path="res://assets/sprites/player/export/fx_attack_slash.png" id="3_slash"]
-[ext_resource type="PackedScene" path="res://scenes/ui/interaction_prompt.tscn" id="4_prompt"]
+[ext_resource type="SpriteFrames" path="res://resources/hook_slash_frames.tres" id="3_slash"]
+[ext_resource type="Material" path="res://resources/fx_unshaded.tres" id="7_unshaded"]
+[ext_resource type="Script" path="res://scripts/player/reach_glint.gd" id="4_glint"]
+[ext_resource type="Script" path="res://scripts/player/player_eyes.gd" id="5_eyes"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/lamplighter/eyes.png" id="6_eyes"]
 
 [sub_resource type="RectangleShape2D" id="BodyShape"]
-size = Vector2(34, 76)
+size = Vector2(28, 66)
 
 [sub_resource type="RectangleShape2D" id="InteractionShape"]
 size = Vector2(92, 74)
@@ -15,45 +18,13 @@ size = Vector2(92, 74)
 size = Vector2(2, 2)
 
 [sub_resource type="RectangleShape2D" id="HookShape"]
-size = Vector2(79, 65)
+size = Vector2(110, 76)
 
 [sub_resource type="RectangleShape2D" id="UpShape"]
 size = Vector2(78, 77)
 
 [sub_resource type="RectangleShape2D" id="DownShape"]
 size = Vector2(58, 91)
-
-[sub_resource type="AtlasTexture" id="SlashStart"]
-atlas = ExtResource("3_slash")
-region = Rect2(0, 0, 96, 64)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="SlashStrike"]
-atlas = ExtResource("3_slash")
-region = Rect2(96, 0, 96, 64)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="SlashEnd"]
-atlas = ExtResource("3_slash")
-region = Rect2(192, 0, 96, 64)
-filter_clip = true
-
-[sub_resource type="SpriteFrames" id="SlashFrames"]
-animations = [{
-"frames": [{
-"duration": 0.3,
-"texture": SubResource("SlashStart")
-}, {
-"duration": 0.4,
-"texture": SubResource("SlashStrike")
-}, {
-"duration": 0.3,
-"texture": SubResource("SlashEnd")
-}],
-"loop": 0,
-"name": &"fx_attack_slash",
-"speed": 10.0
-}]
 
 [node name="Player" type="CharacterBody2D" unique_id=1392791209]
 collision_layer = 32
@@ -64,27 +35,33 @@ script = ExtResource("1_player")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=253861057]
 texture_filter = 1
-position = Vector2(0, -58)
+position = Vector2(0, -50)
 scale = Vector2(2, 2)
 sprite_frames = ExtResource("2_frames")
 animation = &"idle"
 autoplay = "idle"
 
+[node name="Eyes" type="Sprite2D" parent="AnimatedSprite2D"]
+texture = ExtResource("6_eyes")
+centered = false
+hframes = 6
+script = ExtResource("5_eyes")
+
 [node name="SlashEffect" type="AnimatedSprite2D" parent="."]
 visible = false
+z_index = 2
 texture_filter = 1
-position = Vector2(9, -50.5)
-sprite_frames = SubResource("SlashFrames")
-animation = &"fx_attack_slash"
+material = ExtResource("7_unshaded")
+sprite_frames = ExtResource("3_slash")
+animation = &"slash_side"
 centered = false
-offset = Vector2(-8, -32)
 
 [node name="BodyShape" type="CollisionShape2D" parent="."]
-position = Vector2(0, -38)
+position = Vector2(0, -33)
 shape = SubResource("BodyShape")
 
 [node name="InteractionReach" type="Area2D" parent="."]
-position = Vector2(0, -36)
+position = Vector2(0, -30)
 collision_layer = 0
 collision_mask = 12
 monitorable = false
@@ -101,7 +78,7 @@ monitorable = false
 shape = SubResource("WaterShape")
 
 [node name="HookReach" type="ShapeCast2D" parent="."]
-position = Vector2(47.5, -50.5)
+position = Vector2(63, -38)
 enabled = false
 shape = SubResource("HookShape")
 target_position = Vector2(0, 0)
@@ -110,7 +87,7 @@ collide_with_areas = true
 collide_with_bodies = false
 
 [node name="UpReach" type="ShapeCast2D" parent="."]
-position = Vector2(0, -84.5)
+position = Vector2(0, -73)
 enabled = false
 shape = SubResource("UpShape")
 target_position = Vector2(0, 0)
@@ -127,10 +104,8 @@ collision_mask = 2
 collide_with_areas = true
 collide_with_bodies = false
 
-[node name="InteractPrompt" parent="." instance=ExtResource("4_prompt")]
-
-[node name="GrabPrompt" parent="." instance=ExtResource("4_prompt")]
+[node name="Glint" type="Node2D" parent="."]
+script = ExtResource("4_glint")
 
 [connection signal="animation_finished" from="AnimatedSprite2D" to="." method="_on_animation_finished"]
-[connection signal="animation_changed" from="AnimatedSprite2D" to="." method="_on_sprite_animation_changed"]
 [connection signal="animation_finished" from="SlashEffect" to="." method="_stop_slash"]

@@ -1,8 +1,11 @@
 extends "res://scripts/rooms/shallows_room.gd"
 
-var from_market: bool:
-	get:
-		return arrival_spawn_id == Ids.SPAWN_FROM_R4
+const CHAIN := preload("res://sprite/props/chain.png")
+const TidePool = preload("res://scripts/world/tide_pool.gd")
+const OakDoor = preload("res://scripts/world/oak_door.gd")
+
+@onready var _pool: TidePool = $TidePool
+@onready var _market_door: OakDoor = $MarketDoor/StoneArch
 
 
 func _ready() -> void:
@@ -12,77 +15,70 @@ func _ready() -> void:
 		$MaintenanceChest.set_opened()
 		$BrassHandle.hide()
 
-	$FloatingLog.set_physics_process(WorldState.has_flag(Ids.R3_LEVER_RELEASED))
-	$TidePool.tide_started.connect(queue_redraw.unbind(1))
-	$TidePool.tide_settled.connect(queue_redraw.unbind(1))
+	_chain_log()
+	_free_log(WorldState.has_flag(Ids.R3_LEVER_RELEASED))
 	WorldState.flag_changed.connect(_on_flag_changed)
-	$TidePool.tide_started.connect(_refresh_guide.unbind(1))
-	$TidePool.tide_settled.connect(_refresh_guide.unbind(1))
-	$TideController.change_refused.connect(_on_tide_refused)
-	_refresh_guide()
+	_pool.tide_started.connect(_refresh_door.unbind(1))
+	_pool.tide_settled.connect(_refresh_door.unbind(1))
+	_refresh_door()
 
 
 func _collect_handle() -> void:
 	WorldState.set_flag(Ids.R3_HANDLE_COLLECTED)
 	$BrassHandle.hide()
 	$TideSocket.refresh()
-	_refresh_guide()
 
 
 func _on_flag_changed(flag: StringName, value: bool) -> void:
 	if flag == Ids.R3_HANDLE_INSTALLED and value:
 		WorldState.set_flag(Ids.R3_LEVER_RELEASED)
 	elif flag == Ids.R3_LEVER_RELEASED:
-		$FloatingLog.set_physics_process(value)
-	_refresh_guide()
+		_free_log(value)
+	if flag in [Ids.R3_HANDLE_COLLECTED, Ids.R3_HANDLE_INSTALLED, Ids.R3_LEVER_RELEASED]:
+		_refresh_door()
 
 
-func _physics_process(_delta: float) -> void:
-	$HUD/SwimHint.visible = $Player/WaterProbe.overlaps_area($TidePool)
+## Until the lever lets it go, the log is chained to the bed of the shaft.
+func _chain_log() -> void:
+	for side: float in [-1.0, 1.0]:
+		var chain := Sprite2D.new()
+		chain.name = "Chain%d" % int(side)
+		chain.texture = CHAIN
+		chain.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		chain.region_enabled = true
+		chain.region_rect = Rect2(0.0, 0.0, CHAIN.get_width(), 18.0)
+		chain.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		chain.scale = Vector2.ONE * 2.0
+		chain.position = Vector2(side * 62.0, 14.0)
+		chain.add_to_group(&"log_chains")
+		$FloatingLog.add_child(chain)
 
 
-func _draw() -> void:
-	if $TidePool.is_transitioning or not $TidePool.target_is_high:
-		return
-	var direction := -1 if from_market else 1
-	for start in [Vector2(1048, 358), Vector2(1358, 358)]:
-		var ink: Color = Color(0.93, 0.94, 0.83)
-		for i in range(0, 12, 2):
-			draw_line(_jump_hint(start, i), _jump_hint(start, i + 1), ink, 2.5, true)
-		var tip: Vector2 = _jump_hint(start, 12)
-		draw_polyline(PackedVector2Array([tip - Vector2(12 * direction, 3), tip, tip - Vector2(2 * direction, 13)]), ink, 2.5, true)
+func _free_log(released: bool) -> void:
+	$FloatingLog.set_physics_process(released)
+	for chain: Node in $FloatingLog.get_children():
+		if chain.is_in_group(&"log_chains"):
+			(chain as Sprite2D).visible = not released
 
 
-func _jump_hint(start: Vector2, step: int) -> Vector2:
-	var t: float = (12 - step if from_market else step) / 12.0
-	return start + Vector2(138 * t, -156 * t * (1 - t))
+## A door's lanterns burn when it will open.
+func _refresh_door() -> void:
+	_market_door.left_lit = _can_enter_market()
+	_market_door.right_lit = _can_enter_market()
 
 
-func _refresh_guide() -> void:
-	var guide: Label = $HUD/Guide
-	if not WorldState.has_flag(Ids.R3_HANDLE_COLLECTED):
-		guide.text = "Push the workshop box to reach the brass handle."
-	elif not WorldState.has_flag(Ids.R3_HANDLE_INSTALLED):
-		guide.text = "Fit the brass handle into the socket by the water."
-	elif $TidePool.is_transitioning:
-		guide.text = "Wait for the tide to settle."
-	elif WorldState.tide == GameTypes.Tide.LOW:
-		guide.text = "Pull the lever to raise the log."
-	elif from_market:
-		guide.text = "← Jump across the log to R2"
-	else:
-		guide.text = "Jump across the log to R4 →"
-
-
-func _on_tide_refused(_target: GameTypes.Tide) -> void:
-	$HUD/Guide.text = "Log path blocked · Step clear and try again."
+func _can_enter_market() -> bool:
+	return WorldState.has_flag(Ids.R3_LEVER_RELEASED) and WorldState.tide == GameTypes.Tide.HIGH \
+			and not _pool.is_transitioning
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed(&"player_interact") or not player.is_on_floor():
 		return
 	if player.position.distance_to($HubDoor.position) < 55:
-		RoomTransitions.go_to(Ids.R2, Ids.SPAWN_FROM_R3)
+		RoomTransitions.travel_to(Ids.R2, Ids.SPAWN_FROM_R3)
 	elif player.position.distance_to($MarketDoor.position) < 55:
-		if WorldState.has_flag(Ids.R3_LEVER_RELEASED) and WorldState.tide == GameTypes.Tide.HIGH and not $TidePool.is_transitioning:
-			RoomTransitions.go_to(Ids.R4, Ids.SPAWN_FROM_R3)
+		if _can_enter_market():
+			RoomTransitions.travel_to(Ids.R4, Ids.SPAWN_FROM_R3)
+		else:
+			_market_door.rattle()

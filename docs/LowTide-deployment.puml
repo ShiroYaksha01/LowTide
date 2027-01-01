@@ -1,0 +1,15 @@
+@startuml
+title LowTide | Windows MVP deployment
+node "Player PC" as PC <<device>> {
+  node "Windows" as OS <<executionEnvironment>> {
+    artifact "LowTide.exe" as Game {
+      artifact "Embedded game pack (.pck)" as Pack
+    }
+    note right of Game
+      The Godot 4 runtime loads scenes,
+      scripts and assets from the pack.
+      Progress stays in memory until exit.
+    end note
+  }
+}
+@enduml

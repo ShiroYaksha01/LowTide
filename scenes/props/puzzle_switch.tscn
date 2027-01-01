@@ -32,9 +32,11 @@ color = Color(1, 0.765, 0.541, 1)
 polygon = PackedVector2Array(-7, -5, 7, -5, 7, 5, -7, 5)
 
 [node name="Status" type="Label" parent="."]
-offset_left = -64.0
+offset_left = 0.0
 offset_top = -82.0
-offset_right = 64.0
+offset_right = 0.0
+offset_bottom = -82.0
+grow_horizontal = 2
 mouse_filter = 2
 theme_override_font_sizes/font_size = 13
 text = "Switch Ready"

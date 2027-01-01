@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/interactables/conditional_gate.gd" id="1_gate"]
+[ext_resource type="Texture2D" path="res://sprite/props/portcullis.png" id="grille"]
 
 [sub_resource type="RectangleShape2D" id="GateBlocker"]
 size = Vector2(32, 160)
@@ -13,25 +14,22 @@ script = ExtResource("1_gate")
 position = Vector2(0, -80)
 shape = SubResource("GateBlocker")
 
-[node name="Panel" type="Polygon2D" parent="."]
-position = Vector2(0, -160)
-color = Color(0.26, 0.38, 0.38, 1)
-polygon = PackedVector2Array(-16, 160, -16, 0, 16, 0, 16, 160)
-
-[node name="Crossbars" type="Polygon2D" parent="Panel"]
-color = Color(0.69, 0.56, 0.4, 1)
-polygon = PackedVector2Array(-16, 145, -16, 130, 16, 15, 16, 30)
-
-[node name="Lintel" type="Polygon2D" parent="."]
-color = Color(0.69, 0.56, 0.4, 1)
-polygon = PackedVector2Array(-28, -165, 28, -165, 28, -157, -28, -157)
+[node name="Panel" type="Sprite2D" parent="."]
+texture_filter = 1
+position = Vector2(-22, -162)
+scale = Vector2(2, 2)
+texture = ExtResource("grille")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 22, 82)
 
 [node name="Status" type="Label" parent="."]
 z_index = 4
-offset_left = -90.0
+offset_left = 0.0
 offset_top = -214.0
-offset_right = 90.0
-offset_bottom = -190.0
+offset_right = 0.0
+offset_bottom = -214.0
+grow_horizontal = 2
 mouse_filter = 2
 theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 18

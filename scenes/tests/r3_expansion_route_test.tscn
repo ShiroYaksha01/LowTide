@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/tests/r3_expansion_route_test.gd" id="test"]
+
+[node name="R3ExpansionRouteTest" type="Node"]
+script = ExtResource("test")

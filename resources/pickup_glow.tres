@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://dohijpj2wesve"]
+
+[sub_resource type="Shader" id="Glow"]
+code = "shader_type canvas_item;
+render_mode unshaded, blend_add;
+varying vec4 tint;
+void vertex() { tint = COLOR; }
+void fragment() {
+	vec4 spark = texture(TEXTURE, UV);
+	COLOR = vec4(mix(tint.rgb, vec3(1.0), spark.g * spark.g), spark.a * tint.a);
+}"
+
+[resource]
+shader = SubResource("Glow")

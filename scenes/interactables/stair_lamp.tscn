@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/interactables/stair_lamp.gd" id="1_lamp"]
+[ext_resource type="Texture2D" path="res://sprite/props/brazier.png" id="art"]
+
+[sub_resource type="RectangleShape2D" id="LampReach"]
+size = Vector2(40, 60)
+
+[node name="StairLamp" type="Area2D"]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_lamp")
+prompt = "Light lamp"
+prompt_height = 112.0
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+position = Vector2(0, -30)
+shape = SubResource("LampReach")
+
+[node name="Art" type="Sprite2D" parent="."]
+texture_filter = 1
+position = Vector2(0, -51)
+scale = Vector2(2, 2)
+texture = ExtResource("art")
+hframes = 4

@@ -10,6 +10,7 @@ const PlayerController = preload("res://scripts/player/player.gd")
 
 var _rooms: Dictionary[StringName, String] = {}
 var _in_progress := false
+var _travelling := false
 
 
 func register_room(room_id: StringName, scene_path: String) -> bool:
@@ -18,6 +19,27 @@ func register_room(room_id: StringName, scene_path: String) -> bool:
 		return false
 	_rooms[room_id] = scene_path
 	return true
+
+
+## The way through a door: the player walks on into the dark, and the room changes behind it.
+func travel_to(room_id: StringName, spawn_id: StringName) -> void:
+	if _in_progress or _travelling or Respawn.is_respawning():
+		return
+	_travelling = true
+	var source := get_tree().current_scene as TransitionRoom
+	source.player.walk_out()
+	await ScreenFade.close()
+	_travelling = false
+	if get_tree().current_scene != source:
+		ScreenFade.open()
+	elif not go_to(room_id, spawn_id):
+		source.player.set_transition_locked(false)
+		ScreenFade.open()
+
+
+## Nothing may hurt or stop a player who is already on the way out.
+func is_travelling() -> bool:
+	return _travelling
 
 
 ## False means synchronous rejection. True means one deferred outcome signal will follow.

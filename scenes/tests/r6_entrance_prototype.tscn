@@ -1,0 +1,101 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/tests/r6_entrance_prototype.gd" id="1_proto"]
+[ext_resource type="Script" path="res://scripts/tests/tide_test_controller.gd" id="2_ctrl"]
+[ext_resource type="PackedScene" path="res://scenes/world/tide_pool.tscn" id="3_pool"]
+[ext_resource type="PackedScene" path="res://scenes/components/graybox_platform.tscn" id="4_plat"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/tide_anchor.tscn" id="5_anchor"]
+[ext_resource type="PackedScene" path="res://scenes/props/diving_bell_pedestal.tscn" id="6_bell"]
+[ext_resource type="PackedScene" path="res://scenes/world/deep_water_barrier.tscn" id="7_barrier"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="8_player"]
+
+[sub_resource type="RectangleShape2D" id="R6ZoneShape"]
+size = Vector2(96, 130)
+
+[node name="R6EntrancePrototype" type="Node2D"]
+script = ExtResource("1_proto")
+
+[node name="Backdrop" type="CanvasLayer" parent="."]
+layer = -1
+
+[node name="Color" type="ColorRect" parent="Backdrop"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.047, 0.075, 0.102, 1)
+
+[node name="Title" type="Label" parent="."]
+offset_left = 24.0
+offset_top = 18.0
+offset_right = 680.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.68, 0.88, 0.9, 1)
+theme_override_font_sizes/font_size = 18
+text = "LT-060 · R6 Deep-Water Entrance Physics Prototype"
+
+[node name="TideController" type="Node" parent="." node_paths=PackedStringArray("tide_pool")]
+script = ExtResource("2_ctrl")
+tide_pool = NodePath("../ConduitPool")
+
+[node name="ConduitPool" parent="." instance=ExtResource("3_pool")]
+position = Vector2(380, 600)
+pool_width = 740.0
+low_depth = 140.0
+high_depth = 340.0
+transition_seconds = 0.25
+
+[node name="R2HubDeck" parent="." instance=ExtResource("4_plat")]
+position = Vector2(0, 240)
+block_size = Vector2(380, 360)
+
+[node name="ConduitCeiling" parent="." instance=ExtResource("4_plat")]
+position = Vector2(600, 240)
+block_size = Vector2(552, 180)
+
+[node name="ConduitFloor" parent="." instance=ExtResource("4_plat")]
+position = Vector2(0, 600)
+block_size = Vector2(1152, 48)
+
+[node name="RightWall" parent="." instance=ExtResource("4_plat")]
+position = Vector2(1120, 240)
+block_size = Vector2(32, 360)
+
+[node name="R6Barrier" parent="." instance=ExtResource("7_barrier")]
+position = Vector2(600, 420)
+barrier_size = Vector2(24, 180)
+require_high_tide = true
+
+[node name="TideAnchor" parent="." node_paths=PackedStringArray("tide_controller") instance=ExtResource("5_anchor")]
+position = Vector2(240, 240)
+tide_controller = NodePath("../TideController")
+
+[node name="DivingBellPedestal" parent="." instance=ExtResource("6_bell")]
+position = Vector2(120, 240)
+
+[node name="FromR6Spawn" type="Marker2D" parent="."]
+position = Vector2(330, 240)
+
+[node name="R6EntranceZone" type="Area2D" parent="."]
+position = Vector2(1040, 520)
+collision_layer = 0
+collision_mask = 32
+monitorable = false
+
+[node name="Shape" type="CollisionShape2D" parent="R6EntranceZone"]
+shape = SubResource("R6ZoneShape")
+
+[node name="Label" type="Label" parent="R6EntranceZone"]
+offset_left = -56.0
+offset_top = -88.0
+offset_right = 56.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.55, 0.92, 0.82, 1)
+theme_override_font_sizes/font_size = 13
+text = "R6 Conduit"
+horizontal_alignment = 1
+
+[node name="Player" parent="." instance=ExtResource("8_player")]
+position = Vector2(120, 240)

@@ -1,9 +1,6 @@
 extends CharacterBody2D
 
 signal target_hit(target: Area2D, pogo: bool)
-signal health_changed(current: int, max_health: int)
-signal damaged(amount: int, current: int)
-signal defeated
 
 const Pushable = preload("res://scripts/player/pushable_body.gd")
 const ReachGlint = preload("res://scripts/player/reach_glint.gd")
@@ -50,9 +47,6 @@ const RECOIL_FADE := 1500.0
 @export var surface_buoyancy_speed: float = 160.0
 @export var diving_bell_swim_multiplier: float = 1.2
 @export var grab_speed := 72.0
-@export_range(1, 10, 1) var max_health := 3
-@export_range(1, 10, 1) var attack_damage := 1
-@export_range(0.0, 5.0, 0.05) var hurt_invulnerability_time := 0.8
 
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var _reach: Area2D = $InteractionReach
@@ -96,7 +90,6 @@ var _swim_level := false
 var _in_water: bool = false
 var _coyote_timer := 0.0
 var _jump_buffer_timer := 0.0
-var _invulnerability_timer := 0.0
 var _jump_rising := false
 var _interaction: Interactable
 var _held_body: Pushable
@@ -110,24 +103,6 @@ var _recoil := 0.0
 var _wake_wait := 0.0
 var _wake_rate := 1.0
 var _lantern_energy := -1.0
-var health := 3
-
-
-func is_invulnerable() -> bool:
-	return _invulnerability_timer > 0.0 or _action == &"hurt" or is_down()
-
-
-func heal(amount: int) -> void:
-	if amount <= 0 or health >= max_health:
-		return
-	health = mini(health + amount, max_health)
-	health_changed.emit(health, max_health)
-
-
-func reset_health() -> void:
-	health = max_health
-	_invulnerability_timer = 0.0
-	health_changed.emit(health, max_health)
 
 
 func is_underwater() -> bool:
@@ -164,8 +139,6 @@ func walk_out() -> void:
 
 
 func _ready() -> void:
-	health = max_health
-	health_changed.emit(health, max_health)
 	sprite.frame_changed.connect(_on_frame_changed)
 
 
@@ -186,8 +159,6 @@ func _process(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if _invulnerability_timer > 0.0:
-		_invulnerability_timer = maxf(_invulnerability_timer - delta, 0.0)
 	if _transition_locked:
 		if _walking_out:
 			if not is_on_floor() and not is_underwater():
@@ -373,9 +344,6 @@ func play_respawn(wait := 0.0, rate := 1.0) -> void:
 	_in_water = false
 	_coyote_timer = 0.0
 	_jump_buffer_timer = 0.0
-	_invulnerability_timer = 0.0
-	health = max_health
-	health_changed.emit(health, max_health)
 	_jump_rising = false
 	velocity = Vector2.ZERO
 	_start_action(&"respawn")
@@ -432,11 +400,10 @@ func _kindle(seconds: float) -> void:
 		create_tween().tween_property(light, ^"energy", _lantern_energy, seconds).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 
 
-func take_damage(amount := 1, knockback_from := Vector2.INF) -> bool:
-	if amount <= 0 or is_invulnerable() or health <= 0:
-		return false
-	health = maxi(health - amount, 0)
-	_invulnerability_timer = hurt_invulnerability_time
+## from_x is where the blow came from; without it the player is knocked backwards.
+func take_hit(from_x: float = NAN) -> void:
+	if _action == &"hurt" or is_down():
+		return
 	_held_body = null
 	_interaction = null
 	_swam_upward = false
@@ -445,23 +412,10 @@ func take_damage(amount := 1, knockback_from := Vector2.INF) -> bool:
 	_jump_buffer_timer = 0.0
 	_jump_rising = false
 	var away := 1.0 if sprite.flip_h else -1.0
-	if knockback_from.is_finite():
-		away = 1.0 if global_position.x >= knockback_from.x else -1.0
+	if not is_nan(from_x):
+		away = 1.0 if global_position.x >= from_x else -1.0
 	velocity = Vector2(150.0 * away, -190.0)
 	_start_action(&"hurt")
-	damaged.emit(amount, health)
-	health_changed.emit(health, max_health)
-	if health <= 0:
-		defeated.emit()
-		if Respawn != null:
-			Respawn.respawn(Respawn.REASON_DEFEAT)
-	return true
-
-
-## from_x is where the blow came from; without it the player is knocked backwards.
-func take_hit(from_x: float = NAN) -> void:
-	var source := Vector2(from_x, global_position.y) if not is_nan(from_x) else Vector2.INF
-	take_damage(1, source)
 
 
 func is_dash_safe() -> bool:
@@ -680,10 +634,6 @@ func _resolve_swing_hit(reach: ShapeCast2D, pogo := false) -> void:
 			target.call(&"take_slash", self)
 			if not pogo and reach == _hook_cast:
 				_recoil = RECOIL_SPEED * signf(global_position.x - target.global_position.x)
-		elif target.has_method(&"take_damage"):
-			target.call(&"take_damage", attack_damage, global_position)
-		elif target.get_parent() != null and target.get_parent().has_method(&"take_damage"):
-			target.get_parent().call(&"take_damage", attack_damage, global_position)
 		target_hit.emit(target, pogo)
 		return
 

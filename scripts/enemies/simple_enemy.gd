@@ -1,6 +1,7 @@
 class_name SimpleEnemy
 extends CharacterBody2D
-## Single simple enemy AI: patrols, detects player, chases, attacks, and can be defeated (LT-080).
+## Single simple enemy AI: patrols, detects player, chases, telegraphs & attacks via Health,
+## and can be defeated by slashes or Lantern Flare (LT-080).
 
 signal damaged(amount: int, remaining_hp: int)
 signal attacked(target: Node2D)
@@ -12,7 +13,8 @@ enum State { PATROL, CHASE, ATTACK, HURT, DEFEATED }
 @export var patrol_speed := 75.0
 @export var chase_speed := 135.0
 @export var patrol_distance := 96.0
-@export_range(1, 5, 1) var attack_damage := 1
+@export_range(0.05, 1.5, 0.05) var attack_windup := 0.22
+@export_range(0.05, 1.0, 0.05) var attack_recovery := 0.18
 @export_range(0.2, 5.0, 0.05) var attack_cooldown := 0.9
 @export var gravity := 1275.0
 
@@ -29,9 +31,14 @@ var state: State = State.PATROL
 
 var _spawn_x := 0.0
 var _facing := 1.0
-var _target: Node2D
+var _target: CharacterBody2D
 var _attack_cooldown_timer := 0.0
 var _state_timer := 0.0
+var _attack_struck := false
+
+
+func _init() -> void:
+	add_to_group(&"enemies")
 
 
 func _ready() -> void:
@@ -62,8 +69,9 @@ func _physics_process(delta: float) -> void:
 				_update_visuals()
 		State.ATTACK:
 			velocity.x = 0.0
-			if _state_timer <= 0.0:
-				_telegraph.hide()
+			if not _attack_struck and _state_timer <= 0.0:
+				_resolve_attack_strike()
+			elif _attack_struck and _state_timer <= 0.0:
 				state = State.CHASE if is_instance_valid(_target) else State.PATROL
 				_update_visuals()
 		State.CHASE:
@@ -71,7 +79,7 @@ func _physics_process(delta: float) -> void:
 				state = State.PATROL
 				_update_visuals()
 			elif _is_target_in_attack_range() and _attack_cooldown_timer <= 0.0:
-				_perform_attack(_target)
+				_begin_attack_telegraph(_target)
 			else:
 				var dx := _target.global_position.x - global_position.x
 				if absf(dx) > 12.0:
@@ -106,6 +114,7 @@ func take_damage(amount := 1, from_pos := Vector2.INF) -> bool:
 
 	state = State.HURT
 	_state_timer = 0.2
+	_attack_struck = false
 	_telegraph.hide()
 	var push_dir := -_facing
 	if from_pos.is_finite():
@@ -115,16 +124,24 @@ func take_damage(amount := 1, from_pos := Vector2.INF) -> bool:
 	return true
 
 
-func _perform_attack(target: Node2D) -> void:
+func _begin_attack_telegraph(target: CharacterBody2D) -> void:
 	state = State.ATTACK
-	_state_timer = 0.22
-	_attack_cooldown_timer = attack_cooldown
+	_attack_struck = false
+	_state_timer = attack_windup
 	_set_facing(signf(target.global_position.x - global_position.x))
 	_telegraph.show()
 	_update_visuals()
-	if target.has_method(&"take_damage"):
-		target.call(&"take_damage", attack_damage, global_position)
-	attacked.emit(target)
+
+
+func _resolve_attack_strike() -> void:
+	_attack_struck = true
+	_telegraph.hide()
+	_attack_cooldown_timer = attack_cooldown
+	_state_timer = attack_recovery
+	if _is_target_in_attack_range() and is_instance_valid(_target):
+		if Health.damage(_target, global_position.x):
+			attacked.emit(_target)
+	_update_visuals()
 
 
 func _die() -> void:
@@ -155,7 +172,7 @@ func _set_facing(dir: float) -> void:
 func _on_detect_entered(body: Node2D) -> void:
 	if state == State.DEFEATED or not (body is CharacterBody2D):
 		return
-	_target = body
+	_target = body as CharacterBody2D
 	if state == State.PATROL:
 		state = State.CHASE
 		_update_visuals()
@@ -182,7 +199,7 @@ func _update_visuals() -> void:
 		State.ATTACK:
 			_body_poly.color = Color("#a83b36")
 			_eye_poly.color = Color("#ffe082")
-			_status.text = "Attack!"
+			_status.text = "Windup!" if not _attack_struck else "Recover"
 		State.HURT:
 			_body_poly.color = Color("#f2c1b6")
 			_eye_poly.color = Color("#ffffff")

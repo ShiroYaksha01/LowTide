@@ -42,6 +42,9 @@ func _tap_action(action: StringName) -> void:
 
 func _run_all_tests() -> void:
 	print("=== LT-080 Simple Enemy AI Verification ===")
+	WorldState.new_game()
+	Health.invincible = false
+	Health.refill()
 	await _wait_physics(6)
 
 	# 1. Patrols when player is outside DetectZone
@@ -58,26 +61,60 @@ func _run_all_tests() -> void:
 	await _wait_physics(20)
 	_assert_true(detected_chase and _enemy.position.x < chase_start_x - 15.0, "Test 2: Enemy detected player and chased left (dx=%.1f)" % (_enemy.position.x - chase_start_x))
 
-	# 3. Attacks player when in AttackZone and deals damage (integrates with LT-069)
+	# 3. Telegraph precedes damage and stepping out of range dodges the strike
 	_player.position = Vector2(_enemy.position.x - 30.0, 440.0)
 	_player.velocity = Vector2.ZERO
-	await _wait_physics(15)
-	_assert_true(_enemy_attacks >= 1 and _player.health == _player.max_health - 1, "Test 3: Enemy attacked player and dealt damage (attacks=%d, player_hp=%d)" % [_enemy_attacks, _player.health])
+	await _wait_physics(4)
+	var telegraph_visible: bool = _enemy.get_node("Visual/Telegraph").visible
+	var flames_during_windup: int = Health.flames
+	# Step out of AttackZone before windup finishes -> strike must miss
+	_player.position = Vector2(_enemy.position.x - 140.0, 440.0)
+	await _wait_physics(28)
+	_assert_true(telegraph_visible and flames_during_windup == Health.MAX_FLAMES, "Test 3a: Attack telegraph precedes damage (flames=%d)" % flames_during_windup)
+	_assert_true(Health.flames == Health.MAX_FLAMES and _enemy_attacks == 0, "Test 3b: Stepping out of AttackZone during windup avoids damage")
 
-	# 4. Player attacks enemy 3 times from weapon reach -> defeats enemy and frees node
-	_player.reset_health()
+	# 4. Staying in AttackZone through windup routes damage through Health.damage() (5 -> 4 flames)
+	_enemy._attack_cooldown_timer = 0.0
+	_player.position = Vector2(_enemy.position.x - 30.0, 440.0)
+	_player.velocity = Vector2.ZERO
+	await _wait_physics(24)
+	_assert_true(_enemy_attacks == 1 and Health.flames == Health.MAX_FLAMES - 1, "Test 4: Enemy strike dealt 1 flame via Health.damage() (flames=%d/%d)" % [Health.flames, Health.MAX_FLAMES])
+
+	# 5. Dash immunity & Health.invincible protect the player
+	Health.refill()
+	_enemy._attack_cooldown_timer = 0.0
+	_player._dash_safe = 1.0
+	_player.position = Vector2(_enemy.position.x - 30.0, 440.0)
+	_player.velocity = Vector2.ZERO
+	await _wait_physics(24)
+	_assert_true(Health.flames == Health.MAX_FLAMES, "Test 5a: Dash invulnerability blocked enemy strike (flames=%d)" % Health.flames)
+	_player._dash_safe = 0.0
+
+	# 6. Damage-free player.take_hit() (Tollkeeper shove compatibility) leaves Health.flames intact
+	_player.position = Vector2(120.0, 440.0)
+	await _wait_physics(4)
+	var flames_before_shove: int = Health.flames
+	_player.take_hit(200.0)
+	await _wait_physics(4)
+	_assert_true(Health.flames == flames_before_shove, "Test 5b: player.take_hit() applies knockback without deducting Health flames (%d)" % Health.flames)
+
+	# 7. Player slash hits Hurtbox.take_slash(), deals 1 damage and awards +1 lantern oil;
+	#    Lantern Flare (Hurtbox.take_flare()) deals 2 wounds, defeats enemy, and frees it cleanly.
 	_enemy._attack_cooldown_timer = 5.0
 	await _wait_physics(30)
-	for _hit_num in range(3):
-		if not is_instance_valid(_enemy):
-			break
-		_player.velocity = Vector2.ZERO
-		_player.position = Vector2(_enemy.position.x - 56.0, 440.0)
-		_player._face(1.0)
-		await _wait_physics(4)
-		await _tap_action(&"player_hook")
-		await _wait_physics(32)
-	_assert_true(_enemy_defeated and not is_instance_valid(_enemy), "Test 4: Enemy took 3 player attacks, emitted defeated, and freed cleanly")
+	var oil_before: int = Health.oil
+	_player.velocity = Vector2.ZERO
+	_player.position = Vector2(_enemy.position.x - 56.0, 440.0)
+	_player._face(1.0)
+	await _wait_physics(4)
+	await _tap_action(&"player_hook")
+	await _wait_physics(32)
+	_assert_true(_enemy.health == 2 and Health.oil == oil_before + 1, "Test 6a: Player slash dealt 1 damage and awarded +1 oil (hp=%d, oil=%d->%d)" % [_enemy.health, oil_before, Health.oil])
+
+	var hurtbox := _enemy.get_node("Hurtbox")
+	hurtbox.call(&"take_flare", _player)
+	await _wait_physics(4)
+	_assert_true(_enemy_defeated and not is_instance_valid(_enemy), "Test 6b: Hurtbox.take_flare() dealt 2 wounds, emitted defeated, and freed enemy")
 
 	if _failures.is_empty():
 		print("=== ALL LT-080 SIMPLE ENEMY AI TESTS PASSED ===")

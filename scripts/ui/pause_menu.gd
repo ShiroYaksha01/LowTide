@@ -16,7 +16,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"pause"):
 		if is_open():
 			close()
-		elif get_tree().current_scene is TransitionRoom and not Respawn.is_respawning():
+		elif get_tree().current_scene is TransitionRoom and not Respawn.is_respawning() and not RoomTransitions.is_travelling() \
+				and not DeathScreen.visible:
 			open()
 		else:
 			return
@@ -33,6 +34,7 @@ func is_open() -> bool:
 
 func open() -> void:
 	get_tree().paused = true
+	Sound.play(&"ui_pick")
 	_screen = Control.new()
 	_screen.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_screen)
@@ -62,14 +64,15 @@ func open() -> void:
 func close() -> void:
 	_screen.queue_free()
 	_screen = null
+	Sound.play(&"ui_pick")
 	get_tree().paused = false
 
 
 func _back_to_lamp() -> void:
 	close()
-	Respawn.respawn(Respawn.REASON_RESET)
+	Respawn.reset()
 
 
 func _quit_to_title() -> void:
 	close()
-	get_tree().change_scene_to_file(TITLE)
+	ScreenFade.change_scene(TITLE)

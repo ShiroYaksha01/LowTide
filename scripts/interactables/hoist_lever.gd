@@ -1,8 +1,10 @@
 extends Interactable
-## A winch handle of the R2 cargo hoists. The pips show which hoists it drives.
+## A winch of the R2 cargo hoists.
 
-const IRON := Color("#4b626c")
-const WARM := Color("#ffc46b")
+const WINCH := preload("res://sprite/props/winch.png")
+const PIXEL := 2.0
+## The winch sheet holds a quarter turn.
+const STEPS := 4
 
 signal pulled
 
@@ -11,7 +13,15 @@ var drives: Array[int] = []
 var locked := false
 var moving := false
 
-var _turn := 0.0
+var _turn := 0.0:
+	set(value):
+		_turn = value
+		_drum.frame = posmod(roundi(_turn / (PI / 2.0) * STEPS), STEPS)
+var _drum: Sprite2D
+
+
+func _ready() -> void:
+	_drum = _sprite(WINCH, STEPS, Vector2(0.0, -29.0))
 
 
 func can_interact() -> bool:
@@ -20,26 +30,16 @@ func can_interact() -> bool:
 
 func _on_interact() -> void:
 	create_tween().tween_property(self, "_turn", _turn + PI, 0.5)
+	Sound.play(&"winch", global_position)
 	pulled.emit()
 
 
-func _process(_delta: float) -> void:
-	queue_redraw()
-
-
-func _draw() -> void:
-	draw_rect(Rect2(-16.0, -10.0, 32.0, 10.0), Color("#24343c"))
-	draw_rect(Rect2(-3.0, -28.0, 6.0, 20.0), IRON)
-	var hub := Vector2(0.0, -28.0)
-	draw_arc(hub, 14.0, 0.0, TAU, 20, IRON, 4.0)
-	for spoke in 3:
-		var arm := Vector2.from_angle(_turn + TAU * spoke / 3.0) * 14.0
-		draw_line(hub, hub + arm, IRON, 3.0)
-	draw_circle(hub, 4.0, WARM if not locked else Color("#8ff0be"))
-	# One pip per hoist, left to right: lit ones move with this winch.
-	for hoist in 3:
-		var at := Vector2((hoist - 1) * 13.0, -56.0)
-		if hoist in drives:
-			draw_circle(at, 5.0, WARM)
-		else:
-			draw_arc(at, 4.0, 0.0, TAU, 12, Color(WARM, 0.35), 1.5)
+func _sprite(sheet: Texture2D, columns: int, at: Vector2) -> Sprite2D:
+	var sprite := Sprite2D.new()
+	sprite.texture = sheet
+	sprite.hframes = columns
+	sprite.scale = Vector2.ONE * PIXEL
+	sprite.position = at
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	add_child(sprite)
+	return sprite

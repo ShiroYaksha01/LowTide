@@ -133,7 +133,7 @@ func _cp3_at_high_tide() -> void:
 	_check(_dives(), "so the player can deep-dive at CP3")
 
 	_player().global_position = Vector2(480.0, 600.0)
-	_check(await _wait_for_respawn(120), "falling out of the Conduit triggers recovery")
+	_check(await _wait_for_respawn(600), "falling out of the Conduit triggers recovery")
 	_check(_landed(Ids.R6, Respawn.REASON_OUT_OF_BOUNDS), "an out-of-bounds fall returns to CP3")
 	_check(WorldState.tide == GameTypes.Tide.HIGH, "still at High Tide")
 	_check(_dives(), "and still able to deep-dive")
@@ -165,12 +165,11 @@ func _check_dock_and_anchor() -> void:
 	await _go(Ids.R2, Ids.SPAWN_FROM_R4)
 	var hub: TransitionRoom = _room()
 	var dock: RoomSpawn = hub.find_spawn(Ids.SPAWN_FROM_R4)
-	var ferry_prompt: Control = hub.get_node("BoatRoute")
-	var anchor_prompt: Control = _player().get_node("InteractPrompt")
+	var glint: Node2D = _player().get_node("Glint")
 	_player().global_position = Vector2(1216.166, dock.global_position.y)
 	_player().velocity = Vector2.ZERO
 	await _ticks(10)
-	_check(anchor_prompt.visible and not ferry_prompt.visible, "only the anchor prompt appears at x=1216.166")
+	_check(glint.visible and not hub._at_ferry(), "only the anchor is in reach at x=1216.166")
 	await _press_interact()
 	await _ticks(60)
 	if not _check(_room() == hub and WorldState.tide == GameTypes.Tide.HIGH,
@@ -178,9 +177,9 @@ func _check_dock_and_anchor() -> void:
 		return
 	_player().global_position = dock.global_position
 	await _ticks(10)
-	_check(ferry_prompt.visible and not anchor_prompt.visible, "only the ferry prompt appears on the dock")
+	_check(hub._at_ferry() and not glint.visible, "only the ferry is in reach on the dock")
 	await _press_interact()
-	await _ticks(10)
+	await _ticks(60)
 	_check(_room().arrival_spawn_id == Ids.SPAWN_FROM_R2 and _room().has_node("FerryDoor"),
 			"one interaction at the dock takes the ferry to R4")
 
@@ -201,7 +200,7 @@ func _archive_fall(reason: StringName) -> bool:
 	_room().add_child(zone)
 	_player().global_position = zone.global_position - Vector2(0, 140)
 	_player().velocity = Vector2.ZERO
-	return await _wait_for_respawn(120)
+	return await _wait_for_respawn(600)
 
 
 func _go(room_id: StringName, spawn_id: StringName) -> void:
@@ -230,7 +229,7 @@ func _touch_lamp() -> void:
 func _touch_spikes() -> void:
 	var spikes := _room().get_node("Spikes") as Node2D
 	_player().global_position = spikes.global_position + Vector2(0, 8)
-	await _wait_for_respawn(120)
+	await _wait_for_respawn(600)
 
 
 ## The reset action through the input system: R, as a player presses it.
@@ -241,7 +240,7 @@ func _press_reset() -> bool:
 	_send(&"player_reset", true)
 	await get_tree().process_frame
 	_send(&"player_reset", false)
-	return await _wait_for_respawn(120, start)
+	return await _wait_for_respawn(600, start)
 
 
 func _press_interact() -> void:

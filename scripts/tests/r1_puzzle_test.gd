@@ -18,7 +18,7 @@ func _ready() -> void:
 	var crate: CharacterBody2D = room.get_node("LampCrate")
 
 	await _stand(Vector2(2120, -55))
-	_check(door.prompt.begins_with("Sealed"), "the door starts sealed")
+	_check(not door.is_unsealed(), "the door starts sealed")
 	await _tap(&"player_interact")
 	_check(not door.active, "a sealed door does not open")
 
@@ -57,7 +57,11 @@ func _ready() -> void:
 	await _tap(&"player_interact")
 	_check(WorldState.has_flag(Ids.R1_LAMP_LEDGE), "the ledge lamp can be lit")
 
-	_check(door.prompt == "Open door", "two lamps unseal the door")
+	_check(not door.is_unsealed(), "two lamps leave the door sealed")
+	await _stand(Vector2(-410, 130))
+	await _tap(&"player_interact")
+	_check(WorldState.has_flag(Ids.R1_LAMP_CELLS), "the lamp above the undercroft can be lit")
+	_check(door.is_unsealed(), "three lamps unseal the door")
 	await _stand(Vector2(2120, -55))
 	# Check at once: the room change that follows would take this test with it.
 	Input.action_press(&"player_interact")

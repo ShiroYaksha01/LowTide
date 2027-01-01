@@ -8,8 +8,8 @@ enum TideRequirement { ANY = -1, LOW = GameTypes.Tide.LOW, HIGH = GameTypes.Tide
 @export var required_tide: TideRequirement = TideRequirement.ANY
 @export var linked_gate: ConditionalGate
 
-@onready var _button: Polygon2D = $Button
-@onready var _indicator: Polygon2D = $Indicator
+@onready var _button: Sprite2D = $Button
+@onready var _indicator: Sprite2D = $Indicator
 @onready var _status: Label = $Status
 var _confirmation: Tween
 
@@ -29,6 +29,7 @@ func can_interact() -> bool:
 
 
 func _on_interact() -> void:
+	Sound.play(&"switch", global_position)
 	WorldState.set_flag(flag)
 
 
@@ -57,18 +58,16 @@ func _update_presentation() -> void:
 		_confirmation = null
 	var active: bool = WorldState.has_flag(flag)
 	_button.position.y = 6.0 if active else 0.0
-	_indicator.rotation_degrees = 90.0 if active else 0.0
 	if active:
 		_status.text = "Activated"
-		_indicator.color = Color("#8ff0be")
+		_indicator.modulate = Color("#8ff0be")
 	elif flag.is_empty():
 		_status.text = ""
-		_indicator.color = Color("#6c7c7e")
+		_indicator.modulate = Color("#6c7c7e")
 	elif not can_interact():
 		_status.text = "Need High Tide" if required_tide == TideRequirement.HIGH else "Need Low Tide"
-		_indicator.color = Color("#f28b7c")
+		_indicator.modulate = Color("#f28b7c")
 	else:
 		_status.text = "Ready"
-		_indicator.color = Color("#ffd6a8")
-	_button.color = _indicator.color
-	_status.modulate = _indicator.color
+		_indicator.modulate = Color("#ffd6a8")
+	_status.modulate = _indicator.modulate

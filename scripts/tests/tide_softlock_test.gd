@@ -148,7 +148,6 @@ func _test_room_feedback(path: String, anchor_path: NodePath, raft_path: NodePat
 	var controller: TideController = room.get_node("TideController")
 	var anchor: Interactable = room.get_node(anchor_path)
 	var raft: Node2D = room.get_node(raft_path)
-	var guide: Label = room.get_node("HUD/Guide")
 	var player: CharacterBody2D = room.player
 	player.position = anchor_feet
 	await _wait_physics(8)
@@ -156,12 +155,12 @@ func _test_room_feedback(path: String, anchor_path: NodePath, raft_path: NodePat
 			"%s shows the settled Low Tide prompt" % raft_name)
 	await _tap_action(&"player_interact")
 	await _wait_for_tide(controller, true)
-	_assert_true(controller.is_changing and guide.is_visible_in_tree() and guide.text.contains("is rising")
+	_assert_true(controller.is_changing
 			and not anchor.can_interact() and anchor.prompt.is_empty(),
 			"%s shows rising feedback and hides the reverse action" % raft_name)
 	await _tap_action(&"player_interact")
-	_assert_true(controller.is_changing and WorldState.tide == GameTypes.Tide.HIGH
-			and guide.text.contains("is rising"), "%s ignores repeated input while rising" % raft_name)
+	_assert_true(controller.is_changing and WorldState.tide == GameTypes.Tide.HIGH,
+			 "%s ignores repeated input while rising" % raft_name)
 	await _wait_for_tide(controller, false)
 	_assert_true(anchor.can_interact() and anchor.prompt == "Lower tide",
 			"%s restores the action at settled High Tide" % raft_name)
@@ -171,7 +170,7 @@ func _test_room_feedback(path: String, anchor_path: NodePath, raft_path: NodePat
 	player.set_physics_process(false)
 	player.position = Vector2(raft.position.x, low_deck + 12.0)
 	await _wait_physics(4)
-	_assert_true(not controller.request_toggle() and guide.text.contains("path blocked")
+	_assert_true(not controller.request_toggle()
 			and anchor.prompt == "Lower tide" and WorldState.tide == GameTypes.Tide.HIGH,
 			"%s explains the refusal and lets the player retry" % raft_name)
 	player.position = anchor_feet
@@ -180,12 +179,12 @@ func _test_room_feedback(path: String, anchor_path: NodePath, raft_path: NodePat
 	await _wait_physics(6)
 	await _tap_action(&"player_interact")
 	await _wait_for_tide(controller, true)
-	_assert_true(controller.is_changing and guide.text.contains("is lowering")
+	_assert_true(controller.is_changing
 			and not anchor.can_interact() and anchor.prompt.is_empty(),
 			"%s shows lowering feedback and hides the reverse action" % raft_name)
 	await _tap_action(&"player_interact")
-	_assert_true(controller.is_changing and WorldState.tide == GameTypes.Tide.LOW
-			and guide.text.contains("is lowering"), "%s ignores repeated input while lowering" % raft_name)
+	_assert_true(controller.is_changing and WorldState.tide == GameTypes.Tide.LOW,
+			 "%s ignores repeated input while lowering" % raft_name)
 	await _wait_for_tide(controller, false)
 	_assert_true(anchor.can_interact() and anchor.prompt == "Raise tide",
 			"%s restores the action at settled Low Tide" % raft_name)

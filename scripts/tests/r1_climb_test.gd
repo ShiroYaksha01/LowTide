@@ -12,6 +12,16 @@ const HOPS: Array[Array] = [
 	[Vector2(1130, 115), Vector2(1290, 30)],
 	[Vector2(1350, 30), Vector2(1530, -55)],
 	# The side route to the Keeper's page.
+	# Up the undercroft's ledges on both sides, and along the gallery to its lamp. room_wings_test
+	# covers getting out of the water below them.
+	[Vector2(-960, 618), Vector2(-1050, 538)],
+	[Vector2(-1070, 538), Vector2(-1140, 460)],
+	[Vector2(-600, 618), Vector2(-500, 538)],
+	[Vector2(-460, 538), Vector2(-390, 460)],
+	[Vector2(-1150, 460), Vector2(-1050, 375)],
+	[Vector2(-980, 375), Vector2(-870, 290)],
+	[Vector2(-770, 290), Vector2(-660, 205)],
+	[Vector2(-560, 205), Vector2(-450, 130)],
 	[Vector2(970, 115), Vector2(780, 40)],
 	[Vector2(720, 40), Vector2(560, -30)],
 ]

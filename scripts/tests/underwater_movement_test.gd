@@ -150,12 +150,13 @@ func _test_interrupted_dash() -> void:
 	_set_action(&"player_right", true)
 	await _wait_physics(2)
 	_set_action(&"player_right", false)
-	_set_action(&"player_dash", true)
+	_set_action(&"player_sprint", true)
+	await _wait_physics(2)
+	_set_action(&"player_sprint", false)
 	for frame: int in 3:
 		await _wait_physics(1)
 		if _player._dash_left > 0.0:
 			break
-	_set_action(&"player_dash", false)
 	_assert_true(_player._dash_left > 0.0 and not _player.is_underwater(), "the burst starts on dry ground")
 	for frame: int in 10:
 		if _player.is_underwater():

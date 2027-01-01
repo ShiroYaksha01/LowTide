@@ -1,24 +1,7 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3]
 
-[sub_resource type="GDScript" id="RoomInteraction"]
-script/source = "extends Interactable
-
-signal activated
-
-var used := false
-
-func can_interact() -> bool:
-	return not used
-
-func _on_interact() -> void:
-	set_opened()
-	activated.emit()
-
-func set_opened() -> void:
-	used = true
-	$Lid.rotation = deg_to_rad(-62)
-	$Hint.text = \"Opened\"
-"
+[ext_resource type="Script" path="res://scripts/interactables/chest.gd" id="1_chest"]
+[ext_resource type="Texture2D" path="res://sprite/props/chest.png" id="2_art"]
 
 [sub_resource type="RectangleShape2D" id="InteractionShape"]
 size = Vector2(50, 56)
@@ -27,21 +10,19 @@ size = Vector2(50, 56)
 collision_layer = 4
 collision_mask = 0
 monitoring = false
-script = SubResource("RoomInteraction")
+script = ExtResource("1_chest")
 prompt = "Open chest"
 
 [node name="Reach" type="CollisionShape2D" parent="."]
 position = Vector2(0, -20)
 shape = SubResource("InteractionShape")
 
-[node name="Box" type="Polygon2D" parent="."]
-color = Color(0.39, 0.28, 0.20, 1)
-polygon = PackedVector2Array(-26,-20,26,-20,26,0,-26,0)
-
-[node name="Lid" type="Polygon2D" parent="."]
-position = Vector2(-26, -20)
-color = Color(0.71, 0.50, 0.27, 1)
-polygon = PackedVector2Array(0,-8,52,-8,52,0,0,0)
+[node name="Art" type="Sprite2D" parent="."]
+texture_filter = 1
+position = Vector2(0, -30)
+scale = Vector2(2, 2)
+texture = ExtResource("2_art")
+hframes = 2
 
 [node name="Hint" type="Label" parent="."]
 offset_left = -55.0

@@ -148,7 +148,7 @@ fit_content = true
 scroll_active = false
 autowrap_mode = 0
 script = ExtResource("input_hint")
-prompt_text = "{interact} Use switch    {hook} Boat hook    Hold {grab} + {move} for crate    H  Test hurt"
+prompt_text = "{interact} Use switch    {special} Lantern flare    Hold {grab} + {move} for crate    H  Test hurt"
 
 [node name="Combat" type="RichTextLabel" parent="HUD/Panel/Margin/Rows"]
 mouse_filter = 2

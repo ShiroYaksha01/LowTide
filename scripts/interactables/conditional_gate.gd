@@ -8,10 +8,11 @@ signal opened(trigger: StringName)
 @export var required_abilities: Array[StringName] = []
 
 @onready var _blocker: CollisionShape2D = $Blocker
-@onready var _panel: Polygon2D = $Panel
+@onready var _panel: Sprite2D = $Panel
 @onready var _status: Label = $Status
 @onready var _locks: HBoxContainer = $Locks
 var _opening: Tween
+var raised := 0.0
 
 
 func _ready() -> void:
@@ -46,12 +47,13 @@ func _apply_state(trigger: StringName = &"") -> void:
 		_opening.kill()
 		_opening = null
 	var count: int = _refresh_locks()
-	_panel.scale.y = 1.0
+	_raise(0.0)
 	var open: bool = is_open()
 	if open and not trigger.is_empty():
 		_status.text = "Opening"
+		Sound.play(&"gate_open", global_position)
 		_opening = create_tween()
-		_opening.tween_property(_panel, "scale:y", 0.0, 0.4)
+		_opening.tween_method(_raise, 0.0, 1.0, 0.4)
 		_opening.tween_callback(_finish_opening.bind(trigger))
 		return
 	_blocker.set_deferred(&"disabled", open)
@@ -61,12 +63,26 @@ func _apply_state(trigger: StringName = &"") -> void:
 		_status.modulate = Color("#ffd6a8")
 
 
+## How far the grille has been drawn up into the stone above it, 0 to 1.
+func _raise(amount: float) -> void:
+	raised = amount
+	var size := _panel.texture.get_size()
+	_panel.region_rect = Rect2(0.0, roundf(size.y * amount), size.x, roundf(size.y * (1.0 - amount)))
+
+
+func _key(index: int) -> StringName:
+	return required_flags[index] if index < required_flags.size() else required_abilities[index - required_flags.size()]
+
+
+func _is_met(index: int) -> bool:
+	return WorldState.has_flag(_key(index)) if index < required_flags.size() else WorldState.has_ability(_key(index))
+
+
 func _refresh_locks() -> int:
 	var count: int = 0
 	for index: int in _locks.get_child_count():
-		var is_flag: bool = index < required_flags.size()
-		var key: StringName = required_flags[index] if is_flag else required_abilities[index - required_flags.size()]
-		var active: bool = WorldState.has_flag(key) if is_flag else WorldState.has_ability(key)
+		var key: StringName = _key(index)
+		var active: bool = _is_met(index)
 		var title: String = str(index + 1)
 		match key:
 			Ids.R4_SWITCH_LOW: title = "Low"

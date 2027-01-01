@@ -33,6 +33,7 @@ func _behave(delta: float) -> void:
 			if _timer <= 0.0 and player != null and global_position.distance_to(player.global_position) < SIGHT:
 				state = State.WARN
 				_timer = WARNING
+				Sound.play(&"flutter", global_position)
 		State.WARN:
 			_timer -= delta
 			var player := _target()
@@ -40,6 +41,7 @@ func _behave(delta: float) -> void:
 				# Aim at where the player is now, at chest height, so moving dodges it.
 				_aim = player.position + Vector2(0.0, -36.0)
 				state = State.DIVE
+				Sound.play(&"dive", global_position)
 		State.DIVE:
 			position = position.move_toward(_aim, DIVE_SPEED * delta)
 			if position.is_equal_approx(_aim):

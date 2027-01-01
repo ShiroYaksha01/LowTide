@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/world/room_camera.gd" id="room_camera"]
+[ext_resource type="Script" path="res://scripts/world/camera_frame.gd" id="camera_frame"]
 [ext_resource type="Script" path="res://scripts/enemies/tollkeeper.gd" id="tollkeeper"]
 [ext_resource type="PackedScene" path="res://scenes/props/checkpoint_lamp.tscn" id="r4_lamp"]
 [ext_resource type="Script" path="res://scripts/enemies/drowned_sentry.gd" id="drowned_sentry"]
@@ -7,7 +9,6 @@
 [ext_resource type="Script" path="res://scripts/world/oak_door.gd" id="oak_door"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/keeper_page.tscn" id="keeper_page"]
 [ext_resource type="Script" path="res://scripts/world/r4_market_layer.gd" id="market_art"]
-[ext_resource type="Script" path="res://scripts/ui/keeper_note.gd" id="keeper_note"]
 [ext_resource type="Script" path="res://scripts/ui/input_hint.gd" id="input_hint"]
 [ext_resource type="PackedScene" path="res://scenes/components/graybox_platform.tscn" id="platform"]
 
@@ -23,6 +24,12 @@
 [ext_resource type="PackedScene" path="res://scenes/interactables/chest.tscn" id="chest"]
 [ext_resource type="Script" path="res://scripts/tests/tide_test_controller.gd" id="control"]
 [ext_resource type="Script" path="res://scripts/ui/area_title.gd" id="area_title"]
+[ext_resource type="Texture2D" path="res://sprite/props/boat.png" id="boat"]
+[ext_resource type="Texture2D" path="res://sprite/props/sigil.png" id="sigil"]
+[ext_resource type="Texture2D" path="res://sprite/props/fish_crate.png" id="fish_crate"]
+[ext_resource type="Texture2D" path="res://sprite/props/chest_brass.png" id="chest_brass"]
+[ext_resource type="Script" path="res://scripts/world/lift_deck.gd" id="lift_deck"]
+[ext_resource type="Script" path="res://scripts/world/bell_rack.gd" id="bell_rack"]
 
 [sub_resource type="GDScript" id="Doorway"]
 script/source = "extends \"res://scripts/rooms/shallows_room.gd\"
@@ -32,7 +39,6 @@ const MarketPool = preload(\"res://scripts/world/tide_pool.gd\")
 @onready var pool: MarketPool = $TidePool
 @onready var wheel: Interactable = $Sluice
 @onready var chest: Interactable = $SigilChest
-@onready var guide: Label = $HUD/Guide
 @onready var ferry: Marker2D = $FerryDoor
 @onready var floodgate: ConditionalGate = $Floodgate
 @onready var lift: AnimatableBody2D = $CargoLift
@@ -53,19 +59,13 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	super._ready()
-	# Keep the static names above the player's interaction cards.
-	$SigilChest/Hint.offset_top = -167.0
-	$SW1/Status.offset_top = -185.0
-	$SW1/Status.offset_bottom = -146.0
 	chest.activated.connect(_take_sigil)
 	WorldState.ability_gained.connect(_refresh_market.unbind(1))
 	WorldState.flag_changed.connect(_on_flag_changed)
 	WorldState.state_reset.connect(_refresh_market)
 	pool.tide_started.connect(_turn_wheel)
 	pool.tide_settled.connect(_refresh_market.unbind(1))
-	$TideController.change_refused.connect(_on_tide_refused)
-	$Player/WaterProbe.area_entered.connect(_on_water_changed.bind(true))
-	$Player/WaterProbe.area_exited.connect(_on_water_changed.bind(false))
+	$TideController.change_refused.connect(_on_tide_refused.unbind(1))
 	_refresh_market()
 
 
@@ -78,21 +78,17 @@ func _physics_process(delta: float) -> void:
 	elif is_equal_approx(lift.position.y, pier_y) and distance <= 90.0:
 		lift_up = (player.is_on_floor() and is_zero_approx(player.velocity.x)
 			and absf(player.position.y - pier_y) < 2.0)
+		if lift_up:
+			Sound.play(&\"winch\", lift.global_position)
 	var target: float = balcony_y if lift_up else pier_y
-	$LiftSign.visible = not lift_up and is_equal_approx(lift.position.y, pier_y)
 	if not is_equal_approx(lift.position.y, target):
 		lift.position.y = move_toward(lift.position.y, target, 480.0 * delta)
 		lift.queue_redraw()
 
 
-func _on_water_changed(area: Area2D, swimming: bool) -> void:
-	if area == pool:
-		$HUD/SwimHint.visible = swimming
-
-
 func _turn_wheel(high: bool) -> void:
 	var spin: Tween = create_tween()
-	spin.tween_property($Sluice/Spokes, \"rotation\", TAU if high else 0.0, pool.transition_seconds)
+	spin.tween_property($Sluice/Wheel, \"turn\", TAU if high else 0.0, pool.transition_seconds)
 	_refresh_market()
 
 
@@ -101,8 +97,11 @@ func _on_flag_changed(flag: StringName, _value: bool) -> void:
 		_refresh_market()
 
 
-func _on_tide_refused(_target: GameTypes.Tide) -> void:
-	guide.text = \"Crate path blocked. Step clear and turn the wheel again.\"
+## Something stands in the crate's way: the wheel turns a little and slips back.
+func _on_tide_refused() -> void:
+	var slip: Tween = create_tween()
+	slip.tween_property($Sluice/Wheel, \"turn\", $Sluice/Wheel.turn + 0.3, 0.12)
+	slip.tween_property($Sluice/Wheel, \"turn\", $Sluice/Wheel.turn, 0.18)
 
 
 func _take_sigil() -> void:
@@ -117,27 +116,9 @@ func _refresh_market() -> void:
 	$Geometry/CashierGate.visible = not collected
 	$Geometry/CashierGate/CollisionShape2D.set_deferred(\"disabled\", collected)
 	_refresh_booth(high, collected)
-	_refresh_dock(unlocked, collected)
 	wheel.prompt = \"\" if pool.is_transitioning else (\"Lower tide\" if high else \"Raise tide\")
-	$ArchiveDoor/Sign.visible = unlocked
-	_refresh_guide(high, collected, unlocked)
-
-
-func _refresh_guide(high: bool, collected: bool, unlocked: bool) -> void:
-	if pool.is_transitioning:
-		guide.text = \"The fish crate is rising…\" if high else \"The fish crate is lowering…\"
-	elif unlocked and WorldState.has_ability(Ids.DIVING_BELL):
-		guide.text = \"Return to the ferry below the cashier for R2.\"
-	elif unlocked:
-		guide.text = \"Floodgate open · Cross the balcony and drop right for R5.\"
-	elif high and not collected:
-		guide.text = \"Use the east stairs and raised crate to reach the roof hatch.\"
-	elif high:
-		guide.text = \"Tide Sigil collected. Lower the water to use SW1.\"
-	elif not WorldState.has_flag(Ids.R4_SWITCH_LOW):
-		guide.text = \"Follow the lower walkway to SW1 in the Fish Auction Hall →\"
-	else:
-		guide.text = \"Turn the sluice wheel to lift the fish crate.\"
+	$ArchiveDoor/StoneArch.left_lit = unlocked
+	$ArchiveDoor/StoneArch.right_lit = unlocked
 
 
 func _refresh_booth(high: bool, collected: bool) -> void:
@@ -145,238 +126,24 @@ func _refresh_booth(high: bool, collected: bool) -> void:
 	if collected:
 		chest.set_opened()
 	else:
-		chest.used = false
-		$SigilChest/Lid.rotation = 0.0
-		$SigilChest/Hint.text = \"SW2 · Tide Sigil\"
+		chest.set_closed()
 	# Only expose the chest to the player's interactable scan at settled High Tide.
 	chest.set_collision_layer_value(3, high and not pool.is_transitioning and not collected)
-
-
-func _refresh_dock(unlocked: bool, collected: bool) -> void:
-	var dock_hint: String = \"R2 dock · Both locks needed\"
-	if unlocked:
-		dock_hint = \"{interact} Boat to R2\"
-	elif collected:
-		dock_hint = \"R2 dock · Needs SW1\"
-	elif WorldState.has_flag(Ids.R4_SWITCH_LOW):
-		dock_hint = \"R2 dock · Needs Tide Sigil\"
-	$FerryDoor/Sign.prompt_text = dock_hint
-	$FerryDoor/Locks/First.color = _lock_color(Ids.R4_SWITCH_LOW)
-	$FerryDoor/Locks/Second.color = _lock_color(Ids.R4_SWITCH_HIGH)
-
-
-func _lock_color(flag: StringName) -> Color:
-	return Color(\"89e3bf\") if WorldState.has_flag(flag) else Color(\"634838\")
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed(&\"player_interact\") or not player.is_on_floor():
 		return
 	if player.position.distance_to($Door.position) < 60:
-		RoomTransitions.go_to(Ids.R3, Ids.SPAWN_FROM_R4)
+		RoomTransitions.travel_to(Ids.R3, Ids.SPAWN_FROM_R4)
 	elif player.position.distance_to(ferry.position) < 60 and Rules.are_r4_locks_open():
-		RoomTransitions.go_to(Ids.R2, Ids.SPAWN_FROM_R4)
+		RoomTransitions.travel_to(Ids.R2, Ids.SPAWN_FROM_R4)
 	elif player.position.distance_to($ArchiveDoor.position) < 60 and floodgate.is_open():
-		RoomTransitions.go_to(Ids.R5, Ids.SPAWN_FROM_R4)
-"
-
-[sub_resource type="GDScript" id="MarketStructure"]
-script/source = "@tool
-extends Node2D
-
-const WATERLINE: int = 451
-const PIER: int = 405
-
-
-func _draw() -> void:
-	# The boat channel runs under the entire pier, independent of the sluice.
-	draw_rect(Rect2(0, WATERLINE, 2520, 175), Color(\"19404b\"))
-	draw_line(Vector2(0, WATERLINE), Vector2(2520, WATERLINE), Color(\"70c5bf\"), 2.0)
-	for x in range(18, 2500, 43):
-		draw_line(Vector2(x, WATERLINE + 6), Vector2(x + 20, WATERLINE + 6), Color(\"377481\"))
-	for x in [74, 284, 476, 676, 786, 1158, 1598, 1818, 2038, 2220, 2420]:
-		_pile(x, PIER, WATERLINE + 54)
-	# The booth and balcony bear on the same posts as the piers.
-	for x in [786, 1116]:
-		_pile(x, 216, PIER)
-	for x in [1642, 1818]:
-		_pile(x, 16, PIER)
-	for x in [2038, 2420]:
-		_pile(x, 100, PIER)
-	# Tank feet sit on the same line of piles as the lower walkway.
-	for x in [1158, 1598]:
-		_pile(x, 250, PIER)
-		draw_rect(Rect2(x - 16, 270, 32, 11), Color(\"54646a\"))
-		draw_rect(Rect2(x - 14, 393, 28, 12), Color(\"54646a\"))
-	# The landing and its two treads share one stair stringer.
-	draw_line(Vector2(480, PIER), Vector2(726, 226), Color(\"725337\"), 13)
-	draw_line(Vector2(647, 282), Vector2(647, PIER), Color(\"604631\"), 10)
-	draw_line(Vector2(557, 343), Vector2(557, PIER), Color(\"604631\"), 10)
-	_rail(704, 775, 216)
-	_rail(1650, 1980, 16)
-	_rail(2010, 2390, 100)
-	# Cashier cage with an open roof hatch and an exit to the right.
-	draw_rect(Rect2(780, 33, 356, 183), Color(\"202e32\"))
-	for x in range(802, 1041, 30):
-		draw_rect(Rect2(x, 35, 8, 119), Color(\"394448\"))
-	draw_rect(Rect2(800, 152, 250, 64), Color(\"4d4036\"))
-	draw_rect(Rect2(800, 151, 250, 6), Color(\"927355\"))
-	for x in [780, 1040, 1110]:
-		draw_rect(Rect2(x, 30, 12, 186), Color(\"805c40\"))
-	draw_line(Vector2(896, 11), Vector2(850, -34), Color(\"c09057\"), 9)
-	draw_line(Vector2(896, 11), Vector2(850, -34), Color(\"64432b\"), 4)
-	draw_line(Vector2(865, 420), Vector2(907, 441), Color(\"d3b278\"), 3)
-	_stall(Vector2(94, PIER))
-	_stall(Vector2(425, PIER))
-	_stall(Vector2(1792, PIER))
-
-
-func _pile(x: int, top: int, bottom: int) -> void:
-	var depth: int = mini(55, bottom - top - 18)
-	draw_rect(Rect2(x - 7, top, 14, bottom - top), Color(\"654931\"))
-	draw_rect(Rect2(x - 6, top, 3, bottom - top), Color(\"916844\"))
-	for side in [-1, 1]:
-		draw_line(Vector2(x, top + depth + 15), Vector2(x + side * depth, top + 14), Color(\"765436\"), 8)
-	draw_rect(Rect2(x - 12, top + 17, 24, 7), Color(\"a27a52\"))
-
-
-func _stall(base: Vector2) -> void:
-	for x in [-72, 65]:
-		draw_rect(Rect2(base + Vector2(x, -120), Vector2(7, 120)), Color(\"564d40\"))
-	var roof: PackedVector2Array = PackedVector2Array()
-	for tip: Vector2 in [Vector2(-84, -116), Vector2(0, -152), Vector2(84, -116)]:
-		roof.append(base + tip)
-	draw_colored_polygon(roof, Color(\"3a5756\"))
-	for i in 3:
-		var fish: Vector2 = base + Vector2(-34 + 28 * i, -73 + i % 2 * 9)
-		draw_line(fish, fish + Vector2(0, -50), Color(\"8e8169\"), 2)
-		draw_colored_polygon(PackedVector2Array([fish + Vector2(-6, -11), fish + Vector2(6, -11), fish]), Color(\"759393\"))
-		draw_set_transform(fish + Vector2(0, 7), 0, Vector2(0.5, 1))
-		draw_circle(Vector2.ZERO, 11, Color(\"759393\"))
-		draw_set_transform(Vector2.ZERO)
-	draw_rect(Rect2(base + Vector2(-72, -32), Vector2(144, 32)), Color(\"493b34\"))
-	draw_rect(Rect2(base + Vector2(-78, -38), Vector2(156, 7)), Color(\"946f4b\"))
-
-
-func _rail(left: int, right: int, y: int) -> void:
-	for x in range(left, right, 54):
-		draw_rect(Rect2(x, y - 43, 7, 43), Color(\"77573f\"))
-	draw_line(Vector2(left, y - 40), Vector2(right, y - 40), Color(\"aa8055\"), 5)
-"
-
-[sub_resource type="GDScript" id="Timber"]
-script/source = "@tool
-extends Node2D
-
-# Follow each platform's actual dimensions in the editor.
-func _draw() -> void:
-	_draw_steps()
-	for floor_node: Node in get_parent().get_children():
-		if not floor_node.is_in_group(&\"market_planks\"):
-			continue
-		var origin: Vector2 = floor_node.position
-		var size: Vector2 = floor_node.block_size
-		draw_rect(Rect2(origin, size), Color(\"49372f\"))
-		for x in range(0, int(size.x), 50):
-			var width: float = minf(size.x - x, 50.0)
-			var plank: Color = Color(\"976d4c\") if x % 100 else Color(\"865e41\")
-			draw_rect(Rect2(origin + Vector2(x, 0), Vector2(width - 2, size.y - 4)), plank)
-			draw_circle(origin + Vector2(x + 5, 6), 1.6, Color(\"44342c\"))
-		draw_line(origin, origin + Vector2(size.x, 0), Color(\"dfb881\"), 2)
-
-
-# A continuous slope under the visible steps lets the player walk both ways.
-func _draw_steps() -> void:
-	for ramp: Node in get_parent().get_children():
-		if not ramp.is_in_group(&\"market_stairs\") or not ramp.visible:
-			continue
-		var edge: PackedVector2Array = ramp.get_node(\"Slope\").polygon
-		var a: Vector2 = edge[0] + ramp.position
-		var b: Vector2 = edge[1] + ramp.position
-		var count: int = ceili(absf(b.y - a.y) / 13.0)
-		draw_line(a + Vector2(0, 13), b + Vector2(0, 13), Color(\"554236\"), 14)
-		for i in count:
-			var start: Vector2 = a.lerp(b, float(i) / count)
-			var end: Vector2 = a.lerp(b, float(i + 1) / count)
-			var tread: Rect2 = Rect2(start.x, (start.y + end.y) * 0.5, end.x - start.x + 1, 14)
-			draw_rect(tread, Color(\"855f43\"))
-			draw_line(tread.position, Vector2(tread.end.x, tread.position.y), Color(\"d4a675\"), 2)
-"
-
-[sub_resource type="GDScript" id="ArchivePier"]
-script/source = "@tool
-extends \"res://scripts/world/r4_market_layer.gd\"
-
-func _draw_room() -> void:
-	# Continue the market beyond the combat arena, behind the new gatehouse.
-	draw_texture_rect_region(BACKDROP, Rect2(2520, -381, 816, 786), Rect2(0, 0, 408, 393))
-	var drift: float = floorf(fposmod(_time * 6.0, 64.0)) * PIXEL
-	_tile(WATER, Rect2(2560 - drift, 449, 912, 200))
-	super._draw_room()
-	for x: int in range(2620, 3336, 196):
-		draw_rect(Rect2(x - 7, 449, 14, 50), Color(\"2a1e22\"))
-	var timber: Color = Color(\"694932\")
-	var brass: Color = Color(\"ce995c\")
-	for x: int in [2488, 2712]:
-		draw_rect(Rect2(x - 9, -32, 18, 437), timber)
-		draw_rect(Rect2(x - 6, -32, 3, 437), Color(\"996d44\"))
-		for y: int in [-18, 92, 377]:
-			draw_rect(Rect2(x - 13, y, 26, 12), Color(\"486064\"))
-			draw_circle(Vector2(x, y + 6), 3, brass)
-		var side: int = 1 if x < 2600 else -1
-		draw_line(Vector2(x, 52), Vector2(x + side * 68, -24), timber, 12)
-	draw_rect(Rect2(2458, -44, 284, 20), timber)
-	draw_rect(Rect2(2458, -44, 284, 4), brass)
-	for x: int in [2520, 2680]:
-		draw_circle(Vector2(x, -23), 19, Color(\"273a3c\"))
-		draw_arc(Vector2(x, -23), 17, 0, TAU, 24, brass, 4)
-		draw_circle(Vector2(x, -23), 5, brass)
-	# Slatted fish crates waiting for shipment, behind the walkable pier.
-	for p: Vector2 in [Vector2(2740, 347), Vector2(2836, 347), Vector2(2766, 288)]:
-		draw_rect(Rect2(p, Vector2(94, 58)), Color(\"3c3029\"))
-		for y: int in [4, 21, 38]:
-			draw_rect(Rect2(p + Vector2(0, y), Vector2(94, 15)), timber)
-		for x: int in [9, 78]:
-			draw_rect(Rect2(p + Vector2(x, 0), Vector2(7, 58)), Color(\"946c45\"))
-		draw_line(p + Vector2(15, 52), p + Vector2(78, 6), Color(\"926841\"), 6)
-"
-
-[sub_resource type="GDScript" id="LiftDeck"]
-script/source = "@tool
-extends AnimatableBody2D
-
-func _draw() -> void:
-	var edge: Color = Color(\"efbd70\")
-	for x: int in [-80, 80]:
-		draw_line(Vector2(x, -10 - position.y), Vector2(x, 0), Color(\"a78150\"), 4)
-		draw_rect(Rect2(x - 6, -9, 12, 13), edge)
-	draw_rect(Rect2(-96, 0, 192, 17), Color(\"4f382b\"))
-	for x in range(-96, 96, 32):
-		draw_rect(Rect2(x, 1, 30, 11), Color(\"a37146\"))
-		draw_circle(Vector2(x + 15, 7), 2, Color(\"3b3430\"))
-	draw_line(Vector2(-96, 0), Vector2(96, 0), edge, 3)
-	for x: int in [-80, 80]:
-		draw_rect(Rect2(x - 10, 0, 20, 17), Color(\"53686a\"))
-		draw_circle(Vector2(x, 8), 3, edge)
+		RoomTransitions.travel_to(Ids.R5, Ids.SPAWN_FROM_R4)
 "
 
 [sub_resource type="RectangleShape2D" id="LiftShape"]
 size = Vector2(192, 16)
-
-[sub_resource type="GDScript" id="SluiceWheel"]
-script/source = "@tool
-extends Node2D
-
-func _draw() -> void:
-	draw_circle(Vector2.ZERO, 30, Color(\"16282b\"))
-	draw_arc(Vector2.ZERO, 31, 0, TAU, 40, Color(\"d9a15a\"), 6)
-	for i in 8:
-		var axis: Vector2 = Vector2.RIGHT.rotated(i * PI / 4.0)
-		draw_line(Vector2.ZERO, axis * 38, Color(\"b57d46\"), 5)
-		draw_circle(axis * 38, 3, Color(\"e7b876\"))
-	draw_circle(Vector2.ZERO, 9, Color(\"61babb\"))
-	draw_circle(Vector2.ZERO, 4, Color(\"1e4344\"))
-"
 
 [sub_resource type="StyleBoxFlat" id="SignBoard"]
 content_margin_left = 9.0
@@ -402,11 +169,11 @@ position = Vector2(130, 405)
 script = ExtResource("spawn")
 
 [node name="arena" type="Marker2D" parent="Spawns"]
-position = Vector2(1860, 405)
+position = Vector2(3340, 405)
 script = ExtResource("spawn")
 
 [node name="from_r3" type="Marker2D" parent="Spawns"]
-position = Vector2(322, 405)
+position = Vector2(-760, 405)
 script = ExtResource("spawn")
 
 [node name="from_r2" type="Marker2D" parent="Spawns"]
@@ -414,112 +181,102 @@ position = Vector2(951, 405)
 script = ExtResource("spawn")
 
 [node name="from_r5" type="Marker2D" parent="Spawns"]
-position = Vector2(3020, 405)
+position = Vector2(3230, 405)
 script = ExtResource("spawn")
 
-[node name="PlainFill" type="Polygon2D" parent="."]
-visible = false
-z_index = -10
-color = Color(0.055, 0.09, 0.115, 1)
-polygon = PackedVector2Array(-300, -400, 3636, -400, 3636, 900, -300, 900)
-
-[node name="FarDepth" type="Parallax2D" parent="."]
+[node name="FarDepth" type="Node2D" parent="."]
 z_index = -30
-scroll_scale = Vector2(0.35, 0.35)
+
 
 [node name="Art" type="Node2D" parent="FarDepth"]
 script = ExtResource("market_art")
 layer = 0
+horizon = 330.0
+sky = Color(1.12, 0.86, 1.02, 1)
 
-[node name="MidDepth" type="Parallax2D" parent="."]
+[node name="MidDepth" type="Node2D" parent="."]
 z_index = -20
-scroll_scale = Vector2(0.65, 0.65)
+
 
 [node name="Art" type="Node2D" parent="MidDepth"]
 script = ExtResource("market_art")
 layer = 1
+horizon = 330.0
+sky = Color(1.12, 0.86, 1.02, 1)
 
 [node name="RoomArt" type="Node2D" parent="." node_paths=PackedStringArray("geometry", "player")]
 z_index = -8
-script = SubResource("ArchivePier")
+script = ExtResource("market_art")
 geometry = NodePath("../Geometry")
 player = NodePath("../Player")
 
-[node name="FrontDepth" type="Parallax2D" parent="."]
-z_index = 6
-scroll_scale = Vector2(1.2, 1.2)
-
-[node name="Art" type="Node2D" parent="FrontDepth"]
-script = ExtResource("market_art")
-layer = 3
-front_top = -640.0
-front_bottom = 900.0
-
-[node name="Piers" type="Node2D" parent="."]
-visible = false
-z_index = -8
-script = SubResource("MarketStructure")
-
 [node name="Door" type="Marker2D" parent="."]
-position = Vector2(240, 405)
+position = Vector2(-760, 405)
 
 [node name="StoneArch" type="Node2D" parent="Door"]
 z_index = -3
 script = ExtResource("oak_door")
 
-[node name="Sign" type="RichTextLabel" parent="Door"]
-z_index = 3
-offset_left = -112.0
-offset_right = 112.0
-offset_top = -167.0
-mouse_filter = 2
-texture_filter = 1
-fit_content = true
-scroll_active = false
-autowrap_mode = 0
-horizontal_alignment = 1
-theme_override_constants/outline_size = 5
-script = ExtResource("input_hint")
-prompt_text = "{interact} Return to R3"
-
 [node name="Geometry" type="Node2D" parent="."]
 visible = false
 
-[node name="WestWall" parent="Geometry" instance=ExtResource("platform")]
-position = Vector2(0, -240)
-block_size = Vector2(16, 660)
-
 [node name="EastWall" parent="Geometry" instance=ExtResource("platform")]
-position = Vector2(3320, -480)
-block_size = Vector2(16, 900)
+position = Vector2(4780, -480)
+block_size = Vector2(200, 1120)
 
-[node name="LowerWalkway" parent="Geometry" groups=["market_planks"] instance=ExtResource("platform")]
+[node name="WestWall" parent="Geometry" instance=ExtResource("platform")]
+position = Vector2(-1080, -420)
+block_size = Vector2(140, 1060)
+
+[node name="QuayWest" parent="Geometry" instance=ExtResource("platform")]
+position = Vector2(-940, 405)
+block_size = Vector2(480, 235)
+
+[node name="ChannelBed" parent="Geometry" instance=ExtResource("platform")]
+position = Vector2(-460, 570)
+block_size = Vector2(476, 70)
+
+[node name="Jetty1" parent="Geometry" groups=["timber"] instance=ExtResource("platform")]
+position = Vector2(-340, 398)
+block_size = Vector2(110, 14)
+one_way = true
+metadata/posts = 570.0
+
+[node name="Jetty2" parent="Geometry" groups=["timber"] instance=ExtResource("platform")]
+position = Vector2(-126, 405)
+block_size = Vector2(142, 18)
+metadata/posts = 570.0
+
+[node name="LowerWalkway" parent="Geometry" instance=ExtResource("platform")]
 position = Vector2(16, 405)
-block_size = Vector2(3304, 20)
+block_size = Vector2(4764, 235)
 
-[node name="PorchStep1" parent="Geometry" groups=["market_planks"] instance=ExtResource("platform")]
-position = Vector2(524, 340)
-block_size = Vector2(76, 14)
+[node name="PorchStep1" parent="Geometry" groups=["timber"] instance=ExtResource("platform")]
+position = Vector2(510, 343)
+block_size = Vector2(74, 14)
 one_way = true
+metadata/posts = 405.0
 
-[node name="PorchStep2" parent="Geometry" groups=["market_planks"] instance=ExtResource("platform")]
-position = Vector2(610, 278)
-block_size = Vector2(76, 14)
+[node name="PorchStep2" parent="Geometry" groups=["timber"] instance=ExtResource("platform")]
+position = Vector2(606, 280)
+block_size = Vector2(74, 14)
 one_way = true
+metadata/posts = 405.0
 
-[node name="CashierFloor" parent="Geometry" groups=["market_planks"] instance=ExtResource("platform")]
+[node name="CashierFloor" parent="Geometry" groups=["timber"] instance=ExtResource("platform")]
 position = Vector2(700, 216)
 block_size = Vector2(352, 18)
+metadata/posts = 405.0
 
 [node name="CashierGate" parent="Geometry" instance=ExtResource("platform")]
 position = Vector2(780, 34)
 block_size = Vector2(20, 182)
 
-[node name="HatchWest" parent="Geometry" groups=["market_planks"] instance=ExtResource("platform")]
+[node name="HatchWest" parent="Geometry" groups=["timber"] instance=ExtResource("platform")]
 position = Vector2(746, 16)
 block_size = Vector2(151, 18)
 
-[node name="HatchEast" parent="Geometry" groups=["market_planks"] instance=ExtResource("platform")]
+[node name="HatchEast" parent="Geometry" groups=["timber"] instance=ExtResource("platform")]
 position = Vector2(1019, 16)
 block_size = Vector2(133, 18)
 
@@ -536,98 +293,52 @@ position = Vector2(1604, 80)
 block_size = Vector2(16, 172)
 
 [node name="RecoveryLow" parent="Geometry" instance=ExtResource("platform")]
-position = Vector2(1534, 202)
-block_size = Vector2(70, 9)
-one_way = true
-
-[node name="RecoveryMiddle" parent="Geometry" instance=ExtResource("platform")]
-position = Vector2(1534, 141)
+position = Vector2(1534, 200)
 block_size = Vector2(70, 9)
 one_way = true
 
 [node name="RecoveryHigh" parent="Geometry" instance=ExtResource("platform")]
-position = Vector2(1534, 80)
+position = Vector2(1534, 112)
 block_size = Vector2(70, 9)
 one_way = true
 
-[node name="Catwalk" parent="Geometry" groups=["market_planks"] instance=ExtResource("platform")]
+[node name="Catwalk" parent="Geometry" groups=["timber"] instance=ExtResource("platform")]
 position = Vector2(1604, 16)
 block_size = Vector2(396, 18)
 one_way = true
+metadata/hang = -320.0
 
-[node name="AuctionBalcony" parent="Geometry" groups=["market_planks"] instance=ExtResource("platform")]
+[node name="AuctionBalcony" parent="Geometry" groups=["timber"] instance=ExtResource("platform")]
 position = Vector2(2000, 100)
 block_size = Vector2(504, 18)
 one_way = true
-
-[node name="TollCrateWest" parent="Geometry" groups=["market_planks"] instance=ExtResource("platform")]
-position = Vector2(1990, 368)
-block_size = Vector2(70, 37)
-one_way = true
-
-[node name="TollPlankWest" parent="Geometry" groups=["market_planks"] instance=ExtResource("platform")]
-position = Vector2(2060, 300)
-block_size = Vector2(100, 14)
-one_way = true
-
-[node name="TollPlankHigh" parent="Geometry" groups=["market_planks"] instance=ExtResource("platform")]
-position = Vector2(2030, 214)
-block_size = Vector2(80, 14)
-one_way = true
-
-[node name="TollPlankEast" parent="Geometry" groups=["market_planks"] instance=ExtResource("platform")]
-position = Vector2(2228, 178)
-block_size = Vector2(80, 14)
-one_way = true
-
-[node name="TollCrateEast" parent="Geometry" groups=["market_planks"] instance=ExtResource("platform")]
-position = Vector2(2164, 226)
-block_size = Vector2(64, 30)
-one_way = true
+metadata/hang = -320.0
 
 [node name="AuctionStairs" type="StaticBody2D" parent="Geometry" groups=["market_stairs"]]
-position = Vector2(2040, 405)
+position = Vector2(2110, 405)
 
 [node name="Slope" type="CollisionPolygon2D" parent="Geometry/AuctionStairs"]
-polygon = PackedVector2Array(0, 0, 416, -305, 416, -286, 0, 19)
+polygon = PackedVector2Array(0, 0, 340, -305, 340, -286, 0, 19)
 
 [node name="CargoLift" type="AnimatableBody2D" parent="."]
 position = Vector2(2600, 405)
-script = SubResource("LiftDeck")
+script = ExtResource("lift_deck")
 
 [node name="Deck" type="CollisionShape2D" parent="CargoLift"]
 position = Vector2(0, 8)
 shape = SubResource("LiftShape")
 one_way_collision = true
 
-[node name="LiftSign" type="Label" parent="."]
-offset_left = 2508.0
-offset_top = 236.0
-offset_right = 2692.0
-theme_override_colors/font_color = Color(1, 0.865, 0.62, 1)
-theme_override_styles/normal = SubResource("SignBoard")
-text = "Stop to ride ↑"
-horizontal_alignment = 1
-
 [node name="LiftWall" parent="Geometry" instance=ExtResource("platform")]
 position = Vector2(2488, 118)
 block_size = Vector2(16, 287)
 
 [node name="Gatehouse" parent="Geometry" instance=ExtResource("platform")]
-position = Vector2(3094, 98)
-block_size = Vector2(226, 147)
+position = Vector2(3094, -480)
+block_size = Vector2(326, 725)
 
 [node name="Floodgate" parent="." instance=ExtResource("gate")]
 position = Vector2(3110, 405)
-
-[node name="ArchiveSign" type="Label" parent="."]
-offset_left = 3094.0
-offset_top = 121.0
-offset_right = 3320.0
-theme_override_colors/font_color = Color(1, 0.865, 0.62, 1)
-theme_override_styles/normal = SubResource("SignBoard")
-text = "R5 · Sunken Archive →"
-horizontal_alignment = 1
 
 [node name="ArchiveDoor" type="Marker2D" parent="."]
 position = Vector2(3230, 405)
@@ -636,170 +347,18 @@ position = Vector2(3230, 405)
 z_index = -3
 script = ExtResource("oak_door")
 
-[node name="Sign" type="RichTextLabel" parent="ArchiveDoor"]
-visible = false
-z_index = 3
-offset_left = -92.0
-offset_right = 90.0
-offset_top = -152.0
-mouse_filter = 2
-fit_content = true
-scroll_active = false
-autowrap_mode = 0
-horizontal_alignment = 1
-theme_override_constants/outline_size = 5
-script = ExtResource("input_hint")
-prompt_text = "{interact} Enter R5"
-
-[node name="Planks" type="Node2D" parent="Geometry"]
-script = SubResource("Timber")
-
-[node name="Grip" type="Line2D" parent="Geometry/RecoveryLow"]
-z_index = 2
-points = PackedVector2Array(0, 1, 70, 1)
-width = 3.0
-default_color = Color(0.53, 0.81, 0.81, 1)
-
-[node name="Grip" type="Line2D" parent="Geometry/RecoveryMiddle"]
-z_index = 2
-points = PackedVector2Array(0, 1, 70, 1)
-width = 3.0
-default_color = Color(0.53, 0.81, 0.81, 1)
-
-[node name="Grip" type="Line2D" parent="Geometry/RecoveryHigh"]
-z_index = 2
-points = PackedVector2Array(0, 1, 70, 1)
-width = 3.0
-default_color = Color(0.53, 0.81, 0.81, 1)
-
-[node name="Bar0" type="Line2D" parent="Geometry/CashierGate"]
-points = PackedVector2Array(3, 0, 3, 182)
-width = 3.0
-default_color = Color(0.74, 0.55, 0.31, 1)
-
-[node name="Bar1" type="Line2D" parent="Geometry/CashierGate"]
-points = PackedVector2Array(10, 0, 10, 182)
-width = 3.0
-default_color = Color(0.74, 0.55, 0.31, 1)
-
-[node name="Bar2" type="Line2D" parent="Geometry/CashierGate"]
-points = PackedVector2Array(17, 0, 17, 182)
-width = 3.0
-default_color = Color(0.74, 0.55, 0.31, 1)
-
-[node name="Cashier" type="RichTextLabel" parent="." node_paths=PackedStringArray("player")]
-z_index = 2
-offset_left = 805.0
-offset_top = 159.0
-offset_right = 915.0
-mouse_filter = 2
-horizontal_alignment = 1
-texture_filter = 1
-fit_content = true
-scroll_active = false
-script = ExtResource("keeper_note")
-prompt_text = "Cashier"
-player = NodePath("../Player")
-
-[node name="Hatch" type="RichTextLabel" parent="." node_paths=PackedStringArray("player")]
-z_index = 2
-offset_left = 900.0
-offset_top = -70.0
-offset_right = 1060.0
-mouse_filter = 2
-horizontal_alignment = 1
-texture_filter = 1
-fit_content = true
-scroll_active = false
-script = ExtResource("keeper_note")
-prompt_text = "↓  Roof hatch"
-player = NodePath("../Player")
-
-[node name="Hall" type="RichTextLabel" parent="." node_paths=PackedStringArray("player")]
-z_index = 2
-offset_left = 1635.0
-offset_top = 186.0
-offset_right = 1825.0
-mouse_filter = 2
-horizontal_alignment = 1
-texture_filter = 1
-fit_content = true
-scroll_active = false
-script = ExtResource("keeper_note")
-prompt_text = "Fish Auction Hall"
-visible = false
-player = NodePath("../Player")
-
-[node name="WheelSign" type="RichTextLabel" parent="." node_paths=PackedStringArray("player")]
-z_index = 2
-offset_left = 1862.0
-offset_top = 186.0
-offset_right = 1952.0
-mouse_filter = 2
-horizontal_alignment = 1
-texture_filter = 1
-fit_content = true
-scroll_active = false
-script = ExtResource("keeper_note")
-prompt_text = "Sluice"
-player = NodePath("../Player")
-
-[node name="Balcony" type="RichTextLabel" parent="." node_paths=PackedStringArray("player")]
-z_index = 2
-offset_left = 2072.0
-offset_top = 5.0
-offset_right = 2252.0
-mouse_filter = 2
-horizontal_alignment = 1
-texture_filter = 1
-fit_content = true
-scroll_active = false
-script = ExtResource("keeper_note")
-prompt_text = "Auction balcony"
-player = NodePath("../Player")
-
-[node name="Market" type="Label" parent="."]
-visible = false
-z_index = 2
-offset_left = 305.0
-offset_right = 513.0
-offset_top = 162.0
-theme_override_colors/font_color = Color(1, 0.865, 0.62, 1)
-theme_override_font_sizes/font_size = 18
-theme_override_styles/normal = SubResource("SignBoard")
-text = "R4  ·  Sunken Market"
-horizontal_alignment = 1
-
-[node name="BoothDrop" type="Label" parent="."]
-visible = false
-z_index = 2
-offset_left = 1077.0
-offset_right = 1113.0
-offset_top = 182.0
-theme_override_colors/font_color = Color(1, 0.865, 0.62, 1)
-theme_override_font_sizes/font_size = 16
-theme_override_styles/normal = SubResource("SignBoard")
-text = "↓"
-horizontal_alignment = 1
-
-[node name="PassageSign" type="Label" parent="."]
-visible = false
-z_index = 2
-offset_left = 1005.0
-offset_right = 1119.0
-offset_top = 367.0
-theme_override_colors/font_color = Color(1, 0.865, 0.62, 1)
-theme_override_font_sizes/font_size = 15
-theme_override_styles/normal = SubResource("SignBoard")
-text = "Auction  →"
-horizontal_alignment = 1
-
 [node name="TidePool" parent="." instance=ExtResource("pool")]
 position = Vector2(1152, 252)
 pool_width = 452.0
 low_depth = 42.0
 high_depth = 160.0
 transition_seconds = 2.1
+
+[node name="Channel" parent="." instance=ExtResource("pool")]
+position = Vector2(-460, 570)
+pool_width = 476.0
+low_depth = 130.0
+high_depth = 130.0
 
 [node name="TideController" type="Node" parent="." node_paths=PackedStringArray("tide_pool")]
 script = ExtResource("control")
@@ -810,39 +369,9 @@ position = Vector2(1378, 164)
 tide_pool = NodePath("../TidePool")
 freeboard = 46.0
 
-[node name="Boards" type="Polygon2D" parent="FishCrate"]
-color = Color(0.54, 0.31, 0.16, 1)
-polygon = PackedVector2Array(-101, 0, 101, 0, 101, 55, -101, 55)
-
-[node name="Frame" type="Line2D" parent="FishCrate"]
-points = PackedVector2Array(-98, 3, 98, 3, 98, 52, -98, 52, -98, 3)
-width = 6.0
-default_color = Color(0.88, 0.66, 0.39, 1)
-
-[node name="Brace0" type="Line2D" parent="FishCrate"]
-points = PackedVector2Array(-93, 47, -31, 8)
-width = 7.0
-default_color = Color(0.76, 0.50, 0.26, 1)
-
-[node name="Brace1" type="Line2D" parent="FishCrate"]
-points = PackedVector2Array(-31, 47, 31, 8)
-width = 7.0
-default_color = Color(0.76, 0.50, 0.26, 1)
-
-[node name="Brace2" type="Line2D" parent="FishCrate"]
-points = PackedVector2Array(31, 47, 93, 8)
-width = 7.0
-default_color = Color(0.76, 0.50, 0.26, 1)
-
-[node name="LeftBanding" type="Line2D" parent="FishCrate"]
-points = PackedVector2Array(-69, -2, -69, 55)
-width = 7.0
-default_color = Color(0.22, 0.23, 0.21, 1)
-
-[node name="RightBanding" type="Line2D" parent="FishCrate"]
-points = PackedVector2Array(69, -2, 69, 55)
-width = 7.0
-default_color = Color(0.22, 0.23, 0.21, 1)
+[node name="Art" parent="FishCrate" index="1"]
+position = Vector2(0, 28)
+texture = ExtResource("fish_crate")
 
 [node name="SW1" parent="." instance=ExtResource("sw")]
 position = Vector2(1700, 405)
@@ -854,65 +383,30 @@ position = Vector2(1910, 405)
 prompt = "Raise tide"
 tide_controller = NodePath("../TideController")
 
-[node name="Spokes" type="Node2D" parent="Sluice"]
-position = Vector2(0, -44)
-script = SubResource("SluiceWheel")
-
 [node name="SigilChest" parent="." instance=ExtResource("chest")]
 position = Vector2(956, 216)
 prompt = "Take Tide Sigil"
 prompt_height = 105.0
 
-[node name="Sigil" type="Polygon2D" parent="SigilChest"]
-color = Color(1, 0.76, 0.35, 1)
-polygon = PackedVector2Array(-10, -16, 0, -26, 10, -16, 0, -6)
+[node name="Art" parent="SigilChest" index="1"]
+texture = ExtResource("chest_brass")
+
+[node name="Sigil" type="Sprite2D" parent="SigilChest"]
+texture_filter = 1
+position = Vector2(0, -61)
+scale = Vector2(2, 2)
+texture = ExtResource("sigil")
 
 [node name="FerryDoor" type="Marker2D" parent="."]
 position = Vector2(951, 405)
 
-[node name="Sign" type="RichTextLabel" parent="FerryDoor"]
-z_index = 3
-offset_left = -112.0
-offset_right = 112.0
-offset_top = -146.0
-mouse_filter = 2
+[node name="Boat" type="Sprite2D" parent="FerryDoor"]
 texture_filter = 1
-fit_content = true
-scroll_active = false
-autowrap_mode = 0
-horizontal_alignment = 1
-theme_override_constants/outline_size = 5
-script = ExtResource("input_hint")
-prompt_text = "R2 dock · Two locks"
-
-[node name="Locks" type="Node2D" parent="FerryDoor"]
-position = Vector2(0, 10)
-
-[node name="First" type="Polygon2D" parent="FerryDoor/Locks"]
-position = Vector2(-15, 0)
-color = Color(0.39, 0.29, 0.21, 1)
-polygon = PackedVector2Array(-10, 0, 0, -10, 10, 0, 0, 10)
-
-[node name="Second" type="Polygon2D" parent="FerryDoor/Locks"]
-position = Vector2(15, 0)
-color = Color(0.39, 0.29, 0.21, 1)
-polygon = PackedVector2Array(-10, 0, 0, -10, 10, 0, 0, 10)
-
-[node name="Boat" type="Polygon2D" parent="FerryDoor"]
-z_index = -2
-position = Vector2(36, 40)
-color = Color(0.62, 0.43, 0.27, 1)
-polygon = PackedVector2Array(-87, -6, 87, -6, 69, 18, -69, 18)
-
-[node name="Gunwale" type="Line2D" parent="FerryDoor/Boat"]
-points = PackedVector2Array(-87, -6, -50, 0, 50, 0, 87, -6)
-width = 4.0
-default_color = Color(0.93, 0.72, 0.47, 1)
-
-[node name="Keel" type="Line2D" parent="FerryDoor/Boat"]
-points = PackedVector2Array(-76, 11, 76, 11)
-width = 4.0
-default_color = Color(0.31, 0.21, 0.18, 1)
+position = Vector2(0, 28)
+scale = Vector2(2, 2)
+texture = ExtResource("boat")
+z_index = -5
+offset = Vector2(0, -38)
 
 [node name="HUD" type="CanvasLayer" parent="."]
 
@@ -920,42 +414,6 @@ default_color = Color(0.31, 0.21, 0.18, 1)
 mouse_filter = 2
 script = ExtResource("area_title")
 area = "Market Entrance"
-
-[node name="Guide" type="Label" parent="HUD"]
-offset_left = 26.0
-offset_top = 24.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.83, 0.59, 1)
-theme_override_colors/font_outline_color = Color(0.04, 0.08, 0.11, 1)
-theme_override_constants/outline_size = 5
-theme_override_font_sizes/font_size = 18
-
-[node name="SwimHint" type="RichTextLabel" parent="HUD"]
-visible = false
-offset_left = 26.0
-offset_right = 820.0
-offset_top = 58.0
-mouse_filter = 2
-fit_content = true
-scroll_active = false
-autowrap_mode = 0
-theme_override_constants/outline_size = 5
-script = ExtResource("input_hint")
-prompt_text = "{move} Swim right    {vertical} Rise to the steps    {jump} Jump out"
-
-[node name="KeeperNote" type="RichTextLabel" parent="." node_paths=PackedStringArray("player")]
-offset_left = 290.0
-offset_top = 30.0
-offset_right = 504.0
-offset_bottom = 30.0
-mouse_filter = 2
-texture_filter = 1
-fit_content = true
-scroll_active = false
-script = ExtResource("keeper_note")
-framed = true
-prompt_text = "Keeper's note\n\"I rang the bell and sent them all to the boats. Two locks, so no one opens the way by accident.\""
-player = NodePath("../Player")
 
 [node name="KeeperPage" parent="." instance=ExtResource("keeper_page")]
 position = Vector2(790, 16)
@@ -971,29 +429,39 @@ patrol = 100.0
 position = Vector2(1300, 315)
 script = ExtResource("lamp_moth")
 
+[node name="QuayMoth" type="Area2D" parent="."]
+position = Vector2(-280, 170)
+script = ExtResource("lamp_moth")
+
 [node name="CheckpointLamp" parent="." instance=ExtResource("r4_lamp")]
 position = Vector2(130, 405)
 room_id = &"r4"
 
-[node name="Tollkeeper" type="Area2D" parent="."]
-position = Vector2(2240, 405)
+[node name="BellRack" type="Node2D" parent="."]
+z_index = -4
+position = Vector2(3420, -150)
+script = ExtResource("bell_rack")
+
+[node name="Tollkeeper" type="Area2D" parent="." node_paths=PackedStringArray("rack")]
+position = Vector2(4120, 405)
 script = ExtResource("tollkeeper")
+rack = NodePath("../BellRack")
 
 [node name="Player" parent="." instance=ExtResource("player")]
-position = Vector2(322, 405)
+position = Vector2(-690, 405)
 
 [node name="Camera" type="Camera2D" parent="Player"]
-position = Vector2(0, -65)
-zoom = Vector2(0.75, 0.75)
-process_callback = 0
-limit_left = 0
-limit_top = -368
-limit_right = 3336
-limit_bottom = 604
-drag_horizontal_enabled = true
-drag_vertical_enabled = true
-drag_left_margin = 0.05
-drag_top_margin = 0.38
-drag_right_margin = 0.05
-drag_bottom_margin = 0.24
-editor_draw_limits = true
+zoom = Vector2(1.25, 1.25)
+limit_left = -1060
+limit_top = -400
+limit_right = 4900
+limit_bottom = 620
+script = ExtResource("room_camera")
+
+[node name="SluiceShot" type="Node2D" parent="."]
+script = ExtResource("camera_frame")
+area = Rect2(1850, 250, 110, 170)
+focus = Vector2(1640, 230)
+
+[editable path="FishCrate"]
+[editable path="SigilChest"]

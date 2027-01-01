@@ -35,7 +35,7 @@ func _ready() -> void:
 func _new_game() -> void:
 	WorldState.new_game()
 	AreaTitle.forget()
-	get_tree().change_scene_to_file(START_ROOM)
+	ScreenFade.change_scene(START_ROOM)
 
 
 func _switch_page(open: bool) -> void:

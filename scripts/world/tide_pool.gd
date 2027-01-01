@@ -29,14 +29,13 @@ var is_transitioning: bool:
 		return is_physics_processing()
 
 @onready var _water_shape: CollisionShape2D = $WaterShape
-@onready var _foreground: Node2D = $Foreground
+@onready var _foreground: Polygon2D = $Foreground
 
 var _depth := 0.0
 var _high_tide := false
 
 
 func _ready() -> void:
-	_foreground.draw.connect(_draw_foreground)
 	_fit_water(low_depth)
 	set_physics_process(false)
 
@@ -76,18 +75,11 @@ func _fit_water(depth: float) -> void:
 	var shape := _water_shape.shape as RectangleShape2D
 	shape.size = Vector2(pool_width, depth)
 	_water_shape.position = Vector2(pool_width * 0.5, -depth * 0.5)
+	_foreground.position = Vector2(0.0, -depth)
+	_foreground.polygon = PackedVector2Array([Vector2.ZERO, Vector2(pool_width, 0.0), Vector2(pool_width, depth), Vector2(0.0, depth)])
 	queue_redraw()
-	_foreground.queue_redraw()
 
 
+## The water behind the swimmer; the mirroring surface goes over them.
 func _draw() -> void:
-	draw_rect(Rect2(0.0, -_depth, pool_width, _depth), Color("#19404b"))
-
-
-func _draw_foreground() -> void:
-	var surface := -_depth
-	_foreground.draw_rect(Rect2(0.0, surface, pool_width, _depth), Color("#19404bbd"))
-	_foreground.draw_rect(Rect2(0.0, surface, pool_width, minf(12.0, _depth)), Color("#24596bbf"))
-	_foreground.draw_line(Vector2(0.0, surface), Vector2(pool_width, surface), Color("#70c5bf"), 2.0)
-	for x in range(18, int(pool_width) - 20, 43):
-		_foreground.draw_line(Vector2(x, surface + 6.0), Vector2(x + 20.0, surface + 6.0), Color("#377481"), 1.0)
+	draw_rect(Rect2(0.0, -_depth, pool_width, _depth), Color(0.03, 0.1, 0.15, 0.62))

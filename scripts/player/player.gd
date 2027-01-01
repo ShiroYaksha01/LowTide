@@ -113,11 +113,6 @@ var _lantern_energy := -1.0
 var health := 3
 
 
-func _ready() -> void:
-	health = max_health
-	health_changed.emit(health, max_health)
-
-
 func is_invulnerable() -> bool:
 	return _invulnerability_timer > 0.0 or _action == &"hurt" or is_down()
 
@@ -169,6 +164,8 @@ func walk_out() -> void:
 
 
 func _ready() -> void:
+	health = max_health
+	health_changed.emit(health, max_health)
 	sprite.frame_changed.connect(_on_frame_changed)
 
 

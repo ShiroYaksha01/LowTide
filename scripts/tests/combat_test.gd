@@ -70,23 +70,21 @@ func _ready() -> void:
 		_check(Health.flames == 5 - hit, "flames left before hit %d" % (hit + 1))
 		player.global_position = other.global_position
 		await _frames(3)
-	await _frames(120)
+	await _frames(520)
 	_check(defeats == [Respawn.REASON_DEFEAT], "five hits send the player back to the lamp once")
-	# A defeat now leaves a shade behind, and the lantern cannot hold its fifth flame
-	# until that shade is broken. See scripts/tests/shade_test.gd.
-	_check(Health.flames == Health.max_flames(), "the lantern refills to what is left after defeat")
-	_check(Health.cracked and Health.max_flames() == Health.MAX_FLAMES - 1,
-			"a defeat costs a flame until the shade is reclaimed")
-	Health.reclaim()
+	_check(Health.flames == Health.MAX_FLAMES, "the lantern is whole again after a defeat")
+	_check(Health.oil == 0, "a defeat spills the oil")
 
 	await _test_moth()
 	await _test_sentry()
 	await _test_boss()
 	await _test_fight_rhythm()
 	await _test_attack_boundaries()
-	await _test_arena()
+	await _test_warden_moves()
 	await _test_arena_checkpoint()
 	await _test_oil_and_dash()
+	await _test_flare()
+	await _test_slash_spam()
 	await _test_overlapping_hit_stop()
 	await _test_rooms()
 	print("Combat tests: %d checks, %d failed" % [_checks, _failures])
@@ -225,58 +223,96 @@ func _wait_for(boss: Node, wanted: int) -> void:
 	_check(false, "boss reaches state %d" % wanted)
 
 
-## Puts the player somewhere safe and well, then asks the boss for one attack.
-func _face_off(boss: Node, player: CharacterBody2D, at: float, attack: int) -> void:
-	boss.waves.clear()
-	boss.position = Vector2(2240.0, 405.0)
-	player.position = Vector2(at, 405.0)
+## Where the cases below stand the warden: mid-hall, with room on both sides.
+const POST_X := 4100.0
+
+
+## Puts the player somewhere safe and well, `away` from the warden, then asks it for one attack.
+func _face_off(boss: Node, player: CharacterBody2D, away: float, attack: int) -> void:
+	_clear(boss)
+	boss.position = Vector2(POST_X, 405.0)
+	player.position = Vector2(POST_X + away, 405.0)
 	player.velocity = Vector2.ZERO
 	# Staggered, it neither moves nor hurts while the case is set up.
 	boss.begin(boss.State.STAGGER)
 	await _frames(70)
 	Health.refill()
+	_clear(boss)
+	boss._direction = signf(away)
+	boss.begin(attack)
+
+
+func _clear(boss: Node) -> void:
 	boss.waves.clear()
 	boss.bells.clear()
-	boss._direction = 1.0 if at > 2240.0 else -1.0
-	boss.begin(attack)
+	boss.coals.clear()
 
 
 func _test_boss() -> void:
 	WorldState.new_game()
-	var room := await _load_market(Vector2(1700.0, 405.0))
+	var room := await _load_market(Vector2(3300.0, 405.0))
 	var boss: Area2D = room.get_node("Tollkeeper")
 	var player: CharacterBody2D = room.player
-	var stairs: Node2D = room.get_node("Geometry/AuctionStairs")
-	# Read from the warden, not written in: the hall has moved once already, to clear the Sluice.
 	var left: float = boss.arena_left
 	_check(boss.state == boss.State.SLEEP, "it waits until the player steps in")
-	# R4's puzzle is required progress and this fight is not (docs/LT-064.md 7), so the
-	# auction stairs to the balcony and SW2 must stay usable while the warden is alive.
-	_check(stairs.visible, "the stairs stay up while it lives")
-	_check(not stairs.get_node(^"Slope").disabled, "and can still be climbed")
-	player.position = Vector2(boss.trigger_x + 20.0, 405.0)
-	await _frames(5)
-	_check(boss.state == boss.State.INTRO, "stepping in starts the entrance")
+	# R4's puzzle and the way to R5 are required progress and this fight is not
+	# (docs/LT-064.md 7), so everything they need must lie on the near side of its gate.
+	for path: String in ["SW1", "Sluice", "SigilChest", "Floodgate", "ArchiveDoor", "Spawns/from_r5", "Geometry/AuctionStairs"]:
+		_require(room.get_node(path).global_position.x < left - 60.0, "%s lies outside the warden's hall" % path)
+	_check(true, "the market, the Floodgate and the Archive door all lie outside its hall")
+	_check(boss.arena_right - left > 1200.0, "the hall is wider than the screen")
+	# On foot from the lift: through the open Floodgate, past the Archive door and into the hall.
+	WorldState.set_flag(Ids.R4_SWITCH_LOW)
+	WorldState.set_flag(Ids.R4_SWITCH_HIGH)
+	player.position = room.get_node("Spawns/from_r5").global_position
+	await _frames(60)
+	Input.action_press(&"player_right")
+	for i in 300:
+		if player.position.x > boss.trigger_x:
+			break
+		_require(boss.state == boss.State.SLEEP, "it sleeps until the trigger")
+		await _frames(1)
+	Input.action_release(&"player_right")
+	await _frames(3)
+	_check(boss.state == boss.State.INTRO, "the open Floodgate leads into the hall, and stepping in starts the entrance")
 	boss.take_slash(player)
+	boss.take_flare(player)
 	_check(boss.health == boss.MAX_HEALTH, "no free hits during the entrance")
 	await _wait_for(boss, boss.State.IDLE)
 
+	boss.set_physics_process(false)
+	var oil_before: int = Health.oil
+	boss.take_slash(player)
+	_check(boss.health == boss.MAX_HEALTH - 1 and Health.oil == oil_before, "a swing only chips the shuttered armour, and pays no oil")
+	boss.take_flare(player)
+	_check(boss.health == boss.MAX_HEALTH - 1 - boss.FLARE_SWINGS and Health.oil == oil_before,
+			"a flare counts as four swings on the warden and pays no oil")
+	boss.health = boss.MAX_HEALTH
+	boss.begin(boss.State.RECOVER)
+	boss.take_slash(player)
+	_check(boss.health == boss.MAX_HEALTH - boss.OPEN_DAMAGE and Health.oil == oil_before + 1,
+			"the open lantern takes four times that, and pays")
+	boss.health = boss.MAX_HEALTH
+	boss.begin(boss.State.IDLE)
+	boss.set_physics_process(true)
+
+	player.position = Vector2(left + 60.0, 405.0)
 	Input.action_press(&"player_left")
-	await _frames(70)
+	await _frames(40)
 	Input.action_release(&"player_left")
 	_check(player.position.x > left - 40.0, "the gate shuts the player in")
 
-	await _face_off(boss, player, 2120.0, boss.State.SLAM_UP)
+	await _face_off(boss, player, -120.0, boss.State.SLAM_UP)
 	await _frames(60)
 	_check(Health.flames < 5, "the slam hits a player in front of it")
 
-	await _face_off(boss, player, left + 40.0, boss.State.THROW_WIND)
+	await _face_off(boss, player, -500.0, boss.State.THROW_WIND)
 	await _frames(110)
 	_check(Health.flames < 5, "the thrown anchor hits a player who stands still")
 
-	await _face_off(boss, player, left + 90.0, boss.State.THROW_WIND)
+	await _face_off(boss, player, -500.0, boss.State.THROW_WIND)
 	for i in 120:
-		if boss.state == boss.State.THROW and absf(boss.anchor_x - player.position.x) < 140.0:
+		if boss.state == boss.State.THROW and absf(boss.anchor_x - player.position.x) < 200.0:
 			break
 		await _frames(1)
 	Input.action_press(&"player_jump")
@@ -285,12 +321,12 @@ func _test_boss() -> void:
 	Input.action_release(&"player_jump")
 	_check(ducked == 5, "the thrown anchor can be jumped")
 
-	await _face_off(boss, player, 2000.0, boss.State.LEAP_WIND)
+	await _face_off(boss, player, -300.0, boss.State.LEAP_WIND)
 	await _wait_for(boss, boss.State.LAND)
 	await _frames(3)
 	_check(Health.flames < 5, "the leap crushes a player who stands still")
 
-	await _face_off(boss, player, 2000.0, boss.State.LEAP_WIND)
+	await _face_off(boss, player, -300.0, boss.State.LEAP_WIND)
 	await _wait_for(boss, boss.State.LEAP)
 	Input.action_press(&"player_right")
 	Input.action_press(&"player_sprint")
@@ -300,58 +336,70 @@ func _test_boss() -> void:
 	_check(Health.flames == 5, "running under the leap avoids it")
 
 	# A real slash from in front of it.
-	await _face_off(boss, player, 2140.0, boss.State.STAGGER)
+	await _face_off(boss, player, -100.0, boss.State.STAGGER)
 	await _frames(10)
 	var before: int = boss.health
 	await _hold(&"player_right", 6)
 	_slash()
 	await _frames(30)
-	_check(boss.health == before - boss.SLASH_DAMAGE, "a real slash wounds it")
+	_check(boss.health == before - boss.OPEN_DAMAGE, "a real slash wounds it")
 
-	boss.begin(boss.State.IDLE)
+	boss.begin(boss.State.RECOVER)
 	while boss.health > boss.MAX_HEALTH / 2:
+		boss.state = boss.State.RECOVER
 		boss.take_slash(player)
 	_check(boss.state == boss.State.ROAR and boss.enraged, "half health starts the second phase")
 	await _wait_for(boss, boss.State.IDLE)
-	await _face_off(boss, player, 2000.0, boss.State.SLAM_UP)
+	await _face_off(boss, player, -300.0, boss.State.SLAM_UP)
 	await _wait_for(boss, boss.State.SLAM)
 	_check(boss.bells.size() == 2, "bells fall in the second phase")
 	Health.refill()
 	player.position = Vector2(boss.bells[0].x, 405.0)
+	player.velocity = Vector2.ZERO
 	boss.waves.clear()
-	await _frames(100)
+	for i in 100:
+		boss.waves.clear()
+		await _frames(1)
+		if boss.bells.is_empty():
+			break
 	_check(Health.flames < 5, "a bell hits a player under it")
 
 	boss.begin(boss.State.IDLE)
 	while boss.health > 0:
+		boss.state = boss.State.RECOVER
 		boss.take_slash(player)
 	_check(WorldState.has_flag(Ids.R4_TOLLKEEPER_DEFEATED), "it can be defeated")
 	_check(WorldState.has_ability(Ids.LANTERN_DASH), "beating it wins the dash")
-	await get_tree().create_timer(3.5, true, false, true).timeout
+	await get_tree().create_timer(4.5, true, false, true).timeout
 	_check(not is_instance_valid(boss), "it collapses and is gone")
-	var reward_lines: Array[String] = []
-	for label: Label in Health.find_children("*", "Label", true, false):
-		reward_lines.append(label.text)
-	_check(reward_lines.has("The Tollkeeper has fallen. Press [.] to dash"),
-			"the Lantern Dash reward announces the configured keyboard binding")
-	_check(stairs.visible, "the stairs are still there once it falls")
+	var title := room.get_node_or_null("BigTitle") as BigTitle
+	_check(title != null and title.words == "ELITE FELLED" and title.modulate.a == 1.0,
+			"ELITE FELLED stands in the room at once")
+	_check(title != null and title.line == "LANTERN DASH  -  TAP SPACE", "it names the reward and its configured key")
+	_check(title != null and title.z_index < player.z_index + player.sprite.z_index, "it stands behind the player")
+	var camera := player.get_node("Camera") as Camera2D
+	var words_at := title.get_global_transform_with_canvas().origin
+	await _hold(&"player_right", 60)
+	_check(title.get_global_transform_with_canvas().origin.distance_to(words_at) < 1.0 and is_equal_approx(camera.zoom.x, 1.0),
+			"it does not slide while the player runs")
+	await get_tree().create_timer(BigTitle.HOLD + BigTitle.FADE + BigTitle.SETTLE, true, false, true).timeout
+	_check(not is_instance_valid(title) and camera.zoom.x > 1.2, "it fades away by itself and the view closes in again")
 	Health.refill()
 	player.position = Vector2(left + 40.0, 405.0)
 	await _hold(&"player_left", 70)
-	_check(player.position.x < left, "the gate is open again")
+	_check(player.position.x < left - 40.0, "the gate is open again")
 
-	room = await _load_market(Vector2(1700.0, 405.0))
+	room = await _load_market(Vector2(3300.0, 405.0))
 	_check(not room.has_node("Tollkeeper") or room.get_node("Tollkeeper").is_queued_for_deletion(),
 			"a defeated boss stays defeated")
-	await _frames(5)
-	_check(room.get_node("Geometry/AuctionStairs").visible, "and its stairs stay usable")
+
 
 ## The fight's rhythm is read, dodge, punish. These hold it to that: every blow is marked on
 ## the floor first, nothing hurts the player outside a marked blow, and a dodge buys a window
 ## long enough to strike or to heal in.
 func _test_fight_rhythm() -> void:
 	WorldState.new_game()
-	var room := await _load_market(Vector2(1700.0, 405.0))
+	var room := await _load_market(Vector2(3300.0, 405.0))
 	var boss: Area2D = room.get_node("Tollkeeper")
 	var player: CharacterBody2D = room.player
 
@@ -367,7 +415,7 @@ func _test_fight_rhythm() -> void:
 	await _wait_for(boss, boss.State.IDLE)
 
 	# Each wind-up names the ground its blow will cover.
-	await _face_off(boss, player, 2120.0, boss.State.SLAM_UP)
+	await _face_off(boss, player, -120.0, boss.State.SLAM_UP)
 	var slam_zone: Vector2 = boss.marked_zone()
 	_check(slam_zone != Vector2.ZERO and player.position.x > slam_zone.x and player.position.x < slam_zone.y,
 			"the slam marks the floor it is about to cover")
@@ -376,33 +424,29 @@ func _test_fight_rhythm() -> void:
 	await _frames(3)
 	_check(Health.flames < 5, "standing in the marked ground is what costs a flame")
 
-	await _face_off(boss, player, 2000.0, boss.State.LEAP_WIND)
+	await _face_off(boss, player, -300.0, boss.State.LEAP_WIND)
 	var leap_zone: Vector2 = boss.marked_zone()
 	_check(leap_zone != Vector2.ZERO and absf((leap_zone.x + leap_zone.y) * 0.5 - boss._leap_to) < 1.0,
 			"the leap marks where it will land, before it jumps")
 
-	await _face_off(boss, player, boss.arena_left + 40.0, boss.State.THROW_WIND)
+	await _face_off(boss, player, -600.0, boss.State.THROW_WIND)
 	var throw_zone: Vector2 = boss.marked_zone()
-	_check(throw_zone == Vector2(boss.arena_left - boss.THROW_RADIUS, boss.position.x + boss.THROW_RADIUS),
-			"the thrown anchor marks its clamped lane and damage radius")
+	_check(throw_zone == Vector2(POST_X - boss.THROW_REACH - boss.THROW_RADIUS, POST_X + boss.THROW_RADIUS),
+			"the thrown anchor marks its lane and damage radius")
 
 	# Winded, it is the player's turn.
-	await _face_off(boss, player, 2200.0, boss.State.SLAM_UP)
+	await _face_off(boss, player, -80.0, boss.State.SLAM_UP)
 	await _wait_for(boss, boss.State.RECOVER)
 	Health.refill()
 	player.position = Vector2(boss.position.x, 405.0)
 	await _frames(20)
 	_check(boss.state == boss.State.RECOVER and Health.flames == 5,
 			"a winded warden is safe to stand against")
-	_check(boss.RECOVER_TIME > Health.HEAL_TIME,
-			"and winded lasts longer than a heal, so a clean dodge can pay for one")
-	var before: int = boss.health
-	boss.take_slash(player)
-	_check(boss.health == before - boss.SLASH_DAMAGE, "it can be struck while winded")
+	_check(boss.RECOVER_TIME * 0.78 > Health.HEAL_TIME,
+			"and winded lasts longer than a heal in either phase, so a clean dodge can pay for one")
 
 	# The turn into the second phase cannot be dodged, so it must not wound.
-	await _face_off(boss, player, 2240.0, boss.State.STAGGER)
-	player.position = Vector2(boss.position.x, 405.0)
+	await _face_off(boss, player, -10.0, boss.State.STAGGER)
 	await _frames(5)
 	Health.refill()
 	boss.enraged = false
@@ -414,30 +458,39 @@ func _test_fight_rhythm() -> void:
 	_check(absf(player.position.x - boss.position.x) > 30.0, "it throws them clear instead")
 
 	# It cannot be answered by counting.
-	var seen: Array[int] = []
-	for i in 40:
-		player.position = Vector2(boss.position.x - 280.0, 405.0)
-		boss.begin(boss.State.IDLE)
-		boss._choose(player)
-		seen.append(boss.state)
-	var longest := 1
-	var run := 1
-	for i in range(1, seen.size()):
-		run = run + 1 if seen[i] == seen[i - 1] else 1
-		longest = maxi(longest, run)
-	_check(longest <= 2, "it never opens with the same attack three times running")
-	_check(seen.count(boss.State.SLAM_UP) > 0 and seen.count(boss.State.THROW_WIND) > 0
-			and seen.count(boss.State.LEAP_WIND) > 0, "and at mid range it uses all three")
+	boss.set_physics_process(false)
+	for late: bool in [false, true]:
+		boss.enraged = late
+		var seen: Array[int] = []
+		for i in 200:
+			_clear(boss)
+			player.position = Vector2(boss.position.x - (280.0 if i % 2 == 0 else 120.0), 405.0)
+			boss._choose(player)
+			seen.append(boss.state)
+		var longest := 1
+		var run := 1
+		for i in range(1, seen.size()):
+			run = run + 1 if seen[i] == seen[i - 1] else 1
+			longest = maxi(longest, run)
+		var kinds: Dictionary[int, bool] = {}
+		for one in seen:
+			kinds[one] = true
+		_check(longest <= 2, "it never opens with the same attack three times running")
+		_check(kinds.size() == (7 if late else 5), "phase %d uses all its attacks (%d)" % [2 if late else 1, kinds.size()])
+	boss.set_physics_process(true)
+	boss.enraged = false
 
 
 func _test_attack_boundaries() -> void:
 	WorldState.new_game()
-	var room: TransitionRoom = await _load_market(Vector2(1700.0, 405.0))
+	var room: TransitionRoom = await _load_market(Vector2(3300.0, 405.0))
 	var boss: Area2D = room.get_node("Tollkeeper")
 	var player: CharacterBody2D = room.player
 	boss.set_physics_process(false)
 	player.set_physics_process(false)
+	boss.position = Vector2(POST_X, 405.0)
 	for direction: float in [-1.0, 1.0]:
+		boss.begin(boss.State.IDLE)
 		boss._direction = direction
 		boss.begin(boss.State.SLAM_UP)
 		var slam: Vector2 = boss.marked_zone()
@@ -447,12 +500,13 @@ func _test_attack_boundaries() -> void:
 			player.position = Vector2(front + direction * offset, 405.0)
 			await _frames(3)
 			Health.refill()
+			boss.begin(boss.State.SLAM_UP)
 			boss.begin(boss.State.SLAM)
-			# Isolate the impact from the separately drawn, traveling shockwaves.
-			boss.waves.clear()
 			boss._physics_process(0.0)
 			_check((Health.flames < Health.MAX_FLAMES) == (offset < 0.0),
 					"slam follows its far marker (direction %s, offset %s)" % [direction, offset])
+			_clear(boss)
+			boss.begin(boss.State.IDLE)
 		player.position = Vector2(rear - direction * 5.0, 405.0)
 		await _frames(3)
 		_check(boss.overlaps_body(player), "the player overlaps the warden just behind the slam marker")
@@ -464,12 +518,12 @@ func _test_attack_boundaries() -> void:
 
 		boss.begin(boss.State.THROW_WIND)
 		var lane: Vector2 = boss.marked_zone()
-		var arena_edge: float = boss.arena_left if direction < 0.0 else boss.arena_right
+		var reach: float = POST_X + direction * boss.THROW_REACH
 		var far_edge: float = lane.x if direction < 0.0 else lane.y
 		var near_edge: float = lane.y if direction < 0.0 else lane.x
-		_check(far_edge == arena_edge + direction * boss.THROW_RADIUS
+		_check(far_edge == reach + direction * boss.THROW_RADIUS
 				and near_edge == boss.position.x - direction * boss.THROW_RADIUS,
-				"throw marks the clamped endpoint and both radii (direction %s)" % direction)
+				"throw marks the endpoint and both radii (direction %s)" % direction)
 		boss.begin(boss.State.THROW)
 		for offset: float in [-1.0, 1.0]:
 			player.position = Vector2(far_edge + direction * offset, 405.0)
@@ -477,7 +531,7 @@ func _test_attack_boundaries() -> void:
 			Health.refill()
 			boss._timer = boss._throw_time * 0.5
 			boss._physics_process(0.0)
-			_check(is_equal_approx(boss.anchor_x, arena_edge)
+			_check(is_equal_approx(boss.anchor_x, reach)
 					and (Health.flames < Health.MAX_FLAMES) == (offset < 0.0),
 					"throw follows its far marker (direction %s, offset %s)" % [direction, offset])
 		player.position = Vector2(near_edge - direction * 5.0, 405.0)
@@ -488,83 +542,108 @@ func _test_attack_boundaries() -> void:
 		boss._physics_process(0.0)
 		_check(Health.flames == Health.MAX_FLAMES, "touching behind the marked throw is safe")
 
+		# The whirl clears the ground on both sides, and no further than it says.
+		for offset: float in [-1.0, 1.0]:
+			player.position = Vector2(POST_X + direction * (boss.WHIRL_REACH + offset), 405.0)
+			await _frames(3)
+			Health.refill()
+			boss.begin(boss.State.WHIRL_WIND)
+			_check(boss.marked_zone() == Vector2(POST_X - boss.WHIRL_REACH, POST_X + boss.WHIRL_REACH), "the whirl marks both sides")
+			boss.begin(boss.State.WHIRL)
+			boss._physics_process(0.0)
+			_check((Health.flames < Health.MAX_FLAMES) == (offset < 0.0),
+					"whirl follows its marker (direction %s, offset %s)" % [direction, offset])
 
-## A flat corridor gives the player nothing to do but walk left and right. These hold the arena
-## to offering height: planks to reach, to dodge a ground blow from, and to jump at its head from
-## — and hold the warden to having an answer, so a plank is a refuge and not a hiding place.
-func _test_arena() -> void:
+
+## What hacking at the armour is worth, and what the new attacks promise.
+func _test_warden_moves() -> void:
 	WorldState.new_game()
-	var room := await _load_market(Vector2(1700.0, 405.0))
+	var room := await _load_market(Vector2(3300.0, 405.0))
 	var boss: Area2D = room.get_node("Tollkeeper")
 	var player: CharacterBody2D = room.player
-	var floor_y := 405.0
-	var crate: Node2D = room.get_node("Geometry/TollCrateWest")
-	var west: Node2D = room.get_node("Geometry/TollPlankWest")
-	var high: Node2D = room.get_node("Geometry/TollPlankHigh")
-	var east_crate: Node2D = room.get_node("Geometry/TollCrateEast")
-	var east_plank: Node2D = room.get_node("Geometry/TollPlankEast")
+	player.position = Vector2(boss.trigger_x + 20.0, 405.0)
+	await _frames(5)
+	await _wait_for(boss, boss.State.IDLE)
 
-	boss.set_physics_process(false)
-	await _land_on(player, Vector2(2024, floor_y), 2024, crate)
-	await _land_on(player, Vector2(2040, crate.position.y), 2100, west)
-	await _land_on(player, Vector2(2085, west.position.y), 2072, high)
-	await _land_on(player, Vector2(2120, west.position.y), 2190, east_crate)
-	await _land_on(player, Vector2(2200, east_crate.position.y), 2250, east_plank)
-	boss.set_physics_process(true)
+	# Spamming at its feet: the armour is chipped, and answered.
+	await _face_off(boss, player, -90.0, boss.State.IDLE)
+	var before: int = boss.health
+	for i in boss.PATIENCE:
+		boss.take_slash(player)
+	await _frames(2)
+	_check(before - boss.health == boss.PATIENCE and boss.state == boss.State.WHIRL_WIND,
+			"four swings at the armour are answered with the whirl")
+	await _wait_for(boss, boss.State.RECOVER)
+	_check(Health.flames == 4, "and it catches a player who stays")
+	_check(boss._span < boss.RECOVER_TIME * 0.6, "who then gets only half an opening")
 
-	# From up there a ground blow passes beneath.
-	Health.refill()
-	boss.waves.clear()
-	boss.bells.clear()
-	boss.position = Vector2(west.position.x + 120.0, floor_y)
-	boss._direction = -1.0
-	player.position = Vector2(west.position.x + 50.0, west.position.y)
-	boss.begin(boss.State.SLAM_UP)
+	# A player who runs from the marker is out of it in time, and the wave behind can be jumped.
+	await _face_off(boss, player, -90.0, boss.State.WHIRL_WIND)
+	await _frames(12)
+	await _hold(&"player_left", 45)
+	await _wait_for(boss, boss.State.RECOVER)
+	_check(Health.flames == 5, "running from the whirl at its mark is enough, without a sprint")
+	_check(is_equal_approx(boss._span, boss.RECOVER_TIME), "and earns the whole opening")
+
+	# Just outside the slam, its shockwave gives time to jump.
+	await _face_off(boss, player, -200.0, boss.State.SLAM_UP)
 	await _wait_for(boss, boss.State.SLAM)
-	await _frames(4)
-	_check(Health.flames == 5, "a slam passes under a player on the planks")
-	_check(boss.bells.size() > 0 and absf(boss.bells[0].x - player.position.x) < 40.0,
-			"but it shakes a bell loose overhead, so the planks are no hiding place")
-
-	# In the second phase the bells come from where they hang, with a lane between them.
-	boss.enraged = true
-	for i in 30:
-		boss.bells.clear()
-		player.position = Vector2(2000.0, floor_y)
-		boss._drop_bells(player)
-		_require(boss.bells.size() == 2, "two bells come down in the second phase")
-		_require(absf(boss.bells[0].x - boss.bells[1].x) > 200.0,
-				"and never close enough to seal the floor")
-	_check(true, "second-phase bells always leave a lane between them")
-	var posts: Array[float] = []
-	for post in boss.BELL_POSTS:
-		posts.append(boss._bell_x(post))
-	_check(posts[0] > boss.arena_left and posts[boss.BELL_POSTS - 1] < boss.arena_right,
-			"the bells hang inside the hall")
-
-
-func _land_on(player: CharacterBody2D, start: Vector2, x: float, platform: Node2D) -> void:
-	player.position = start
-	player.velocity = Vector2.ZERO
-	await _frames(30)
-	_check(player.is_on_floor() and absf(player.position.y - start.y) < 2.0,
-			"the jump to %s starts on solid footing" % platform.name)
-	var travel: float = signf(x - start.x)
-	var direction: StringName = &"player_left" if travel < 0.0 else &"player_right"
-	if travel != 0.0:
-		Input.action_press(direction)
+	await _frames(10)
 	Input.action_press(&"player_jump")
-	for tick: int in 65:
-		await _frames(1)
-		if (x - player.position.x) * travel <= 0.0:
-			Input.action_release(direction)
+	await _frames(45)
 	Input.action_release(&"player_jump")
-	Input.action_release(direction)
-	var landed: bool = false
-	for index: int in player.get_slide_collision_count():
-		landed = landed or player.get_slide_collision(index).get_collider() == platform
-	_check(platform.one_way and player.is_on_floor() and landed,
-			"a normal jump lands on the one-way %s (player at %s)" % [platform.name, player.position])
+	_check(Health.flames == 5, "a shockwave can be jumped from the edge of the slam")
+
+	# Coals leave ground between them.
+	await _face_off(boss, player, -350.0, boss.State.EMBER_WIND)
+	_check(boss.coals.size() == 5, "the lantern throws five coals")
+	for i in range(1, boss.coals.size()):
+		_require(absf(boss.coals[i].to_x - boss.coals[i - 1].to_x) >= boss.EMBER_RADIUS * 2.0 + 60.0, "two coals leave room between them")
+	player.position.x += 65.0
+	await _wait_for(boss, boss.State.RECOVER)
+	await _frames(60)
+	_check(Health.flames == 5 and not boss.coals.is_empty(), "standing between the fires is safe")
+	await _face_off(boss, player, -350.0, boss.State.EMBER_WIND)
+	await _wait_for(boss, boss.State.EMBER)
+	_check(boss.is_open(), "it bares its lantern to throw them")
+	await _wait_for(boss, boss.State.RECOVER)
+	_check(Health.flames < 5, "standing where one falls is not safe")
+
+	# The second phase: the toll, and the fall from the rafters.
+	boss.enraged = true
+	await _face_off(boss, player, -500.0, boss.State.TOLL_WIND)
+	var fallen: Dictionary[float, bool] = {}
+	for i in 220:
+		for bell: Vector3 in boss.bells:
+			fallen[bell.x] = true
+		if boss.bells.size() == 2:
+			_require(absf(boss.bells[0].x - boss.bells[1].x) > 200.0, "bells never come close enough to seal the floor")
+		await _frames(1)
+	_check(fallen.size() == boss.rack.posts, "the toll brings every bell down once (%d)" % fallen.size())
+	_check(boss.rack.post_x(0) > boss.arena_left and boss.rack.post_x(5) < boss.arena_right, "the bells hang inside the hall")
+	boss.enraged = true
+	await _face_off(boss, player, -300.0, boss.State.HAUL)
+	await _wait_for(boss, boss.State.DROP_WIND)
+	_check(boss.position.y < -300.0, "it hauls itself up out of sight")
+	await _frames(24)
+	var promised: Vector2 = boss.marked_zone()
+	player.position.x += 260.0
+	await _wait_for(boss, boss.State.DROP)
+	_check(boss.marked_zone() == Vector2.ZERO and absf(boss.position.x - (promised.x + promised.y) * 0.5) < 1.0,
+			"and falls where it last marked, not where the player went")
+	for left_over in [2, 1]:
+		await _wait_for(boss, boss.State.HAUL)
+		_check(boss._falls_left == left_over, "it falls again (%d to come)" % left_over)
+		await _wait_for(boss, boss.State.DROP)
+	await _wait_for(boss, boss.State.RECOVER)
+	_check(is_equal_approx(boss.position.y, 405.0), "and is back on the floor after the third")
+
+	# Leaving puts everything back.
+	player.position = Vector2(3200.0, 405.0)
+	await _frames(3)
+	_check(boss.state == boss.State.SLEEP and boss.health == boss.MAX_HEALTH and not boss.enraged
+			and boss.position == boss._initial_position and boss.waves.is_empty() and boss.bells.is_empty() and boss.coals.is_empty(),
+			"a player taken out of the hall resets the fight")
 
 
 ## Like _check, but only reports the first failure of a loop.
@@ -583,12 +662,147 @@ func _hold(action: StringName, frames: int) -> void:
 	Input.action_release(action)
 
 
+func _press_special() -> void:
+	var event := InputEventAction.new()
+	event.action = &"player_special"
+	event.pressed = true
+	Input.parse_input_event(event)
+	await _frames(2)
+	event = event.duplicate()
+	event.pressed = false
+	Input.parse_input_event(event)
+
+
+func _flares() -> int:
+	return get_tree().current_scene.find_children("*", "LanternFlare", true, false).size()
+
+
+func _test_flare() -> void:
+	var on_q := InputMap.action_get_events(&"player_special").any(func(event: InputEvent) -> bool:
+		return event is InputEventKey and event.physical_keycode == KEY_Q)
+	_check(on_q, "the special is on Q")
+	var room := await _open("WalkwayMite", Vector2(760.0, 374.0))
+	var player: CharacterBody2D = room.player
+	var mite: Area2D = room.get_node("WalkwayMite")
+	player.position = Vector2(760.0, 374.0)
+	mite.set_physics_process(false)
+	mite.position.x = 940.0
+	mite.health = 5
+	var second: Area2D = mite.duplicate()
+	room.add_child(second)
+	second.set_physics_process(false)
+	second.position = Vector2(1000.0, mite.position.y)
+	second.health = 5
+	player._face(1.0)
+	await _frames(10)
+
+	Health.oil = 2
+	await _press_special()
+	await _frames(20)
+	_check(_flares() == 0 and Health.oil == 2, "no flare without three oil, and none is spent")
+
+	Health.oil = 4
+	await _press_special()
+	await _frames(12)
+	_check(_flares() == 1, "the special throws one flare")
+	_check(Health.oil == 1, "a flare costs three oil")
+	await _frames(70)
+	_check(mite.health == 3 and second.health == 3, "it burns through every creature in line, once each")
+	_check(Health.oil == 1, "its wounds pay no oil back")
+	_check(_flares() == 0, "it burns out at the end of its reach")
+
+	# Hit before the fire leaves the lantern: the cast is lost, the oil is not.
+	Health.oil = 3
+	Health._safe_left = 0.0
+	await _press_special()
+	player.take_hit(player.position.x + 10.0)
+	await _frames(30)
+	_check(_flares() == 0 and Health.oil == 3, "a hit during the wind-up cancels it and keeps the oil")
+
+	# In the air he hangs behind the flare instead of dropping.
+	await _frames(40)
+	player.position = Vector2(760.0, 300.0)
+	player.velocity = Vector2.ZERO
+	await _press_special()
+	var height := player.position.y
+	await _frames(8)
+	_check(absf(player.position.y - height) < 2.0, "casting in the air hangs in place")
+	await _frames(60)
+
+	# A wall stops it, even one the lantern is already touching.
+	var wall := StaticBody2D.new()
+	var shape := CollisionShape2D.new()
+	var box := RectangleShape2D.new()
+	box.size = Vector2(20.0, 200.0)
+	shape.shape = box
+	wall.add_child(shape)
+	wall.position = Vector2(player.position.x + 28.0, 300.0)
+	room.add_child(wall)
+	mite.health = 5
+	Health.oil = 3
+	await _frames(3)
+	await _press_special()
+	await _frames(60)
+	_check(Health.oil == 0 and mite.health == 5, "a wall stops the flare")
+
+	room = await _open("WalkwaySentry", Vector2(-300.0, 0.0))
+	var sentry: Area2D = room.get_node("WalkwaySentry")
+	sentry.take_slash(room.player)
+	_check(sentry.health == 4, "a slash still rings off a guarded sentry")
+	sentry.take_flare(room.player)
+	_check(sentry.health == 2, "a flare burns through its armour")
+	await get_tree().create_timer(0.3, true, false, true).timeout
+
+
+## Mashes attack while the directions change at random. Every visible cut must sit on the player,
+## upright, on the side they face. An air down slash to the left used to flip all later ones.
+func _test_slash_spam() -> void:
+	var room := await _open("WalkwayMite", Vector2(700.0, 374.0))
+	room.get_node("WalkwayMite").queue_free()
+	var player: CharacterBody2D = room.player
+	var home := Vector2(700.0, 374.0)
+	var slash: AnimatedSprite2D = player.get_node("SlashEffect")
+	var directions: Array[StringName] = [&"player_left", &"player_right", &"player_up", &"player_down", &"player_jump"]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var seen: Dictionary[StringName, int] = {}
+	var astray := 0
+	for tick in 1500:
+		if tick % 4 == 0:
+			var event := InputEventAction.new()
+			event.action = &"player_hook"
+			event.pressed = tick % 8 == 0
+			Input.parse_input_event(event)
+		if tick % 7 == 0:
+			for direction in directions:
+				if rng.randf() < 0.35:
+					Input.action_press(direction)
+				else:
+					Input.action_release(direction)
+		if absf(player.position.x - home.x) > 180.0 or player.position.y > 400.0:
+			player.position = home
+		await _frames(1)
+		if not slash.visible:
+			continue
+		seen[slash.animation] = seen.get(slash.animation, 0) + 1
+		var facing := -1.0 if player.sprite.flip_h else 1.0
+		var expected := Transform2D(Vector2(2.0 * facing, 0.0), Vector2(0.0, 2.0), player.global_position)
+		if not slash.global_transform.is_equal_approx(expected):
+			astray += 1
+	for direction in directions:
+		Input.action_release(direction)
+	_check(seen.size() == 4, "mashing attack uses all four cuts")
+	_check(astray == 0, "every cut stays on the player and faces their way (%d astray)" % astray)
+
+
 func _test_oil_and_dash() -> void:
 	var room := await _open("WorkshopMite", Vector2(400.0, 680.0))
 	var player: CharacterBody2D = room.player
 	var mite: Area2D = room.get_node("WorkshopMite")
 	Health.refill()
-	_check(Health.oil == 0, "a new game starts with no oil")
+	WorldState.new_game()
+	_check(Health.oil == Health.FLARE_COST, "a new game starts with oil for one flare")
+	Health.oil = 0
 	mite.take_slash(player)
 	_check(Health.oil == 1, "a wounding slash fills oil")
 	_check(Engine.time_scale < 1.0, "the hit freezes for a moment")
@@ -606,7 +820,7 @@ func _test_oil_and_dash() -> void:
 	_check(Health.flames == 4 and Health.oil == 0, "holding heal spends three oil on a flame")
 
 	var from := player.position.x
-	await _hold(&"player_dash", 3)
+	await _hold(&"player_sprint", 3)
 	await _frames(20)
 	_check(absf(player.position.x - from) < 5.0, "no dash before the boss is beaten")
 	WorldState.gain_ability(Ids.LANTERN_DASH)
@@ -615,9 +829,68 @@ func _test_oil_and_dash() -> void:
 	await _hold(&"player_right", 2)
 	await _frames(10)
 	from = player.position.x
-	await _hold(&"player_dash", 3)
+	await _hold(&"player_sprint", 3)
 	await _frames(25)
-	_check(player.position.x - from > 90.0, "the dash carries the player forward")
+	_check(player.position.x - from > 90.0, "a tap of sprint dashes forward")
+
+	# A held press is a sprint from start to finish, never a dash.
+	player.position = Vector2(400.0, 680.0)
+	await _frames(40)
+	from = player.position.x
+	Input.action_press(&"player_right")
+	Input.action_press(&"player_sprint")
+	var dashed := false
+	for i in 16:
+		await _frames(1)
+		dashed = dashed or player._dash_left > 0.0
+	var ran := player.position.x - from
+	Input.action_release(&"player_sprint")
+	Input.action_release(&"player_right")
+	for i in 5:
+		await _frames(1)
+		dashed = dashed or player._dash_left > 0.0
+	_check(not dashed and ran > 90.0, "holding sprint runs and never dashes (ran %.0f px)" % ran)
+
+	# The burst itself cannot be hurt; the moment it is over, the player can.
+	player.position = Vector2(400.0, 680.0)
+	Health.refill()
+	await _frames(40)
+	Input.action_press(&"player_sprint")
+	await _frames(3)
+	Input.action_release(&"player_sprint")
+	await _frames(2)
+	var hurt := false
+	var ticks := 0
+	while player._dash_left > 0.0 and ticks < 30:
+		hurt = Health.damage(player, player.position.x + 20.0) or hurt
+		ticks += 1
+		await _frames(1)
+	_check(ticks > 5 and not hurt and Health.flames == 5, "nothing hurts the player during a dash")
+	_check(not Health.damage(player, player.position.x + 20.0), "nor in the moment after it")
+	await _frames(18)
+	_check(Health.damage(player, player.position.x + 20.0), "but they can be hurt again soon after")
+
+	# From any distance the dash reaches, it passes through a mite walking either way.
+	for walk: float in [-1.0, 1.0]:
+		for gap: float in [10.0, 30.0, 50.0, 70.0]:
+			room = await _open("WorkshopMite", Vector2(400.0, 680.0))
+			WorldState.gain_ability(Ids.LANTERN_DASH)
+			player = room.player
+			mite = room.get_node("WorkshopMite")
+			Health.refill()
+			player.position = Vector2(420.0, 374.0)
+			await _frames(20)
+			Input.action_press(&"player_right")
+			await _frames(3)
+			mite.position = Vector2(player.position.x + 35.0 + gap, 374.0)
+			mite._home_x = mite.position.x
+			mite._direction = walk
+			player._dash_tap = player.DASH_TAP_TIME
+			await _frames(35)
+			Input.action_release(&"player_right")
+			_check(Health.flames == 5 and player.position.x > mite.position.x,
+					"a dash from %d px passes through a mite walking %s (%d flames, %d px past)" % [gap,
+					"away" if walk > 0.0 else "closer", Health.flames, player.position.x - mite.position.x])
 
 
 func _test_overlapping_hit_stop() -> void:
@@ -659,22 +932,22 @@ func _test_arena_checkpoint() -> void:
 	_check(WorldState.checkpoint_room == before_room and WorldState.checkpoint_spawn == before_spawn,
 			"entering the arena leaves the active checkpoint alone")
 
-	# Climb back out the way the auction stairs now allow.
+	# A respawn or a room's own reset can still take the player out of the closed hall.
 	boss.position += Vector2(80.0, -50.0)
 	boss._direction = -original_direction
-	boss.health -= boss.SLASH_DAMAGE
+	boss.health -= boss.OPEN_DAMAGE
 	boss._last_attack = 1
 	boss._repeats = 2
-	boss.waves.append(Vector2(2210.0, 1.0))
-	boss.bells.append(Vector3(2210.0, 1.0, 380.0))
+	boss.waves.append(Vector3(4210.0, 1.0, 0.0))
+	boss.bells.append(Vector3(4210.0, 1.0, 380.0))
 	player.position = Vector2(boss.arena_left - 260.0, 405.0)
-	await _frames(20)
+	await _frames(40)
 	_check(boss.state == boss.State.SLEEP, "leaving the hall puts the warden back to sleep")
 	_check(boss.health == boss.MAX_HEALTH, "and the fight resets rather than staying half-fought")
 	_check(boss.position == original_position and boss._direction == original_direction,
 			"the sleeping Tollkeeper returns to its original position and facing")
 	_check(boss._last_attack == -1 and boss._repeats == 0 and boss.waves.is_empty() and boss.bells.is_empty()
-			and not boss._hud.visible and not boss._gate.visible and boss._gate.get_child(0).disabled,
+			and not boss._hud.visible and boss._shut == 0.0 and boss._gate.get_child(0).disabled,
 			"leaving clears attack history and hazards, opens the gate, and hides the HUD")
 	_check(WorldState.checkpoint_room == before_room,
 			"the checkpoint is still the lamp the player actually lit")

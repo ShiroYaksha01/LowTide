@@ -63,6 +63,7 @@ func _ready() -> void:
 		queue_free()
 		return
 	_announced = area
+	Sound.play(&"arrive")
 	_announce()
 
 

@@ -1,0 +1,439 @@
+{
+  "frames": [
+    {
+      "filename": "lantern-flare 0",
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 72
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 72
+      },
+      "duration": 33
+    },
+    {
+      "filename": "lantern-flare 1",
+      "frame": {
+        "x": 144,
+        "y": 0,
+        "w": 144,
+        "h": 72
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 72
+      },
+      "duration": 33
+    },
+    {
+      "filename": "lantern-flare 2",
+      "frame": {
+        "x": 288,
+        "y": 0,
+        "w": 144,
+        "h": 72
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 72
+      },
+      "duration": 33
+    },
+    {
+      "filename": "lantern-flare 3",
+      "frame": {
+        "x": 0,
+        "y": 72,
+        "w": 144,
+        "h": 72
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 72
+      },
+      "duration": 33
+    },
+    {
+      "filename": "lantern-flare 4",
+      "frame": {
+        "x": 144,
+        "y": 72,
+        "w": 144,
+        "h": 72
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 72
+      },
+      "duration": 33
+    },
+    {
+      "filename": "lantern-flare 5",
+      "frame": {
+        "x": 288,
+        "y": 72,
+        "w": 144,
+        "h": 72
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 72
+      },
+      "duration": 33
+    },
+    {
+      "filename": "lantern-flare 6",
+      "frame": {
+        "x": 0,
+        "y": 144,
+        "w": 144,
+        "h": 72
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 72
+      },
+      "duration": 33
+    },
+    {
+      "filename": "lantern-flare 7",
+      "frame": {
+        "x": 144,
+        "y": 144,
+        "w": 144,
+        "h": 72
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 72
+      },
+      "duration": 33
+    },
+    {
+      "filename": "lantern-flare 8",
+      "frame": {
+        "x": 288,
+        "y": 144,
+        "w": 144,
+        "h": 72
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 72
+      },
+      "duration": 33
+    },
+    {
+      "filename": "lantern-flare 9",
+      "frame": {
+        "x": 0,
+        "y": 216,
+        "w": 144,
+        "h": 72
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 72
+      },
+      "duration": 33
+    },
+    {
+      "filename": "lantern-flare 10",
+      "frame": {
+        "x": 144,
+        "y": 216,
+        "w": 144,
+        "h": 72
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 72
+      },
+      "duration": 33
+    },
+    {
+      "filename": "lantern-flare 11",
+      "frame": {
+        "x": 288,
+        "y": 216,
+        "w": 144,
+        "h": 72
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 72
+      },
+      "duration": 33
+    },
+    {
+      "filename": "lantern-flare 12",
+      "frame": {
+        "x": 0,
+        "y": 288,
+        "w": 144,
+        "h": 72
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 72
+      },
+      "duration": 33
+    },
+    {
+      "filename": "lantern-flare 13",
+      "frame": {
+        "x": 144,
+        "y": 288,
+        "w": 144,
+        "h": 72
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 72
+      },
+      "duration": 33
+    },
+    {
+      "filename": "lantern-flare 14",
+      "frame": {
+        "x": 288,
+        "y": 288,
+        "w": 144,
+        "h": 72
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 72
+      },
+      "duration": 33
+    },
+    {
+      "filename": "lantern-flare 15",
+      "frame": {
+        "x": 0,
+        "y": 360,
+        "w": 144,
+        "h": 72
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 72
+      },
+      "duration": 33
+    },
+    {
+      "filename": "lantern-flare 16",
+      "frame": {
+        "x": 144,
+        "y": 360,
+        "w": 144,
+        "h": 72
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 72
+      },
+      "duration": 33
+    },
+    {
+      "filename": "lantern-flare 17",
+      "frame": {
+        "x": 288,
+        "y": 360,
+        "w": 144,
+        "h": 72
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 72
+      },
+      "duration": 33
+    }
+  ],
+  "meta": {
+    "app": "https://github.com/patch-gg/pixelfx",
+    "version": "1",
+    "image": "lantern-flare.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 432,
+      "h": 432
+    },
+    "scale": "1",
+    "frameTags": [
+      {
+        "name": "lantern-flare",
+        "from": 0,
+        "to": 17,
+        "direction": "forward"
+      }
+    ],
+    "pixelfx": {
+      "id": "fire/lantern-flare",
+      "name": "Lantern flare",
+      "fps": 30,
+      "duration": 0.6,
+      "loop": true,
+      "frames": 18,
+      "frameSize": [
+        144,
+        72
+      ],
+      "pivot": [
+        112,
+        36
+      ],
+      "columns": 3,
+      "rows": 6,
+      "seed": 5,
+      "flip": false
+    }
+  }
+}

@@ -18,8 +18,8 @@ func can_interact() -> bool:
 func refresh() -> void:
 	var installed := WorldState.has_flag(Ids.R3_HANDLE_INSTALLED)
 	$Handle.visible = installed
-	$SquareHole.visible = not installed
-	$Handle.rotation_degrees = 28 if WorldState.tide == GameTypes.Tide.HIGH else -28
+	$Lamp.modulate = Color("#ffc38a") if installed else Color("#6c7c7e")
+	$Handle.scale.x = -1.0 if WorldState.tide == GameTypes.Tide.HIGH else 1.0
 	if installed:
 		prompt = ""
 		if not controller.tide_pool.is_transitioning:
@@ -35,8 +35,10 @@ func _on_interact() -> void:
 	if WorldState.has_flag(Ids.R3_HANDLE_INSTALLED):
 		controller.request_toggle()
 	elif WorldState.has_flag(Ids.R3_HANDLE_COLLECTED):
+		Sound.play(&"switch", global_position)
 		WorldState.set_flag(Ids.R3_HANDLE_INSTALLED)
 		$Message.text = "Handle fitted"
 		refresh()
 	else:
+		Sound.play(&"refuse")
 		$Message.text = "Find the handle in the workshop"

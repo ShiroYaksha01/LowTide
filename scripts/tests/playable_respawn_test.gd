@@ -4,11 +4,15 @@ extends Node
 const R1 := "res://scenes/rooms/r1_shallows_tutorial.tscn"
 const R2 := "res://scenes/rooms/r2_shallows_hub.tscn"
 const R3 := "res://scenes/rooms/r3_flooded_street.tscn"
+const R4 := "res://scenes/rooms/r4_market_entrance.tscn"
 
 var _doors: Array[Array] = []
 var _arrivals: Array[Array] = []
 var _checks := 0
 var _failures := 0
+
+## Where the last lamp the route walked past is.
+var _lamp_room: StringName = Ids.R2
 
 
 func _ready() -> void:
@@ -36,11 +40,12 @@ func _run() -> void:
 
 	# Position at the tutorial switch to exercise the existing door action.
 	var tutorial := tree.current_scene as TransitionRoom
-	if tutorial.player.sprite.animation == &"respawn" and tutorial.player.sprite.is_playing():
-		await tutorial.player.sprite.animation_finished
+	while tutorial.player.sprite.animation == &"respawn":
+		await get_tree().physics_frame
 	# R1's door stays sealed until both stair lamps burn (r1_puzzle_test covers lighting them).
 	WorldState.set_flag(Ids.R1_LAMP_STAIR)
 	WorldState.set_flag(Ids.R1_LAMP_LEDGE)
+	WorldState.set_flag(Ids.R1_LAMP_CELLS)
 	_place_player(Vector2(2120, -56))
 	await _ticks(6)
 	await _tap_key(KEY_E)
@@ -48,6 +53,12 @@ func _run() -> void:
 		return
 
 	_check(WorldState.checkpoint_room == Ids.R1, "CP1 starts inactive on R2 entry")
+	# Two jumps over the moorings, then along the quay past its mite.
+	await _walk_to_x(-1090.0)
+	await _walk_to_x(-870.0, true)
+	await _walk_to_x(-740.0)
+	await _walk_to_x(-520.0, true)
+	await _walk_to_x(-80.0, true)
 	_send_key(KEY_D, true)
 	for tick in 240:
 		if WorldState.checkpoint_room == Ids.R2:
@@ -69,7 +80,7 @@ func _run() -> void:
 
 	# R2 has continuous flooring. Seed a fall past the floor and let physics cross the boundary.
 	WorldState.tide = GameTypes.Tide.HIGH
-	_place_player(Vector2(800, 805))
+	_place_player(Vector2(800, 990))
 	await _check_arrival(3, Respawn.REASON_OUT_OF_BOUNDS, Ids.R2, R2, "R2 boundary recovery reloads at CP1")
 
 	await _enter_r3()
@@ -105,13 +116,13 @@ func _test_doors() -> void:
 	WorldState.set_flag(Ids.R3_LEVER_RELEASED)
 	var hub: TransitionRoom = get_tree().current_scene
 	hub.get_node("Chest").activated.emit()
-	if not await _door(Vector2(84, 700), Ids.R1, Ids.SPAWN_FROM_R2):
+	if not await _door(Vector2(-1400, 700), Ids.R1, Ids.SPAWN_FROM_R2):
 		return
 	if not await _door(Vector2(2120, -56), Ids.R2, Ids.SPAWN_FROM_R1):
 		return
 	if not await _door(Vector2(1390, -59), Ids.R3, Ids.SPAWN_FROM_R2):
 		return
-	if not await _door(Vector2(84, 374), Ids.R2, Ids.SPAWN_FROM_R3):
+	if not await _door(Vector2(-1130, 374), Ids.R2, Ids.SPAWN_FROM_R3):
 		return
 	if not await _door(Vector2(1390, -59), Ids.R3, Ids.SPAWN_FROM_R2):
 		return
@@ -120,7 +131,7 @@ func _test_doors() -> void:
 	await _ticks(160)
 	if not await _door(Vector2(1710, 374), Ids.R4, Ids.SPAWN_FROM_R3):
 		return
-	if not await _door(Vector2(240, 405), Ids.R3, Ids.SPAWN_FROM_R4, GameTypes.Tide.HIGH):
+	if not await _door(Vector2(-760, 405), Ids.R3, Ids.SPAWN_FROM_R4, GameTypes.Tide.HIGH):
 		return
 	if not await _door(Vector2(1710, 374), Ids.R4, Ids.SPAWN_FROM_R3):
 		return
@@ -130,19 +141,26 @@ func _test_doors() -> void:
 		return
 	_check(Rules.are_r4_locks_open(), "both locks persist on arrival at the R2 dock")
 	await _tap_key(KEY_R)
-	await _check_arrival(6, Respawn.REASON_RESET, Ids.R2, R2, "reset after ferry returns to CP1")
+	await _check_arrival(6, Respawn.REASON_RESET, Ids.R4, R4, "reset after ferry returns to the market lamp")
 	_check(Rules.are_r4_locks_open(), "checkpoint reset keeps both R4 locks open")
 	WorldState.new_game()
 	_check(not WorldState.has_flag(Ids.R4_SWITCH_LOW) and not WorldState.has_flag(Ids.R4_SWITCH_HIGH)
 			and not Rules.are_r4_locks_open(), "new game clears both locks and closes the shortcut")
 	_check(not WorldState.has_flag(Ids.R3_LEVER_RELEASED) and not WorldState.has_ability(Ids.DIVING_BELL)
-			and WorldState.checkpoint_room == Ids.R1 and not get_tree().current_scene.get_node("Chest").used,
+			and WorldState.checkpoint_room == Ids.R1 and not get_tree().current_scene.get_node("SigilChest").used,
 			"new game clears session progress")
 
 
 func _expect_locked_ferry() -> bool:
 	var market: TransitionRoom = get_tree().current_scene
 	var dock: Node2D = market.get_node("FerryDoor")
+	# Every visit starts at the west door, across the quay's two jetties.
+	await _walk_to_x(-480.0)
+	await _walk_to_x(-300.0, true)
+	await _walk_to_x(-250.0)
+	await _walk_to_x(-80.0, true)
+	# The way in passes the market lamp.
+	_lamp_room = Ids.R4
 	await _walk_to_x(dock.position.x)
 	var in_reach: bool = market.player.is_on_floor() and market.player.position.distance_to(dock.position) < 60
 	var trips: int = _doors.size()
@@ -170,7 +188,7 @@ func _test_market_routes() -> bool:
 		return false
 
 	# Reload the market through the real doors before completing the second lock.
-	if not await _door(Vector2(240, 405), Ids.R3, Ids.SPAWN_FROM_R4, GameTypes.Tide.HIGH):
+	if not await _door(Vector2(-760, 405), Ids.R3, Ids.SPAWN_FROM_R4, GameTypes.Tide.HIGH):
 		return false
 	if not await _door(Vector2(1710, 374), Ids.R4, Ids.SPAWN_FROM_R3):
 		return false
@@ -285,8 +303,8 @@ func _use_door(id: StringName, spawn: StringName, tide: GameTypes.Tide) -> bool:
 			and _doors.size() == count + 1 and _arrivals.size() == 5, "stable landing without recovery")
 	_check(WorldState.has_flag(Ids.R3_LEVER_RELEASED) and WorldState.has_flag(Ids.R3_HANDLE_INSTALLED)
 			and WorldState.has_flag(Ids.R3_HANDLE_COLLECTED) and WorldState.has_ability(Ids.DIVING_BELL)
-			and WorldState.checkpoint_room == Ids.R2 and WorldState.checkpoint_spawn == Ids.SPAWN_CHECKPOINT,
-			"flags, Bell and CP1 retained")
+			and WorldState.checkpoint_room == _lamp_room and WorldState.checkpoint_spawn == Ids.SPAWN_CHECKPOINT,
+			"flags, Bell and the last lamp retained")
 	var start_x: float = room.player.position.x
 	_send_key(KEY_D, true)
 	await _ticks(8)
@@ -315,7 +333,7 @@ func _record_arrival(reason: StringName, room_id: StringName, spawn_id: StringNa
 
 
 func _check_arrival(count: int, reason: StringName, room_id: StringName, path: String, description: String) -> void:
-	for tick in 120:
+	for tick in 600:
 		if _arrivals.size() >= count:
 			break
 		await get_tree().physics_frame

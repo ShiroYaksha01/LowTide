@@ -106,8 +106,9 @@ func _run_all_tests() -> void:
 
 	_player.position = Vector2(208.0, 448.0)
 	await _wait_physics(4)
-	await _tap_action(&"player_jump")
-	await _wait_physics(56)
+	_set_action(&"player_jump", true)
+	await _wait_physics(57)
+	_set_action(&"player_jump", false)
 	_assert_true(_player.is_on_floor() and absf(_player.position.y - 384.0) < 1.5, "Test 1c: Player jumped through and landed on one-way platform tile (y=%.1f)" % _player.position.y)
 
 	# 2. Touch-activated CheckpointLamp (no E press) + repeat contact idempotency (LT-018)

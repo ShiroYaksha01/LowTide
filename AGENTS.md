@@ -138,7 +138,8 @@ For unresolved global script classes, verify that `.godot/global_script_class_ca
 | Move | W up, A backward, S down, D forward | Left Stick or D-Pad | Left Stick or D-Pad | Left Stick or D-Pad |
 | Jump | Right Shift | A | Cross | B |
 | Attack | `/` | X | Square | Y |
-| Run | Space | RT | R2 | ZR |
+| Special (Lantern Flare) | Q | RB | R1 | R |
+| Run (hold) / Dash (tap) | Space | RT | R2 | ZR |
 | Interact / Push | E | B | Circle | A |
 
 Interact and Push share one input. Show the available action and the active input in the prompt, such as **E · Interact** or **B · Push** on Xbox.
@@ -149,8 +150,7 @@ Interact and Push share one input. Show the available action and the active inpu
 | --- | --- | --- | --- | --- |
 | Open backpack | Tab | View | Touchpad press | Minus |
 | Open map | M | LB | L1 | L |
-| Primary ability | Q | Y | Triangle | X |
-| Additional ability | R | RB | R1 | R |
+| Additional ability | R | Y | Triangle | X |
 
 Reserve LT / L2 / ZL for a future ability that players may need to hold while moving, jumping, or attacking.
 

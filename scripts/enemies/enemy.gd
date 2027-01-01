@@ -2,13 +2,20 @@ extends Area2D
 ## Shared behaviour of the soot creatures (docs/COMBAT_DESIGN.md): slashes wear them down,
 ## touching one costs a flame, and they return when the room is loaded again.
 
+const LampLight := preload("res://scripts/world/lamp_light.gd")
 const FLASH_TIME := 0.25
+## Wounds from one lantern flare. It costs three oil, so it hits harder than a slash.
+const FLARE_WOUNDS := 2
 const GLOW := Color("#ff9a52")
 const RIM := Color("#8fd3e8")
 
 signal defeated
 
 var health: int = 1
+## The ember in a creature lights the stone around it, so nothing waits unseen in the dark.
+var ember_height := -20.0
+var ember_size := 3.2
+var ember: PointLight2D
 
 var _flash_left := 0.0
 var _clock := 0.0
@@ -23,18 +30,33 @@ func _ready() -> void:
 	collision_layer = 2
 	collision_mask = 32
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	ember = LampLight.make(Vector2(0.0, ember_height), ember_size)
+	ember.color = GLOW
+	add_child(ember)
 
 
 func take_slash(attacker: Node2D) -> void:
-	health -= 1
+	Health.add_oil()
+	_wound(attacker, 1)
+
+
+## The lantern flare burns through armour and pays no oil back.
+func take_flare(flare: Node2D) -> void:
+	_wound(flare, FLARE_WOUNDS)
+
+
+func _wound(attacker: Node2D, wounds: int) -> void:
+	health -= wounds
 	_flash_left = FLASH_TIME
 	_on_wounded(attacker)
-	Health.add_oil()
 	var struck := global_position + Vector2(0.0, -20.0)
+	var away := signf(global_position.x - attacker.global_position.x)
 	if health > 0:
-		Juice.impact(struck)
+		Sound.play(&"hit", struck)
+		Juice.impact(struck, 1.0, Juice.DEFAULT_SPARK, away)
 		return
-	Juice.impact(struck, 2.0)
+	Sound.play(&"kill", struck)
+	Juice.impact(struck, 2.0, Juice.DEFAULT_SPARK, away)
 	collision_layer = 0
 	collision_mask = 0
 	defeated.emit()

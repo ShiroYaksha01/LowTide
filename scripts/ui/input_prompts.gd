@@ -10,7 +10,7 @@ const TILE_SIZE := Vector2i(16, 16)
 const ACTIONS := {
 	&"jump": &"player_jump",
 	&"slash": &"player_hook",
-	&"hook": &"player_use_hook",
+	&"special": &"player_special",
 	&"interact": &"player_interact",
 	&"grab": &"player_grab",
 	&"sprint": &"player_sprint",
@@ -23,7 +23,7 @@ const ICONS := {
 	&"vertical": [Vector2i(6, 6), Vector2i(8, 6)],
 	&"jump": [Vector2i(1, 4), Vector2i(3, 4)],
 	&"slash": [Vector2i(3, 4), Vector2i(4, 4)],
-	&"hook": [Vector2i(6, 2), Vector2i(7, 2)],
+	&"special": [Vector2i(6, 2), Vector2i(7, 2)],
 	&"interact": [Vector2i(4, 4), Vector2i(1, 4)],
 	&"grab": [Vector2i(5, 1), Vector2i(6, 1)],
 	&"sprint": [Vector2i(6, 1), Vector2i(7, 1)],
@@ -70,8 +70,6 @@ func _keyboard_key(action: StringName) -> String:
 			var code: Key = event.physical_keycode if event.physical_keycode else event.keycode
 			if code == KEY_SHIFT and event.location == KEY_LOCATION_RIGHT:
 				return "Right Shift"
-			if code == KEY_PERIOD:
-				return "."
 			return OS.get_keycode_string(code)
 	return ""
 

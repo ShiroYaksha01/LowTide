@@ -50,11 +50,13 @@ The early game teaches the effect of changing tide. The Market asks the player t
 | Action | Player-facing behavior |
 |---|---|
 | Move and jump | Traverse dry ground, stairs and gaps. Introduce both actions safely in R1. |
-| Interact | Operate a nearby Tide Anchor, lever, or switch, or use a marked transition or pickup as prompted. |
+| Interact | Operate a nearby Tide Anchor, lever, or switch, or use a door or pickup. A small glint shows when an object is in reach. |
 | Traverse deep water | With the Diving Bell, navigate the underwater route. R5 gives the player a safe place to learn the movement before R6. |
 | Reset to checkpoint | Invoke the same recovery path as a hazard or out-of-bounds event using a player-accessible action. |
 
-Practice bindings are A/D for movement, Right Shift for jump, E for interact, and W/S for vertical swim in the practice pool. Press `/` to attack, or hold W or S while pressing `/` to attack up or down, respectively. R reloads the practice scene and triggers shared checkpoint recovery in the playable R1–R3 rooms. Release key bindings and the player-facing reset presentation are to be verified with the implemented controls and documented for delivery. [Project input map](../project.godot) · [LT-039 and LT-098](../plan.md)
+The room camera stays close to the player so a room is discovered piece by piece. It leads the way they face, and holding W or S while standing still looks up or down. It widens only where a machine or an arena must be read whole: the R2 hoists, R3 crossing, R4 sluice, R5 vault and the Tollkeeper fight.
+
+Practice bindings are A/D for movement, Right Shift for jump (hold longer to jump higher), E for interact, and W/S for vertical swim in the practice pool. Press `/` to attack, or hold W or S while pressing `/` to attack up or down, respectively. R reloads the practice scene and triggers shared checkpoint recovery in the playable R1–R3 rooms. Release key bindings and the player-facing reset presentation are to be verified with the implemented controls and documented for delivery. [Project input map](../project.godot) · [LT-039 and LT-098](../plan.md)
 
 ## 7. Gameplay mechanics
 
@@ -208,7 +210,7 @@ The Engine becomes usable when all three flags are set. The completion interacti
 
 ## 17. Visual and audio feedback
 
-Show the current tide with a label or distinct symbol and visible waterline. Use readable silhouettes and prompts for anchors, switches, hazards, and gates. Show the R2 requirements on the blocked passage, clearly mark both R4 switches and the open shortcut, identify the active lamp, and show Bell acquisition and the Engine's result. Use text, shape, or motion alongside color when feedback communicates a required state.
+Show the current tide with a label or distinct symbol and visible waterline. Use readable silhouettes and light for anchors, switches, hazards, and gates, with no written directions in the rooms ([STORY.md](STORY.md), Look). Show the R2 requirements on the blocked passage, clearly mark both R4 switches and the open shortcut, identify the active lamp, and show Bell acquisition and the Engine's result. Use shape or motion alongside color when feedback communicates a required state.
 
 Provide short functional cues for tide success or refusal, pickup, gate unlock, and ending. Keep the audiovisual feedback consistent with collision and available actions. Expanded sound, decoration, animation, and conditional health presentation remain subject to capacity. [Functional cues and delivery requirements](MVP_SCOPE.md) · [LT-003 requirements](REQUIREMENTS.md)
 

@@ -423,7 +423,7 @@ fit_content = true
 scroll_active = false
 autowrap_mode = 0
 script = ExtResource("input_hint")
-prompt_text = "{slash} Slash    {vertical} Aim    {hook} Boat hook\nDown-slash the ground dummy to pogo."
+prompt_text = "{slash} Slash    {vertical} Aim    {special} Lantern flare\nDown-slash the ground dummy to pogo."
 
 [node name="SwimControls" type="RichTextLabel" parent="Signs"]
 offset_left = 2014.0

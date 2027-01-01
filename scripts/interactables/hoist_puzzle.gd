@@ -1,21 +1,27 @@
 extends Node2D
-## R2's cargo hoists (docs/STORY.md). Three hanging pallets must be stopped at the crew's
-## chalk marks to make a stair up to the loft. Each winch moves its pallets one stop on, and
+## R2's cargo hoists (docs/STORY.md). Three hanging pallets must be stopped at rising
+## heights to make a stair up to the loft. Each winch moves its pallets one stop on, and
 ## the top stop wraps to the bottom, so no sequence of pulls can strand the player.
 ## Solving it locks the stair for the rest of the session.
 
+const PALLET := preload("res://sprite/props/pallet.png")
+const PULLEY := preload("res://sprite/props/pulley.png")
+const ROPE := preload("res://sprite/props/rope.png")
+const PIXEL := 2.0
 const Lever := preload("res://scripts/interactables/hoist_lever.gd")
 
 ## Pallet centres, left to right, and the top surface of each of the three stops.
 const COLUMNS: Array[float] = [600.0, 790.0, 980.0]
 const STOPS: Array[float] = [182.0, 102.0, 22.0]
 const WIDTH := 110.0
-const PULLEY_Y := -190.0
-const START: Array[int] = [1, 0, 1]
+## Under the crane gantry.
+const PULLEY_Y := -186.0
+## Two pallets already hang where they belong here, but every winch moves two at once.
+const START: Array[int] = [2, 1, 2]
 ## The only arrangement that can be climbed.
 const TARGET: Array[int] = [0, 1, 2]
 ## Which pallets each winch moves, and where it stands on the high walk.
-const DRIVES: Array = [[0, 1], [1, 2], [2]]
+const DRIVES: Array = [[0, 1], [1, 2], [0, 2]]
 const LEVER_SPOTS: Array[Vector2] = [Vector2(545, 262), Vector2(690, 262), Vector2(885, 262)]
 const MOVE_TIME := 0.8
 
@@ -26,6 +32,7 @@ var _pallets: Array[AnimatableBody2D] = []
 
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	for index in COLUMNS.size():
 		_add_pallet(index)
 		_add_lever(index)
@@ -95,6 +102,7 @@ func _settle() -> void:
 	for lever in levers:
 		lever.moving = false
 	if stops == TARGET:
+		Sound.play(&"solved")
 		WorldState.set_flag(Ids.R2_HOIST_SOLVED)
 		for lever in levers:
 			lever.locked = true
@@ -105,23 +113,19 @@ func _process(_delta: float) -> void:
 
 
 func _draw() -> void:
-	var rope := Color("#56707a")
-	draw_rect(Rect2(COLUMNS[0] - 90.0, PULLEY_Y - 14.0, COLUMNS[2] - COLUMNS[0] + 180.0, 10.0),
-			Color("#1d1a18"))
 	for index in _pallets.size():
 		var x := COLUMNS[index]
-		# The crew's chalk mark: where this pallet has to stop.
-		var mark := STOPS[TARGET[index]]
-		for side in [-1.0, 1.0]:
-			var corner := Vector2(x + side * (WIDTH * 0.5 + 8.0), mark)
-			draw_line(corner, corner - Vector2(side * 16.0, 0.0), Color("#dfe9e6"), 2.0)
-			draw_line(corner, corner + Vector2(0.0, 14.0), Color("#dfe9e6"), 2.0)
-		draw_circle(Vector2(x, PULLEY_Y), 11.0, Color("#3c4d58"))
 		var top := _pallets[index].position.y
-		for side in [-1.0, 1.0]:
-			draw_line(Vector2(x, PULLEY_Y), Vector2(x + side * (WIDTH * 0.5 - 8.0), top), rope, 2.0)
-		draw_colored_polygon(PackedVector2Array([
-			Vector2(x - WIDTH * 0.5, top), Vector2(x + WIDTH * 0.5, top),
-			Vector2(x + WIDTH * 0.5 - 12.0, top + 20.0), Vector2(x - WIDTH * 0.5 + 12.0, top + 20.0),
-		]), Color("#3a2c20"))
-		draw_rect(Rect2(x - WIDTH * 0.5, top, WIDTH, 5.0), Color("#b08a5c"))
+		for side: float in [-1.0, 1.0]:
+			_draw_rope(x + side * 12.0, PULLEY_Y + 26.0, top + 2.0)
+		draw_texture_rect(PULLEY, Rect2(Vector2(x - PULLEY.get_width(), PULLEY_Y), PULLEY.get_size() * PIXEL), false)
+		draw_texture_rect(PALLET, Rect2(Vector2(x - PALLET.get_width(), top - 2.0), PALLET.get_size() * PIXEL), false)
+
+
+func _draw_rope(x: float, from: float, to: float) -> void:
+	var step := ROPE.get_size() * PIXEL
+	var y := to
+	while y > from:
+		var tall := minf(step.y, y - from)
+		y -= tall
+		draw_texture_rect_region(ROPE, Rect2(x - 4.0, y, step.x, tall), Rect2(0.0, 0.0, ROPE.get_width(), tall / PIXEL))

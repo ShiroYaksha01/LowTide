@@ -15,8 +15,8 @@ func _ready() -> void:
 	WorldState.new_game()
 	for index in ROOMS.size():
 		await _test_pickup(ROOMS[index], index + 1)
-	# From the third high step, jump west onto the R2 page loft.
-	await _test_reach(ROOMS[1], Vector2(545.0, -185.0), &"player_left")
+	# From the west beam of the crane gantry, jump west onto the R2 page loft.
+	await _test_reach(ROOMS[1], Vector2(545.0, -212.0), &"player_left")
 	# From the east side of the R4 roof hatch, jump the gap to the west side.
 	await _test_reach(ROOMS[2], Vector2(1040.0, 16.0), &"player_left")
 	print("Keeper page tests: %d checks, %d failed" % [_checks, _failures])

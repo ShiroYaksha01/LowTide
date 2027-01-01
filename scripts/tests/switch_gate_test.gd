@@ -120,13 +120,12 @@ func _test_offscreen_feedback() -> void:
 	WorldState.tide = GameTypes.Tide.HIGH
 	_high_switch.interact()
 	await get_tree().create_timer(0.15).timeout
-	var panel: Polygon2D = _gate.get_node("Panel")
-	_check(panel.scale.y > 0 and panel.scale.y < 1 and not _gate.get_node("Blocker").disabled, "retracting gate blocks passage")
+	_check(_gate.raised > 0.0 and _gate.raised < 1.0 and not _gate.get_node("Blocker").disabled, "retracting gate blocks passage")
 	WorldState.new_game()
 	await get_tree().create_timer(0.5).timeout
 	await _expect_gate(false, "reset cancels opening")
 	_check(_opening_events.is_empty(), "cancelled opening stays silent")
-	_check(panel.scale.y == 1.0, "reset restores full panel")
+	_check(_gate.raised == 0.0, "reset restores full panel")
 	_low_switch.interact()
 	WorldState.tide = GameTypes.Tide.HIGH
 	await _press_switch(_high_switch)

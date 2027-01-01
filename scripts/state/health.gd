@@ -7,23 +7,23 @@ const SAFE_TIME := 1.0
 const MAX_OIL := 9
 ## Oil spent on one flame, and how long the heal key must be held.
 const HEAL_COST := 3
+## The lantern flare costs the same as a flame: burn it on them, or keep it for yourself.
+const FLARE_COST := 3
+## A new lantern holds one flare, so the special works the first time it is tried.
+const START_OIL := 3
+const OIL_SHORT_TIME := 0.45
 const HEAL_TIME := 0.8
-const ShadeScene = preload("res://scenes/enemies/shade.tscn")
 
 var flames: int = MAX_FLAMES
-var oil: int = 0
-
-## Death's price, held until the shade is broken: one flame the lantern cannot relight,
-## and the oil it was carrying, left at the spot where it went out.
-var cracked := false
-var shade_room := ""
-var shade_at := Vector2.ZERO
-var shade_oil: int = 0
+var oil: int = START_OIL
+## Set by the dev menu only.
+var invincible := false
 
 var _safe_left := 0.0
 var _player: CharacterBody2D
 var _row := Control.new()
 var _heal_held := 0.0
+var _oil_short_left := 0.0
 
 
 func _ready() -> void:
@@ -37,7 +37,9 @@ func _ready() -> void:
 
 ## Takes one flame and knocks the player away from from_x. False when the hit did not count.
 func damage(player: CharacterBody2D, from_x: float) -> bool:
-	if _safe_left > 0.0 or flames == 0 or Respawn.is_respawning():
+	if invincible or _safe_left > 0.0 or flames == 0 or Respawn.is_respawning() or RoomTransitions.is_travelling():
+		return false
+	if player.call(&"is_dash_safe") or player.call(&"is_down"):
 		return false
 	flames -= 1
 	_heal_held = 0.0
@@ -46,54 +48,17 @@ func damage(player: CharacterBody2D, from_x: float) -> bool:
 	_player = player
 	_row.queue_redraw()
 	player.call(&"take_hit", from_x)
-	if flames == 0:
-		_drop_shade(player)
+	if flames > 0:
+		Sound.play(&"hurt")
+	else:
+		# The oil spills with the lantern.
+		oil = 0
 		Respawn.respawn(Respawn.REASON_DEFEAT)
 	return true
 
 
-## The lantern it was carrying stays where it fell. Dying again before reclaiming the last
-## one forfeits that oil: there is only ever one shade, and it is always the newest death.
-func _drop_shade(player: CharacterBody2D) -> void:
-	var carried := oil
-	oil = 0
-	var room := get_tree().current_scene as TransitionRoom
-	if room == null:
-		return
-	shade_room = room.scene_file_path
-	shade_at = player.global_position
-	shade_oil = carried
-	cracked = true
-
-
-## The flame comes back lit and the oil comes back with it. Called by the shade on defeat.
-func reclaim() -> void:
-	cracked = false
-	shade_room = ""
-	flames = mini(flames + 1, MAX_FLAMES)
-	oil = mini(oil + shade_oil, MAX_OIL)
-	shade_oil = 0
-	announce("Lantern mended", "The flame it took burns again.")
-	_row.queue_redraw()
-
-
-## How many flames the lantern can hold right now. A shade out in the world costs one.
-func max_flames() -> int:
-	return MAX_FLAMES - (1 if cracked else 0)
-
-
-## Puts the shade back in the room it was left in, once that room is on screen again.
-func _tend_shade() -> void:
-	if shade_room.is_empty() or Respawn.is_respawning():
-		return
-	var room := get_tree().current_scene as TransitionRoom
-	if room == null or room.scene_file_path != shade_room:
-		return
-	if get_tree().get_first_node_in_group(&"shade") != null:
-		return
-	var shade: Node2D = ShadeScene.instantiate()
-	shade.position = shade_at
-	room.add_child.call_deferred(shade)
+func is_healing() -> bool:
+	return _heal_held > 0.0
 
 
 func add_oil() -> void:
@@ -101,32 +66,25 @@ func add_oil() -> void:
 	_row.queue_redraw()
 
 
-## A short banner across the screen, for something newly won.
-func announce(title: String, line: String) -> void:
-	var box := VBoxContainer.new()
-	box.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	box.offset_top = 150.0
-	for part: Array in [[title, 34], [line, 18]]:
-		var label := Label.new()
-		label.text = part[0]
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		label.add_theme_font_size_override(&"font_size", part[1])
-		label.add_theme_color_override(&"font_color", Color("#ffd594"))
-		label.add_theme_color_override(&"font_outline_color", Color("#05090d"))
-		label.add_theme_constant_override(&"outline_size", 8)
-		box.add_child(label)
-	add_child(box)
-	var fade := box.create_tween()
-	fade.tween_interval(3.5)
-	fade.tween_property(box, "modulate:a", 0.0, 0.8)
-	fade.tween_callback(box.queue_free)
+func can_flare() -> bool:
+	return oil >= FLARE_COST
+
+
+func spend_flare() -> void:
+	oil -= FLARE_COST
+	_row.queue_redraw()
+
+
+## The special was asked for without the oil to pay: the measure flashes red.
+func show_oil_short() -> void:
+	if _oil_short_left <= 0.0:
+		Sound.play(&"oil_low")
+	_oil_short_left = OIL_SHORT_TIME
+	_row.queue_redraw()
 
 
 func _on_new_game() -> void:
-	oil = 0
-	cracked = false
-	shade_room = ""
-	shade_oil = 0
+	oil = START_OIL
 	refill()
 
 
@@ -134,15 +92,18 @@ func _on_new_game() -> void:
 func _heal(delta: float) -> void:
 	var room := get_tree().current_scene as TransitionRoom
 	# A room is mid-build during a transition, so its player can be null for a frame.
-	var still := room != null and room.player != null and room.player.is_on_floor() \
+	var still := not Respawn.is_respawning() and room != null and room.player != null and room.player.is_on_floor() \
 			and absf(room.player.velocity.x) < 1.0
 	var before := _heal_held
-	if still and Input.is_action_pressed(&"player_heal") and oil >= HEAL_COST and flames < max_flames():
+	if still and Input.is_action_pressed(&"player_heal") and oil >= HEAL_COST and flames < MAX_FLAMES:
+		if _heal_held == 0.0:
+			Sound.play(&"heal_charge")
 		_heal_held += delta
 		if _heal_held >= HEAL_TIME:
 			_heal_held = 0.0
 			oil -= HEAL_COST
 			flames += 1
+			Sound.play(&"heal")
 			Juice.impact(room.player.global_position + Vector2(0.0, -40.0), 0.8, Color("#fff2cf"))
 	else:
 		_heal_held = 0.0
@@ -151,7 +112,7 @@ func _heal(delta: float) -> void:
 
 
 func refill() -> void:
-	flames = max_flames()
+	flames = MAX_FLAMES
 	_safe_left = 0.0
 	if is_instance_valid(_player):
 		_player.modulate.a = 1.0
@@ -160,11 +121,14 @@ func refill() -> void:
 
 func _physics_process(delta: float) -> void:
 	_row.visible = get_tree().current_scene is TransitionRoom
-	_tend_shade()
 	_heal(delta)
+	if _oil_short_left > 0.0:
+		_oil_short_left = maxf(_oil_short_left - delta, 0.0)
+		_row.queue_redraw()
 	if _safe_left <= 0.0:
 		return
-	_safe_left = maxf(_safe_left - delta, 0.0)
+	# A body does not blink: only the living are safe for a second.
+	_safe_left = 0.0 if flames == 0 else maxf(_safe_left - delta, 0.0)
 	if is_instance_valid(_player):
 		# Blink while the player cannot be hit again.
 		_player.modulate.a = 0.4 if fmod(_safe_left, 0.2) > 0.1 else 1.0
@@ -179,21 +143,18 @@ func _draw_flames() -> void:
 			_row.draw_circle(at, 15.0, Color(1.0, 0.77, 0.42, 0.18))
 			_row.draw_colored_polygon(shape, Color("#ffc46b"))
 			_row.draw_circle(at + Vector2(0, 3), 4.0, Color("#fff2cf"))
-		elif index < max_flames():
+		else:
 			shape.append(shape[0])
 			_row.draw_polyline(shape, Color(0.6, 0.7, 0.75, 0.6), 2.0)
-		else:
-			# The cracked slot: struck through until the shade gives it back.
-			shape.append(shape[0])
-			_row.draw_polyline(shape, Color(0.45, 0.3, 0.33, 0.5), 2.0)
-			_row.draw_line(at + Vector2(-7, -7), at + Vector2(7, 7), Color("#c2564e"), 2.0)
-			_row.draw_line(at + Vector2(7, -7), at + Vector2(-7, 7), Color("#c2564e"), 2.0)
 	# Lantern oil: three measures of three, each worth one flame.
+	var empty := Color(0.6, 0.7, 0.75, 0.25)
+	if _oil_short_left > 0.0:
+		empty = empty.lerp(Color("#ff5a48"), _oil_short_left / OIL_SHORT_TIME)
 	for measure in MAX_OIL:
 		var group_offset: float = floorf(float(measure) / HEAL_COST) * 6.0
 		var left: float = 20.0 + measure * 15.0 + group_offset
 		_row.draw_rect(Rect2(left, 112.0, 13.0, 7.0),
-				Color("#8fd3e8") if measure < oil else Color(0.6, 0.7, 0.75, 0.25))
-	if _heal_held > 0.0 and flames < max_flames():
+				Color("#8fd3e8") if measure < oil else empty)
+	if _heal_held > 0.0 and flames < MAX_FLAMES:
 		_row.draw_arc(Vector2(34.0 + flames * 30.0, 90.0), 14.0, -PI * 0.5,
 				-PI * 0.5 + TAU * _heal_held / HEAL_TIME, 24, Color("#fff2cf"), 3.0)

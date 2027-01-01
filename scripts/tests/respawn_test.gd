@@ -56,14 +56,15 @@ func _run() -> void:
 	await _enter_b()
 	_check(WorldState.tide == GameTypes.Tide.HIGH, "fixture B arrival is High Tide")
 	_player().global_position = tree.current_scene.get_node("Spikes").global_position + Vector2(0, 8)
-	await _ticks(8)
+	await _ticks(4)
+	await _recover()
 	_check_recovered(Respawn.REASON_HAZARD, "spike hazard")
 
 	# 4. Falling off the open edge into the out-of-bounds strip.
 	await _enter_b()
 	_player().global_position = Vector2(930, 418)
 	Input.action_press(&"player_right")
-	var fell := await _wait_for_respawn(180)
+	var fell := await _wait_for_respawn(700)
 	Input.action_release(&"player_right")
 	_check(fell, "walking off the edge reaches the out-of-bounds strip")
 	_check_recovered(Respawn.REASON_OUT_OF_BOUNDS, "out-of-bounds fall")
@@ -74,13 +75,14 @@ func _run() -> void:
 	press.action = &"player_reset"
 	press.pressed = true
 	Input.parse_input_event(press)
-	await _ticks(8)
+	# The screen closes before the room changes.
+	_check(await _wait_for_respawn(60), "the reset key is answered within a second")
 	_check_recovered(Respawn.REASON_RESET, "player reset action")
 
 	# 6. Test defeat trigger; LT-069 will call the same entry point when health runs out.
 	await _enter_b()
 	_check(Respawn.respawn(Respawn.REASON_DEFEAT), "test defeat trigger accepted")
-	await _ticks(8)
+	await _recover()
 	_check_recovered(Respawn.REASON_DEFEAT, "test defeat trigger")
 
 	# 7. Repeatable: three back-to-back recoveries, duplicates ignored while one runs.
@@ -89,7 +91,7 @@ func _run() -> void:
 		before.set_meta("temporary_room_state", true)
 		_check(Respawn.respawn(Respawn.REASON_HAZARD), "repeat %d accepted" % (attempt + 1))
 		_check(not Respawn.respawn(Respawn.REASON_HAZARD), "repeat %d duplicate ignored" % (attempt + 1))
-		await _ticks(6)
+		await _recover()
 		_check(tree.current_scene != before and not tree.current_scene.has_meta("temporary_room_state"),
 				"repeat %d rebuilt the room" % (attempt + 1))
 	_check(_respawns.size() == 8, "exactly one respawned signal per accepted request (%d)" % _respawns.size())
@@ -100,7 +102,7 @@ func _run() -> void:
 			and lit_lamp.get_node("Status").text == "Checkpoint Active", "reloaded lamp shows as active")
 
 	# 8. Control returns after the respawn animation.
-	await _ticks(40)
+	await _ticks(200)
 	var x := _player().global_position.x
 	Input.action_press(&"player_right")
 	await _ticks(12)
@@ -139,7 +141,7 @@ func _check_cancelled_recovery() -> void:
 	var completed := _respawns.size()
 	tree.node_added.connect(_rename_checkpoint_when_ready)
 	_check(Respawn.respawn(Respawn.REASON_HAZARD), "checkpoint request accepted before initialization")
-	await _ticks(8)
+	await _recover()
 	_check(_respawns.size() == completed + 1 and _respawns[-1] == [Respawn.REASON_HAZARD, Ids.R1, Ids.SPAWN_CHECKPOINT]
 			and _at_spawn(Ids.SPAWN_CHECKPOINT), "checkpoint invalidated at ready falls back to R1 exactly once")
 	_check(WorldState.checkpoint_room == Ids.R2 and WorldState.has_flag(Ids.R3_LEVER_RELEASED)
@@ -206,6 +208,15 @@ func _at_spawn(spawn_id: StringName) -> bool:
 	var room := get_tree().current_scene as TransitionRoom
 	return room.get_meta("arrival_position") == room.find_spawn(spawn_id).global_position \
 			and room.get_meta("arrival_velocity") == Vector2.ZERO
+
+
+## A death plays out in full before the room changes.
+func _recover() -> void:
+	for tick in 900:
+		if not Respawn.is_respawning():
+			break
+		await get_tree().physics_frame
+	await _ticks(2)
 
 
 func _ticks(count: int) -> void:

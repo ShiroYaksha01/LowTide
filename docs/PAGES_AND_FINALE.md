@@ -20,7 +20,7 @@ The game feels short and flat. Rooms 5 to 7 are still to be built, and the tide 
 - Seven pages, one per room. Interact to read. A counter shows pages found out of 7.
 - Pages are optional. The main route and ending never depend on them.
 - Found pages stay found for the session, like switches.
-- The notes already on the walls stay as they are.
+- The notes on the walls were removed on 2026-12-31. The pages are now the only writing in the rooms.
 
 | Room | Where (check in graybox) | Needs Bell | Page |
 |---|---|---|---|

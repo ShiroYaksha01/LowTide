@@ -172,123 +172,6 @@ def sentry(c, f):
     c.paint(ellipse(hand[0], hand[1], 2.5, 2.5), SKIN)
 
 
-ARMOUR = ((36, 58, 70), (68, 100, 112), (128, 170, 174))
-COAT = ((16, 20, 34), (30, 38, 60), (54, 68, 98))
-GHOST = ((40, 150, 160), (110, 236, 226), (222, 255, 250))
-
-
-def anchor(c, gx, gy, angle):
-    """The warden's anchor. (gx, gy) is where it is gripped; angle points from grip to flukes."""
-    ux, uy = math.cos(angle), math.sin(angle)
-
-    def at(along, across):
-        return (gx + ux * along - uy * across, gy + uy * along + ux * across)
-    c.paint(line(*at(-14, 0), *at(34, 0), 5), IRON)
-    c.paint(ellipse(*at(-18, 0), 6, 6), IRON)
-    c.paint(ellipse(*at(-18, 0), 2, 2), SOOT, outline=False, shade=False)
-    c.paint(line(*at(-7, -10), *at(-7, 10), 4), BRASS)
-    for side in (-1, 1):
-        c.paint(poly(at(30, side * 2), at(40, side * 3), at(36, side * 14), at(24, side * 22), at(28, side * 13), at(32, side * 8)), IRON)
-        c.paint(poly(at(27, side * 19), at(14, side * 25), at(22, side * 13)), IRON)
-    c.paint(poly(at(33, -5), at(46, 0), at(33, 5)), IRON)
-    for dot in (4, 14, 24):
-        c.dot(*at(dot, -1), IRON[2])
-
-
-# 192x144, feet on row 142, facing right.
-# 0-1 idle, 2-3 walking, 4 anchor raised, 5 slammed, 6 crouched, 7 airborne,
-# 8 drawing back, 9 arm out after the throw, 10 staggered, 11 roaring.
-def warden(c, f):
-    drop = (0, 2, 0, 2, -3, 12, 18, -4, 4, 6, 30, -5)[f]
-    lean = (0, 1, 2, 4, -8, 16, 6, 4, -12, 16, 8, -6)[f]
-    hipx, hipy = 70, 100 + drop * 0.55
-    chest = (hipx + lean, 66 + drop)
-    # legs and great iron boots
-    feet = {2: (50, 96), 3: (66, 82), 7: (56, 90), 10: (48, 100)}.get(f, (52, 94))
-    lift = 14 if f == 7 else 0
-    for i, fx in enumerate(feet):
-        knee = ((hipx + fx) / 2 + (6 if i else -6), (hipy + 130) / 2 - lift)
-        c.paint(line(hipx + (8 if i else -8), hipy, *knee, 13), ARMOUR)
-        c.paint(line(*knee, fx, 132 - lift, 12), ARMOUR)
-        c.paint(ellipse(knee[0], knee[1], 6, 6), BRASS)
-        c.paint(poly((fx - 10, 130 - lift), (fx + 8, 130 - lift), (fx + 16, 142 - lift), (fx - 12, 142 - lift)), IRON)
-    # ragged coat behind
-    c.paint(poly((chest[0] - 20, chest[1] - 14), (chest[0] + 6, chest[1]), (hipx + 4, 128), (hipx - 8, 116), (hipx - 14, 134),
-                 (hipx - 22, 114), (hipx - 34, 128), (hipx - 32, 108), (hipx - 46, 116), (chest[0] - 34, chest[1] + 8)), COAT)
-    # far arm
-    far = {4: (chest[0] + 6, chest[1] - 40), 11: (chest[0] - 40, chest[1] - 12), 9: (chest[0] - 28, chest[1] + 30),
-           5: (chest[0] + 40, chest[1] + 26), 10: (chest[0] - 22, 128)}.get(f, (chest[0] - 30, chest[1] + 34))
-    c.paint(line(chest[0] - 18, chest[1] - 6, *far, 11), ARMOUR)
-    c.paint(ellipse(far[0], far[1], 8, 8), IRON)
-    # hunched body
-    c.paint(ellipse(hipx + lean * 0.4, hipy - 10, 18, 16), ARMOUR)
-    c.paint(ellipse(chest[0] - 4, chest[1] + 2, 30, 26), ARMOUR)
-    c.paint(ellipse(chest[0] - 14, chest[1] - 14, 24, 18), ARMOUR)
-    c.paint(line(hipx - 18, hipy - 4, hipx + 20, hipy - 4, 5), BRASS)
-    for x in (-14, -8, -2):
-        c.paint(line(hipx + x, hipy - 2, hipx + x - 2, hipy + 8, 2), GOLD, outline=False)
-        c.paint(ellipse(hipx + x - 2, hipy + 10, 2.2, 2.2), GOLD)
-    # the caged lantern in its chest
-    lx, ly = chest[0] - 4, chest[1] + 5
-    c.paint(ellipse(lx, ly, 11, 13), IRON)
-    c.paint(ellipse(lx, ly, 8, 10), EMBER, outline=False)
-    c.paint(ellipse(lx, ly + 1, 3.5, 5), ((255, 226, 150),) * 3, outline=False, shade=False)
-    for dx in (-5, 0, 5):
-        c.paint(line(lx + dx, ly - 10, lx + dx, ly + 10, 1), SOOT, outline=False, shade=False)
-    # barnacles, weed and rivets
-    for x, y, r in ((-30, -18, 3.5), (-25, -24, 2.5), (-32, -10, 2), (-6, 22, 2.5), (-1, 24, 2)):
-        c.paint(ellipse(chest[0] + x, chest[1] + y, r, r), FUZZ)
-    for x, length in ((-24, 20), (-17, 13), (-31, 16)):
-        c.paint(line(chest[0] + x, chest[1] + 8, chest[0] + x - 2, chest[1] + 8 + length, 2), WEED, outline=False)
-    for x, y in ((-20, -26), (-8, -29), (-30, -2), (18, -14)):
-        c.dot(chest[0] + x, chest[1] + y, BRASS[2])
-    # small helmet sunk between the shoulders
-    hx, hy = chest[0] + 22, chest[1] - 27
-    if f == 11:
-        hx, hy = chest[0] + 14, chest[1] - 36
-    if f == 10:
-        hy = chest[1] - 14
-    c.paint(ellipse(hx, hy, 13, 13), BRASS)
-    for side in (-1, 1):
-        c.paint(line(hx + side * 9, hy - 9, hx + side * 17, hy - 19, 3), IRON)
-    c.paint(line(hx, hy - 13, hx, hy - 20, 3), IRON)
-    c.paint(ellipse(hx + 5, hy, 8, 7), IRON)
-    c.paint(ellipse(hx + 5.5, hy, 5.5, 4.8), SOOT, outline=False, shade=False)
-    if f == 10:
-        c.paint(line(hx + 2, hy + 1, hx + 9, hy + 1, 1), ((40, 150, 160),) * 3, outline=False, shade=False)
-    else:
-        for x in (hx + 3, hx + 8):
-            for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1)):
-                c.dot(x + dx, hy - 1 + dy, GHOST[1])
-            c.dot(x, hy - 1, GHOST[2])
-    if f == 11:
-        c.paint(ellipse(hx + 6, hy + 10, 5, 4), GHOST)
-    # great shoulder plate, near arm and anchor
-    shoulder = (chest[0] + 18, chest[1] - 7)
-    hand, angle = {
-        4: ((chest[0] + 8, chest[1] - 42), -2.6), 5: ((chest[0] + 46, chest[1] + 30), 0.55),
-        6: ((chest[0] + 26, chest[1] + 30), 0.5), 7: ((chest[0] + 14, chest[1] - 34), -2.4),
-        8: ((chest[0] - 42, chest[1] - 2), 3.4), 9: ((chest[0] + 56, chest[1] + 4), None),
-        10: ((chest[0] + 30, 126), 0.25), 11: ((chest[0] + 44, chest[1] - 16), -1.2),
-    }.get(f, ((chest[0] + 42, chest[1] + 30), 0.75))
-    elbow = ((shoulder[0] + hand[0]) / 2 + 8, (shoulder[1] + hand[1]) / 2 + 4)
-    c.paint(line(*shoulder, *elbow, 14), ARMOUR)
-    c.paint(line(*elbow, *hand, 12), ARMOUR)
-    c.paint(ellipse(elbow[0], elbow[1], 6, 6), BRASS)
-    c.paint(ellipse(shoulder[0], shoulder[1], 15, 12), IRON)
-    c.paint(line(shoulder[0] - 12, shoulder[1] + 5, shoulder[0] + 12, shoulder[1] + 5, 2), BRASS, outline=False)
-    for dx in (-8, 0, 8):
-        c.paint(poly((shoulder[0] + dx - 3, shoulder[1] - 8), (shoulder[0] + dx, shoulder[1] - 18), (shoulder[0] + dx + 3, shoulder[1] - 8)), IRON)
-    if angle is not None:
-        anchor(c, hand[0], hand[1], angle)
-    c.paint(ellipse(hand[0], hand[1], 8, 8), IRON)
-
-
-# 64x64, the anchor in flight, centred.
-def thrown(c, f):
-    anchor(c, 24, 32, 0.0)
-
-
 def save(path, width, height, pixels):
     rows = b"".join(b"\0" + b"".join(bytes(pixels.get((x, y), (0, 0, 0, 0))) for x in range(width)) for y in range(height))
     def chunk(tag, data):
@@ -298,7 +181,7 @@ def save(path, width, height, pixels):
 
 
 SHEETS = {"soot_mite": (mite, 32, 24, 4), "lamp_moth": (moth, 48, 40, 4),
-          "drowned_sentry": (sentry, 72, 56, 7), "tollkeeper": (warden, 192, 144, 12), "tollkeeper_anchor": (thrown, 64, 64, 1)}
+          "drowned_sentry": (sentry, 72, 56, 7)}  # The Tollkeeper is drawn by make_boss_art.py.
 
 # Guarded so make_room_art.py can run_path() this file for its drawing helpers
 # without rewriting every enemy sheet as a side effect.

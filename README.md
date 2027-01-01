@@ -88,6 +88,7 @@ These are forecast dates, not verified deliverables. The course schedule and wee
 | [MVP scope](docs/MVP_SCOPE.md) | Requirements, exclusions and scope decisions |
 | [Project plan](plan.md) | 99 IDs, owners, dates, estimates, risks, dependencies and acceptance conditions |
 | [Team working agreement](docs/team-working-agreement.md) | Autonomy, decision rights and reviews |
+| [Level design rules](docs/LEVEL_DESIGN.md) | How R1 to R5 are built: walls, supports, props and water |
 | [Scope alternatives](docs/scope-alternatives.md) | Task-level scope scenarios |
 | [Sprint 0 design review](docs/LT-014.md) | Gate evidence and readiness checks |
 | [Actual-hours logs](docs/individual_tasks/) | Each developer's own effort record |

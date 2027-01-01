@@ -4,6 +4,7 @@ extends Node
 const R1 := "res://scenes/rooms/r1_shallows_tutorial.tscn"
 const R2 := "res://scenes/rooms/r2_shallows_hub.tscn"
 const R3 := "res://scenes/rooms/r3_flooded_street.tscn"
+const R4 := "res://scenes/rooms/r4_market_entrance.tscn"
 
 var _doors: Array[Array] = []
 var _arrivals: Array[Array] = []
@@ -36,11 +37,12 @@ func _run() -> void:
 
 	# Position at the tutorial switch to exercise the existing door action.
 	var tutorial := tree.current_scene as TransitionRoom
-	if tutorial.player.sprite.animation == &"respawn" and tutorial.player.sprite.is_playing():
-		await tutorial.player.sprite.animation_finished
-	# R1's door stays sealed until both stair lamps burn (r1_puzzle_test covers lighting them).
+	while tutorial.player.sprite.animation == &"respawn":
+		await get_tree().physics_frame
+	# R1's door stays sealed until all three stair lamps burn (r1_puzzle_test covers lighting them).
 	WorldState.set_flag(Ids.R1_LAMP_STAIR)
 	WorldState.set_flag(Ids.R1_LAMP_LEDGE)
+	WorldState.set_flag(Ids.R1_LAMP_CELLS)
 	_place_player(Vector2(2120, -56))
 	await _ticks(6)
 	await _tap_key(KEY_E)
@@ -48,6 +50,12 @@ func _run() -> void:
 		return
 
 	_check(WorldState.checkpoint_room == Ids.R1, "CP1 starts inactive on R2 entry")
+	# Two jumps over the moorings, then along the quay past its mite.
+	await _walk_to_x(-1090.0)
+	await _walk_to_x(-870.0, true)
+	await _walk_to_x(-740.0)
+	await _walk_to_x(-520.0, true)
+	await _walk_to_x(-80.0, true)
 	_send_key(KEY_D, true)
 	for tick in 240:
 		if WorldState.checkpoint_room == Ids.R2:
@@ -69,7 +77,7 @@ func _run() -> void:
 
 	# R2 has continuous flooring. Seed a fall past the floor and let physics cross the boundary.
 	WorldState.tide = GameTypes.Tide.HIGH
-	_place_player(Vector2(800, 805))
+	_place_player(Vector2(800, 990))
 	await _check_arrival(3, Respawn.REASON_OUT_OF_BOUNDS, Ids.R2, R2, "R2 boundary recovery reloads at CP1")
 
 	await _enter_r3()
@@ -109,13 +117,13 @@ func _test_doors() -> void:
 	WorldState.set_flag(Ids.R3_LEVER_RELEASED)
 	var hub: TransitionRoom = get_tree().current_scene
 	hub.get_node("Chest").activated.emit()
-	if not await _door(Vector2(84, 700), Ids.R1, Ids.SPAWN_FROM_R2):
+	if not await _door(Vector2(-1400, 700), Ids.R1, Ids.SPAWN_FROM_R2):
 		return
 	if not await _door(Vector2(2120, -56), Ids.R2, Ids.SPAWN_FROM_R1):
 		return
 	if not await _door(Vector2(1390, -59), Ids.R3, Ids.SPAWN_FROM_R2):
 		return
-	if not await _door(Vector2(84, 374), Ids.R2, Ids.SPAWN_FROM_R3):
+	if not await _door(Vector2(-1130, 374), Ids.R2, Ids.SPAWN_FROM_R3):
 		return
 	for low_first: bool in [true, false]:
 		if not low_first:
@@ -148,9 +156,10 @@ func _test_doors() -> void:
 		if not await _round_trip():
 			return
 		WorldState.new_game()
+		await _ticks(2)
 		_check(not WorldState.has_flag(Ids.R4_SWITCH_LOW) and not WorldState.has_flag(Ids.R4_SWITCH_HIGH)
 				and not Rules.are_r4_locks_open()
-				and get_tree().current_scene.get_node("BoatRoute").prompt_text.contains("Both locks needed"),
+				and get_tree().current_scene.get_node("HUD/ActionPrompt").prompt_text.contains("Both locks needed"),
 				"new game clears both locks and refreshes the loaded dock")
 		_check(not WorldState.has_flag(Ids.R3_LEVER_RELEASED) and not WorldState.has_ability(Ids.DIVING_BELL)
 				and WorldState.checkpoint_room == Ids.R1 and not get_tree().current_scene.get_node("Chest").used,
@@ -175,7 +184,7 @@ func _enter_market_from_hub() -> bool:
 
 
 func _revisit_market() -> bool:
-	if not await _door(Vector2(240, 405), Ids.R3, Ids.SPAWN_FROM_R4, GameTypes.Tide.HIGH):
+	if not await _door(get_tree().current_scene.get_node("Door").position, Ids.R3, Ids.SPAWN_FROM_R4, GameTypes.Tide.HIGH):
 		return false
 	return await _door(Vector2(1710, 374), Ids.R4, Ids.SPAWN_FROM_R3)
 
@@ -188,25 +197,36 @@ func _check_gate(low: bool, high: bool) -> void:
 	_check(WorldState.has_flag(Ids.R4_SWITCH_LOW) == low and WorldState.has_flag(Ids.R4_SWITCH_HIGH) == high
 			and Rules.are_r4_locks_open() == unlocked and gate.is_open() == unlocked
 			and gate.get_node("Status").text == status and gate.get_node("Blocker").disabled == unlocked
-			and market.get_node("ArchiveDoor/Sign").visible == unlocked,
+			and market.get_node("ArchiveDoor/StoneArch").left_lit == unlocked
+			and market.get_node("ArchiveDoor/StoneArch").right_lit == unlocked,
 			"Floodgate display, collision and Archive match SW1=%s SW2=%s" % [low, high])
 	_check((market.get_node("SW1/Status").text.contains("Activated") == low)
 			and market.get_node("SigilChest").used == high
-			and market.get_node("SigilChest/Hint").text.contains("Activated") == high
+			and market.get_node("SigilChest/Sigil").visible != high
 			and market.get_node("Geometry/CashierGate").visible != high,
 			"switch and booth reflect the active locks")
+
+
+func _cross_quay() -> void:
+	# Cross both jetties after each arrival from the workshop.
+	await _walk_to_x(-480.0)
+	await _walk_to_x(-300.0, true)
+	await _walk_to_x(-250.0)
+	await _walk_to_x(-80.0, true)
+	await _walk_to_x(240.0)
 
 
 func _expect_locked_ferry(requirement: String) -> bool:
 	var room: TransitionRoom = get_tree().current_scene
 	var hub: bool = room.scene_file_path == R2
 	var dock: Node2D = room.find_spawn(Ids.SPAWN_FROM_R4) if hub else room.get_node("FerryDoor")
-	var sign: RichTextLabel = room.get_node("BoatRoute" if hub else "FerryDoor/Sign")
+	var sign: RichTextLabel = room.get_node("HUD/ActionPrompt")
 	if hub:
 		# The workshop door returns to the upper gallery, well above the dock.
 		_place_player(dock.position)
 		await _ticks(10)
 	else:
+		await _cross_quay()
 		await _walk_to_x(dock.position.x)
 	var in_reach: bool = room.player.is_on_floor() and room.player.position.distance_to(dock.position) < (44 if hub else 60)
 	_check(sign.is_visible_in_tree() and sign.get_parsed_text().contains(requirement),
@@ -233,7 +253,7 @@ func _test_market_routes(low_first: bool) -> bool:
 	await _ticks(10)
 	await _tap_key(KEY_E)
 	await _ticks(45)
-	_check(room.player.is_on_floor() and room.get_node("SigilChest/Hint").text.contains("Need High Tide")
+	_check(room.player.is_on_floor() and room.get_node("HUD/ActionPrompt").prompt_text == "Needs High Tide"
 			and not WorldState.has_flag(Ids.R4_SWITCH_HIGH), "wrong tide blocks SW2 and explains why")
 	_place_player(room.get_node("FerryDoor").position)
 	await _ticks(10)
@@ -257,6 +277,7 @@ func _test_market_routes(low_first: bool) -> bool:
 	await _ticks(60)
 	if not await _expect_locked_ferry(missing) or not await _enter_market_from_hub():
 		return false
+	await _cross_quay()
 	_check_gate(low_first, not low_first)
 	if low_first:
 		if not await _use_high_switch():
@@ -304,6 +325,8 @@ func _check_closed_archive() -> bool:
 func _use_low_switch() -> void:
 	var market: TransitionRoom = get_tree().current_scene
 	await _walk_to_x(market.get_node("SW1").position.x)
+	_check(market.get_node("HUD/ActionPrompt").prompt_text == "{interact} · Activate switch",
+			"Low Tide offers SW1 in reach")
 	await _tap_key(KEY_E)
 	await _ticks(45)
 	await _tap_key(KEY_E)
@@ -320,9 +343,11 @@ func _use_high_switch() -> bool:
 	var crate: Node2D = market.get_node("FishCrate")
 	var low_crate_y: float = crate.position.y
 	await _walk_to_x(sluice.position.x)
+	_check(market.get_node("HUD/ActionPrompt").prompt_text == "{interact} · Raise tide",
+			"the sluice shows the available tide change")
 	await _tap_key(KEY_E)
 	await _ticks(30)
-	_check(pool.is_transitioning and chest.get_node("Hint").text.contains("Wait for tide")
+	_check(pool.is_transitioning and market.get_node("HUD/ActionPrompt").prompt_text == "Wait for tide"
 			and not chest.get_collision_layer_value(3), "SW2 waits while the water rises")
 	for tick: int in 240:
 		if WorldState.tide == GameTypes.Tide.HIGH and not pool.is_transitioning:
@@ -330,7 +355,7 @@ func _use_high_switch() -> bool:
 		await _ticks(1)
 	var raised: bool = (WorldState.tide == GameTypes.Tide.HIGH and not pool.is_transitioning
 			and crate.position.y < low_crate_y)
-	_check(raised and chest.get_node("Hint").text == "SW2 · Tide Sigil" and chest.get_collision_layer_value(3),
+	_check(raised and chest.get_collision_layer_value(3),
 			"the raised crate and SW2 are ready at settled High Tide")
 	if not raised:
 		return false
@@ -338,7 +363,7 @@ func _use_high_switch() -> bool:
 		await _walk_to_x(market.get_node("SW1").position.x)
 		await _tap_key(KEY_E)
 		await _ticks(45)
-		_check(not WorldState.has_flag(Ids.R4_SWITCH_LOW) and market.get_node("SW1/Status").text == "Need Low Tide",
+		_check(not WorldState.has_flag(Ids.R4_SWITCH_LOW) and market.get_node("HUD/ActionPrompt").prompt_text == "Needs Low Tide",
 				"wrong tide blocks SW1 and explains why")
 
 	# Climb the east stairs, then jump from the balcony to the catwalk, crate and roof.
@@ -352,6 +377,8 @@ func _use_high_switch() -> bool:
 	if not landed:
 		return false
 	await _walk_to_x(chest.position.x, true)
+	_check(market.get_node("HUD/ActionPrompt").prompt_text == "{interact} · Take Tide Sigil",
+			"settled High Tide offers the sigil at the chest")
 	await _tap_key(KEY_E)
 	await _ticks(45)
 	await _tap_key(KEY_E)
@@ -426,7 +453,7 @@ func _use_door(id: StringName, spawn: StringName, tide: GameTypes.Tide) -> bool:
 	_check(WorldState.has_flag(Ids.R3_LEVER_RELEASED) and WorldState.has_flag(Ids.R3_HANDLE_INSTALLED)
 			and WorldState.has_flag(Ids.R3_HANDLE_COLLECTED) and WorldState.has_ability(Ids.DIVING_BELL)
 			and WorldState.checkpoint_room == Ids.R2 and WorldState.checkpoint_spawn == Ids.SPAWN_CHECKPOINT,
-			"flags, Bell and CP1 retained")
+			"flags, Bell and the last lamp retained")
 	var start_x: float = room.player.position.x
 	_send_key(KEY_D, true)
 	await _ticks(8)
@@ -455,7 +482,7 @@ func _record_arrival(reason: StringName, room_id: StringName, spawn_id: StringNa
 
 
 func _check_arrival(count: int, reason: StringName, room_id: StringName, path: String, description: String) -> void:
-	for tick in 120:
+	for tick in 600:
 		if _arrivals.size() >= count:
 			break
 		await get_tree().physics_frame

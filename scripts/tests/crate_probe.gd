@@ -43,7 +43,6 @@ func _can_reach(player: CharacterBody2D, crate: Node2D, at: float, ledge_left: f
 			await _frames(delay)
 		Input.action_press(&"player_jump")
 		await _frames(3)
-		Input.action_release(&"player_jump")
 		var ok := false
 		for _f in 70:
 			await get_tree().physics_frame
@@ -51,6 +50,7 @@ func _can_reach(player: CharacterBody2D, crate: Node2D, at: float, ledge_left: f
 					and absf(player.global_position.y - ledge_top) < 6.0:
 				ok = true
 				break
+		Input.action_release(&"player_jump")
 		Input.action_release(&"player_right")
 		Input.action_release(&"player_sprint")
 		if ok:

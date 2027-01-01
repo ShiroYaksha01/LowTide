@@ -2,6 +2,15 @@
 
 On 2026-12-27, TEK CHANSETHA approved retaining the existing enemies, combat, health, healing, Shade, Tollkeeper and Lantern Dash as optional features. Players must be able to complete the required puzzle route without winning a fight or using Dash. Developers can refine the encounter independently of this promotion. See the [PM decision and remaining approvals](MVP_SCOPE.md#sprint-2-combat-decision).
 
+## Approved changes in the pv2 integration
+
+On 2027-01-01, TEK CHANSETHA approved both changes as project manager. See the [MVP scope decision](MVP_SCOPE.md#pv2-combat-decision).
+
+| Change | Approved behavior | Acceptance check |
+|---|---|---|
+| Lantern Flare | Optional attack with a three-oil cost and three starting oil. | Reach the Archive without casting Flare, defeating the Tollkeeper or using Dash. |
+| Shade removal | Replace Shade recovery with the death sequence below. | Defeat restores all five flames at the active checkpoint without requiring a Shade encounter. |
+
 ## Original proposal and alternatives
 
 The original proposal called for enemies in every room and two bosses. The enemy names and art are original.
@@ -17,7 +26,7 @@ The original proposal called for enemies in every room and two bosses. The enemy
 - **Standard moves:** side slash, up slash, down slash with bounce, run and jump.
 - **Health:** 5 lantern flames, shown top left. A hit costs one and knocks the player back, followed by 1 second of safety.
 - **Healing:** touching a checkpoint lamp refills all flames.
-- **Death:** no flames left returns the player to the active lamp. Defeated bosses stay defeated; ordinary enemies return.
+- **Death:** no flames left plays the death screen (see Dying) and returns the player to the active lamp. Defeated bosses stay defeated; ordinary enemies return.
 
 ## Enemies
 
@@ -29,52 +38,84 @@ The original proposal called for enemies in every room and two bosses. The enemy
 
 ## Bosses
 
-**The Tollkeeper** (Market, R4): the drowned warden, a towering figure in diving armour with a ship's anchor and a lantern caged in its chest.
-- A gate drops behind the player. The auction stairs stay open throughout the encounter, so the
-  player can reach the balcony and complete the market puzzle with the Tollkeeper alive.
-- Anchor slam with shockwaves, anchor throw along the floor (jump it), leap onto the player (run under it).
-- At half health it roars, speeds up, and its blows shake bells from the rafters.
-- Four successful swings reach the stagger threshold. Ten damaging swings defeat it and win the
-  Lantern Dash.
+**The Tollkeeper** (Market, R4): the drowned warden, a towering figure in diving armour, crowned with
+a broken ship's wheel, with a ship's anchor on a chain and a shuttered lantern in its chest. Rebuilt
+2026-12-31: a hall of its own, seven attacks, new art (`tools/make_boss_art.py`), and a fight that
+cannot be won by mashing.
+
+### The hall
+
+The fight used to sit in 525 px of floor under the auction stairs. It now has the toll hall, 1360 px of
+flat floor east of the Floodgate and the Archive door (`arena_left` 3420, `arena_right` 4780).
+
+- **Still optional.** The market puzzle, the ferry, the lift and the way to R5 all lie on the near side
+  of its gate. Deleting the `Tollkeeper` node leaves the route intact (LT-064 section 7).
+- **Flat and empty.** Its attacks fill the floor, so nothing stands on it. The planks and crate of the
+  old arena are gone. Height comes from jumping and from pogoing off the warden.
+- **A low door, then a high room.** The passage past the Archive door is 160 px high; the hall opens to
+  three windows over the harbour, with six toll bells hanging from one beam (`scripts/world/bell_rack.gd`).
+- **The warden is seen first.** It kneels dark in mid-hall. Passing x 3640 drops the gate and wakes it.
+- **The shot holds both of them.** The camera rests between player and warden and stops at the walls.
+
+### Armour and opening
+
+- While it acts its lantern is shuttered: a swing chips 1 of its 240 health and pays no oil.
+- Winded, on its knees or spitting coals, the shutters hang open: a swing takes 4 and pays 1 oil. A
+  flare is worth four swings (4 or 16) for 3 oil.
+- Four swings at the shuttered armour are answered with the whirl. If the whirl lands, the opening after
+  it is half as long, so standing there and mashing loses.
+- Eighteen swings into the open lantern put it on its knees for 2.4 s.
+
+### Attacks
+
+| Attack | Phase | Tell | Answer |
+| --- | --- | --- | --- |
+| Slam | 1, 2 | Anchor overhead, tall band in front | Leave the band, jump the shockwave. Phase 2 follows with a second, 110 px on |
+| Throw | 1, 2 | Anchor drawn back, low lane of 620 px | Jump it going out and coming back |
+| Leap | 1, 2 | Deep crouch, square on the landing spot | Walk off the square or run under |
+| Whirl | 1, 2 | Coils behind itself, band 200 px to both sides | Get out; it is too tall to jump |
+| Coals | 1, 2 | Leans back, five marks 130 px apart (seven in phase 2) | Stand between them, or rush the open lantern |
+| Toll | 2 | Anchor held upright | Three strokes: each sends shockwaves and drops two bells |
+| Skyfall | 2 | Hauls itself up its chain | The mark follows the player, then locks for 0.5 s. Three falls |
 
 ### The rhythm: read, dodge, punish
 
 The fight is a loop, not a damage race. Each rule below is held by a check in `combat_test`.
 
-- **Every blow is named before it lands.** Each wind-up paints the stretch of floor its blow will
-  cover, with a bright line at the edge to get behind. The slam's band is tall (leave it); the
-  thrown anchor's is low along the lane (jump it); the leap's is a square at the spot it has
-  already committed to, so walking off it works. `marked_zone()` returns that span and is the same
-  span the blow actually covers, so the marker cannot lie.
-- **Slam and throw damage follow the floor markers.** The slam checks its marked band, then
-  releases visible traveling shockwaves. The throw's marker includes the anchor's 30 px damage
-  radius along its full path to the endpoint fixed during the wind-up. The leap can hurt on contact
-  during flight and landing.
-- **Every attack leaves it winded.** `RECOVER` (1.25 s, 0.9 s enraged) follows every blow. It is
-  slumped over the anchor, dimmed, harmless to touch, and open to a slash or a pogo. Recovery is
-  longer than a heal, so a clean dodge can be spent on a flame instead of damage.
-- **It cannot be answered by counting.** The three openers are picked at random from those in
-  range, and never the same one three times running.
-- **The turn into the second phase cannot wound.** The roar throws the player clear instead of
-  catching them where the fight just taught them to stand.
-- **The arena platforms give the player height.** From the west crate, the west plank leads to the
-  high perch or continues east to the east crate and plank. All five platforms are one-way. The
-  walkable slope connects directly to the balcony and the route to SW2.
-- **A plank is a refuge, not a hiding place.** Fighting from above shakes one bell loose overhead,
-  in either phase.
-- **Bells fall from where they hang.** Two bells fall from four fixed rafter positions in the
-  second phase. The two posts are always separated by at least one lane.
-- **The active checkpoint stays selected.** Entering the arena keeps the player's active lamp.
-  Defeat or Reset returns the player to that lamp. Leaving the arena restores the warden's starting
-  position, facing and health, clears hazards and attack history, and reopens the gate.
+- **Every blow is named before it lands.** `marked_zone()` returns the painted span and is the same span
+  the blow covers, so the marker cannot lie. Tall bands must be left, low ones jumped. Coals and bells
+  carry their own marks. Each wind-up also reaches a pose of its own early and holds it, trembling.
+- **A shockwave cannot hurt for its first 0.32 s.** Without this, a player just outside the slam's band
+  had about 0.1 s to jump.
+- **Every attack leaves it winded**: 1.3 s, or 1.9 s after coals, toll and skyfall (78% of that in phase
+  2). Both are longer than a heal.
+- **It cannot be answered by counting.** Attacks are weighted by range, never the same three times
+  running, and the toll and skyfall never twice.
+- **The turn into the second phase cannot wound.** The roar throws the player clear.
+- **Bells fall from where they hang**, in pairs three posts apart, and new ones are let down after.
+- **The active checkpoint stays selected.** A player taken out of the hall resets the fight.
 
-| One-way platform | World position (x, y) | Size (px) |
+### Measured (2026-12-31, bot fights)
+
+| Player | Won | Length of won fights |
 | --- | --- | --- |
-| West crate | (1990, 368) | 70 × 37 |
-| West plank | (2060, 300) | 100 × 14 |
-| High perch | (2030, 214) | 80 × 14 |
-| East crate | (2164, 226) | 64 × 30 |
-| East plank | (2228, 178) | 80 × 14 |
+| Mashes attack beside it, 60 presses a second | 1 of 32 | 24 s; otherwise dies after 10 to 23 s |
+| Reads the tells 0.25 s late, misses 10% | 19 of 20 | 38 to 79 s |
+| The same, misses 30% | 14 of 20 | 44 to 92 s |
+
+Two batches with the final rules, the second after the warden's resting place moved.
+The first build of this fight (90 health, armour worth half) lost 4 of 8 to the masher in 15 s. Bots
+show the shape of the curve, not how hard it feels: tune with people.
+
+### What it borrows
+
+The structure follows Hollow Knight's bosses: armour that must break before the soft part shows, long
+attacks that bring things down from the ceiling and are added after a stagger
+([False Knight](https://hollowknight.wiki.fextralife.com/False+Knight), community wiki), wind-up and
+recovery as the opening to punish ([pattern notes](https://saschb2b.github.io/game-mechanics/games/hollow-knight/patterns)),
+and attacks picked by where the player stands
+([Team Cherry, reported by GamesRadar](https://www.gamesradar.com/games/platformer/compared-to-hollow-knight-silksong-reworked-how-the-bosses-pick-their-attacks-and-suddenly-i-realize-why-i-got-crushed-so-often)).
+Read 2026-12-31 through search summaries. No source gave arena sizes or frame counts; those are ours.
 
 **The Snuffer (unapproved proposal)** would be a soot moth at the lighthouse that ate its flame.
 - Swoops, slams and drops soot that can be slashed.
@@ -87,7 +128,7 @@ Each stage leaves a playable game, so work can stop after any of them.
 
 1. Health, damage, death and the soot mite, tried in R3. **Built**: two mites in R3; `scripts/state/health.gd`, `scripts/enemies/soot_mite.gd`, `combat_test`. Spikes still send the player straight to the lamp.
 2. Lamp moth and drowned sentry, placed in R1–R4. **Built**: mites in R1–R3, moths in R2–R4, sentries in R3–R4; `scripts/enemies/`. `playable_respawn_test` removes enemies so it checks progression only.
-3. The Tollkeeper. **Built** on the east floor of R4. Neither the Market entrance nor the arena sets a checkpoint. Before CP2, defeat and reset return to CP1 or to the R1 start if CP1 was missed.
+3. The Tollkeeper. **Built** in the toll hall at the east end of R4. Neither the Market entrance nor the arena sets a checkpoint. Before CP2, defeat and reset return to CP1 or to the R1 start if CP1 was missed.
 4. The lighthouse arena and the Snuffer remain outside the current approval.
 
 ## Metroidvania feel (built)
@@ -95,9 +136,20 @@ Each stage leaves a playable game, so work can stop after any of them.
 - **Hit feel:** a split-second freeze, camera shake and sparks on every hit. Overlapping hits keep
   time slowed until the last outstanding freeze expires, even while paused. A side slash pushes
   the player back (`scripts/world/juice.gd`).
-- **Lantern oil:** each wounding slash adds 1 of 9. Hold `,` (gamepad B) while standing still to spend 3 on a flame. Death empties it.
-- **Lantern Dash:** beat the Tollkeeper to unlock one dash per jump on the keyboard period key (`.`).
-  Entering water cancels an active burst and keeps its cooldown. Dash is optional throughout the required route.
+- **Lantern oil:** a new game starts with 3 of 9, and each wounding slash adds 1. Hold `,` (gamepad B) while standing still to spend 3 on a flame. Death empties it.
+- **Lantern Flare (special, Q / gamepad RB):** spends 3 oil, the price of a flame, to throw a ball of
+  fire 560 px. It does 2 wounds to every creature in line (four swings' worth on the Tollkeeper), burns through the
+  drowned sentry's armour and pays no oil back. Walls stop it. A hit during the 0.13 s wind-up cancels
+  it and keeps the oil. Without enough oil the measure flashes red. It cannot be cast while swimming.
+- **Effects:** the slashes, hit sparks, kill burst and flare come from the Pixel Effects panel. Sources are in
+  `pixelfx/fx/`, sheets in `pixelfx/exports/`. Re-export with `omg pixelfx export melee/hook-slash` and so on.
+- **ELITE FELLED:** the moment the Tollkeeper is gone, huge white words cut in and stand in the hall behind
+  the player (`scripts/world/big_title.gd`), hold 3.2 s and fade over 1.4 s. A small line names the dash and its key.
+  The arena's wide shot holds until they are gone, then closes in over 1.1 s, so the words never slide.
+- **Lantern Dash:** beat the Tollkeeper to unlock one dash per jump. Tap Space (gamepad RT) to dash; hold it
+  to sprint. A press shorter than 0.2 s counts as a tap, so the dash starts when the button is let go.
+  Nothing can take a flame during the dash or for 0.22 s after it, enough to pass right through a small enemy while moving. Spikes still send the player to the lamp.
+  Entering water cancels an active burst and keeps its cooldown. Dash remains optional throughout the required route.
 - **Not built:** paths that need the dash, a map, enemies returning when resting at a lamp.
 
 ## Ownership
@@ -105,6 +157,8 @@ Each stage leaves a playable game, so work can stop after any of them.
 `plan.md` assigns attack and health (LT-069) and enemy AI (LT-080) to SOK SANA, and health UI (LT-076) to TEK CHANSETHA. Agree who builds what before coding. Bosses have no task yet.
 
 ### Historical tuning at one wound per swing
+
+This section and the next describe the old 525 px arena and are kept for their reasoning only.
 
 The fight felt long, so the obvious lever was to cut its health. Measured across 56 bot fights in
 the 525 px hall, that lever is backwards.
@@ -131,7 +185,7 @@ unfair the first time.
 So the fight is the same length and much more survivable, not shorter. Shortening it honestly means
 giving the player more damage per window, which is a change to the player and not to the warden.
 
-### Shortening it: two wounds a swing
+### Shortening it: two wounds a swing (historical)
 
 Measured 2026-12-24. The swing itself was never the limit. A side slash is 0.16 s long and strikes
 at 0.07 s, so a player who stands next to the warden could land six a second; at twenty wounds in
@@ -156,36 +210,26 @@ cutting health reduces the swings while leaving the per-swing budgets alone, whi
 the player's healing and free damage with it. Dividing the per-swing numbers by the same figure
 keeps the budget whole.
 
-## Death has a price: the shade
+## Dying
 
-Until now a defeat cost nothing. The lantern refilled to five at the checkpoint lamp and the
-room reset, so dying was a short walk, not a loss. That is the one thing a Metroidvania cannot
-afford to get wrong: if failure is free, nothing in the room is tense.
+The shade that used to wait where you fell, and the flame it held, are gone. A defeat costs the walk
+back and the oil in the lantern; all five flames are lit again at the lamp.
 
-What a defeat costs now:
+Defeat, spikes and falling out of a room are deaths and play in full. The player's own reset (R, or
+Back to lamp) has no death screen and wakes the player 2.8 times faster.
 
-| | Before | After |
+| Beat | Seconds | What happens |
 |---|---|---|
-| Flames at respawn | 5 of 5 | 4 of 4 — the fifth slot is struck through |
-| Oil | lost | left on the ground where you fell |
-| To get them back | — | return to the spot and break the shade |
+| The fall | 1.25 | A hard freeze, then the `death` clip: down on the knees, the lantern set down, its flame and light out, the cloak left empty. No input counts |
+| The dark | 1.15 | `death_transition.gdshader` closes from the edges of the screen to the body |
+| Hush | 0.45 | Black |
+| YOU DIED | 1.3 in, 1.2 held, 0.8 out | Grows 10% while it shows. Jump, attack or accept cuts the hold short |
+| Hush | 0.45 | The room has changed behind the black |
+| The lamp | 1.7 | The same shader backwards, from the player outward. The `respawn` clip starts 0.7 s in: embers gather, the player kneels, wakes and stands |
 
-**The shade** (`scripts/enemies/shade.gd`) is what the lantern leaves behind: the player's own
-silhouette drained of colour, with the same two points of light in the hood. It drifts toward
-the player at 46 px/s, ignores the floor, costs a flame on contact like any other creature, and
-takes three slashes. Breaking it calls `Health.reclaim()`, which mends the lantern, returns the
-flame **lit**, and gives back every drop of oil it was holding.
-
-There is only ever one shade, and it is always the newest death. Dying again before you reclaim
-the last one forfeits that oil and moves the shade to where you just fell — but the lantern only
-ever cracks once, so a bad run cannot spiral below four flames.
-
-**Why the walk is the point.** The cost is not really the flame; it is that the room which just
-beat you has to be crossed again while you are weaker than you were when it beat you. That is
-the whole reason the shade waits where you died instead of following you to the lamp.
-
-Tuning lives in `shade.gd` (`DRIFT`, `health`) and `health.gd` (`max_flames`). Covered by
-`scripts/tests/shade_test.gd` — 21 checks.
+A player who is dying or waking cannot be hit. Timings are constants in `scripts/ui/death_screen.gd`
+and `scripts/world/respawn.gd`; the clips are drawn by `tools/make_player_art.py`. Covered by
+`scripts/tests/death_screen_test.gd`, 32 checks.
 
 ## Smaller figure, longer nail
 
@@ -201,6 +245,16 @@ attempts to change his proportions programmatically (scaling the hood block,
 and cutting rows from the cloak) both wrecked the art and were abandoned;
 changing his shape needs a real redraw, not surgery.
 
+**Redrawn on 2026-12-30.** `tools/make_player_art.py` now draws him from scratch: 25 clips in
+`assets/sprites/player/lamplighter/`, at the rooms' own pixel size (sprite scale 2.0, feet on row 56).
+Walk, dash, look up, look down and heal are new clips. The strike timings and colliders did not change.
+On 2026-12-31 he got a dark blue cloak and white eyes. The eyes are a separate sprite (`eyes.png`,
+`scripts/player/player_eyes.gd`) that blinks at random every 1.8 to 5 seconds. The `jump` and `apex` frames are
+picked by vertical speed, not time, so a tap and a full hold both stay in step. The swim clips are 8-frame
+strokes joined by `swim_lean`, which tips the body between upright and level. 27 clips in total. The tint
+`tide_pool.gd` draws over swimmers went from 74% to 40% opaque so the strokes can be seen.
+The rest of this section describes the earlier sheets.
+
 The player sprite scale changed from 2.0 to 1.25. The body collider changed from 34 × 76 px to
 28 × 66 px to fit the sprite.
 
@@ -215,9 +269,8 @@ the side slash stops landing.
 | `HookShape` | 79x65 at x=47.5 | 110x76 at x=63 |
 
 The hitbox also drops lower (down to the player's feet) so short enemies like
-the soot mite are hittable without aiming down. The slash streak is drawn at
-`SLASH_STRETCH` 1.25 so the arc ends where the hitbox ends -- without it the
-hitbox would reach past anything the player can see.
+the soot mite are hittable without aiming down. The slash crescents are drawn to
+fill the hitboxes, so nothing lands past what the player can see.
 
 Note that the drowned sentry still forces close-quarters fighting by design:
 it is invulnerable except while it pants after a charge, and a charge ends

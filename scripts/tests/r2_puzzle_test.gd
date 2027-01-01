@@ -4,7 +4,7 @@ extends Node
 
 const R2 := "res://scenes/rooms/r2_shallows_hub.tscn"
 const R3 := "res://scenes/rooms/r3_flooded_street.tscn"
-const DoorHint = preload("res://scripts/ui/input_hint.gd")
+const OakDoor = preload("res://scripts/world/oak_door.gd")
 const WINCHES: Array[Vector2] = [Vector2(545, 262), Vector2(690, 262), Vector2(885, 262)]
 ## Start and landing of each hop from the high walk to the loft.
 const STAIR: Array[Array] = [
@@ -24,7 +24,7 @@ func _ready() -> void:
 	get_tree().current_scene = null
 	WorldState.new_game()
 	var room: TransitionRoom = _load_hub()
-	var door_hint: DoorHint = room.get_node("R3Marker")
+	var door: OakDoor = room.get_node("R3Door/StoneArch")
 	var hoists: Node = room.get_node("Hoists")
 	await _frames(20)
 
@@ -41,22 +41,22 @@ func _ready() -> void:
 	_check(_player.is_on_floor() and room.get_node("R3Zone").overlaps_body(_player),
 			"the player can stand in the R3 doorway without solving the hoist")
 	_check(not room.can_enter_r3(), "but an unsolved hoist keeps the way to R3 shut")
-	_check(door_hint.get_parsed_text() == "Align all three hoists to unlock", "the doorway explains its lock")
+	_check(not door.left_lit and not door.right_lit, "the locked door's lanterns are dark")
 	_check(await _try_door(room) == room, "interact cannot enter the workshop with [1, 0, 2]")
 
 	# Put the pallets back where the room starts them for the rest of the run.
-	hoists.stops.assign([1, 0, 1])
+	hoists.stops.assign([2, 1, 2])
 	await _frames(5)
 
 	await _turn(0)
-	_check(hoists.stops == [2, 1, 1], "the first winch moves hoists one and two")
-	for winch in [0, 1, 1, 2]:
+	_check(hoists.stops == [0, 2, 2], "the first winch moves hoists one and two")
+	for winch in [0, 1, 2]:
 		await _turn(winch)
-	_check(not hoists.is_solved(), "five turns are not enough")
+	_check(not hoists.is_solved(), "four turns are not enough")
 	await _turn(2)
-	_check(hoists.is_solved(), "two turns on each winch sets every hoist on its mark")
+	_check(hoists.is_solved(), "five turns set every hoist on its mark")
 	_check(not hoists.levers[0].can_interact(), "the finished stair locks")
-	_check(door_hint.prompt_text == "{interact} Workshop passage", "the door prompt updates when the hoists lock")
+	_check(door.left_lit and door.right_lit, "the door's lanterns burn when the hoists lock")
 
 	for hop in STAIR:
 		await _stand(hop[0])
@@ -67,8 +67,7 @@ func _ready() -> void:
 	await _frames(3)
 	room = _load_hub()
 	_check(room.get_node("Hoists").stops == [0, 1, 2], "the stair is still there on return")
-	_check(room.get_node("R3Marker").prompt_text == "{interact} Workshop passage",
-			"the normal doorway prompt persists on re-entry")
+	_check(room.get_node("R3Door/StoneArch").left_lit, "the lanterns still burn on re-entry")
 	await _stand(Vector2(1390, -58))
 	var street: Node = await _try_door(room)
 	_check(street != null and street.scene_file_path == R3, "interact takes the solved doorway to R3")
@@ -93,6 +92,8 @@ func _try_door(room: TransitionRoom) -> Node:
 		Input.parse_input_event(event)
 		Input.flush_buffered_events()
 		await _frames(3)
+	# The screen closes before the room changes.
+	await _frames(60)
 	var destination: Node = get_tree().current_scene
 	if destination == room:
 		get_tree().current_scene = null

@@ -79,6 +79,28 @@ func _tap_action(action: StringName) -> void:
 	Input.parse_input_event(release)
 
 
+## Holds jump long enough for a full-height rise without blocking the caller's own frame loop.
+func _hold_jump() -> void:
+	_set_action(&"player_jump", true)
+	get_tree().create_timer(0.45, true, true).timeout.connect(_set_action.bind(&"player_jump", false))
+	await get_tree().physics_frame
+
+
+## Presses jump for `frames` physics ticks and returns how high the player rose.
+func _rise_for(player: CharacterBody2D, frames: int) -> float:
+	var base_y := player.position.y
+	var top_y := base_y
+	_set_action(&"player_jump", true)
+	for frame in range(70):
+		if frame == frames:
+			_set_action(&"player_jump", false)
+		await get_tree().physics_frame
+		top_y = minf(top_y, player.position.y)
+	_set_action(&"player_jump", false)
+	await _wait_physics(4)
+	return base_y - top_y
+
+
 func _set_action(action: StringName, pressed: bool) -> void:
 	var ev := InputEventAction.new()
 	ev.action = action
@@ -171,7 +193,7 @@ func _run_all_tests() -> void:
 	var max_land_err := 0.0
 	for _j in range(3):
 		var min_y := base_y
-		await _tap_action(&"player_jump")
+		await _hold_jump()
 		for _f in range(70):
 			await get_tree().physics_frame
 			min_y = minf(min_y, p2.position.y)
@@ -183,6 +205,25 @@ func _run_all_tests() -> void:
 	var rise_spread := maxf(rises[0], maxf(rises[1], rises[2])) - minf(rises[0], minf(rises[1], rises[2]))
 	_assert_true(rises[0] > 100.0 and rises[0] < 120.0 and rise_spread < 1.5, "Test 2a: Repeatable jump rise on tiles (rises=%.2f, %.2f, %.2f px)" % [rises[0], rises[1], rises[2]])
 	_assert_true(max_land_err < 0.5, "Test 2b: Consistent tile landing height (max_err=%.3f px)" % max_land_err)
+
+	# 2c-2e: the longer jump is held, the higher the rise, up to the full jump
+	var held: Array[float] = []
+	for frames: int in [1, 5, 10, 60]:
+		held.append(await _rise_for(p2, frames))
+	var climbing := true
+	for i in range(1, held.size()):
+		climbing = climbing and held[i] > held[i - 1] + 5.0
+	_assert_true(climbing, "Test 2c: Longer holds jump higher (1/5/10/60 ticks = %.1f, %.1f, %.1f, %.1f px)" % held)
+	_assert_true(held[0] > 15.0 and held[0] < 40.0, "Test 2d: A quick tap is a low hop (rise=%.1f px)" % held[0])
+	_assert_true(absf(held[3] - rises[0]) < 1.5, "Test 2e: Holding past the peak adds no extra height (rise=%.1f px)" % held[3])
+
+	# 2f: letting go only trims a jump, never a bounce off an enemy
+	p2.velocity.y = -p2.rebound_speed
+	var bounce_top := p2.position.y
+	for _f in range(40):
+		await get_tree().physics_frame
+		bounce_top = minf(bounce_top, p2.position.y)
+	_assert_true(base_y - bounce_top > 110.0, "Test 2f: A bounce keeps its height without jump held (rise=%.1f px)" % (base_y - bounce_top))
 	root2.queue_free()
 	await _wait_physics(2)
 
@@ -205,7 +246,7 @@ func _run_all_tests() -> void:
 				break
 	_set_action(&"player_right", false)
 	var coyote_min_y := p3.position.y
-	await _tap_action(&"player_jump")
+	await _hold_jump()
 	for _f in range(25):
 		await get_tree().physics_frame
 		coyote_min_y = minf(coyote_min_y, p3.position.y)
@@ -227,7 +268,7 @@ func _run_all_tests() -> void:
 		await get_tree().physics_frame
 		if not buffered_triggered and p4.position.y > floor_y - 24.0 and not p4.is_on_floor():
 			buffered_triggered = true
-			await _tap_action(&"player_jump")
+			await _hold_jump()
 			break
 	var buf_min_y := floor_y
 	for _f in range(35):
@@ -249,7 +290,7 @@ func _run_all_tests() -> void:
 	await _wait_physics(6)
 	var hit_ceiling := false
 	var min_y5 := floor_y
-	await _tap_action(&"player_jump")
+	await _hold_jump()
 	for _f in range(45):
 		await get_tree().physics_frame
 		min_y5 = minf(min_y5, p5.position.y)
@@ -295,7 +336,7 @@ func _run_all_tests() -> void:
 	var p7 := _spawn_player(root7, Vector2(160.0, floor_y))
 	await _wait_physics(6)
 	_set_action(&"player_right", true)
-	await _tap_action(&"player_jump")
+	await _hold_jump()
 	await _wait_physics(45)
 	_set_action(&"player_right", false)
 	await _wait_physics(10)
@@ -336,7 +377,7 @@ func _run_all_tests() -> void:
 	p9a.coyote_time = 0.0
 	await _wait_physics(6)
 	var min_y9a := floor_y
-	await _tap_action(&"player_jump")
+	await _hold_jump()
 	for _f in range(35):
 		await get_tree().physics_frame
 		min_y9a = minf(min_y9a, p9a.position.y)
@@ -366,7 +407,7 @@ func _run_all_tests() -> void:
 	p9b.jump_buffer_time = 0.0
 	await _wait_physics(6)
 	var min_y9b := floor_y
-	await _tap_action(&"player_jump")
+	await _hold_jump()
 	for _f in range(35):
 		await get_tree().physics_frame
 		min_y9b = minf(min_y9b, p9b.position.y)
@@ -391,7 +432,7 @@ func _run_all_tests() -> void:
 	p9d.jump_buffer_time = 0.0
 	await _wait_physics(6)
 	var min_y9d := floor_y
-	await _tap_action(&"player_jump")
+	await _hold_jump()
 	for _f in range(35):
 		await get_tree().physics_frame
 		min_y9d = minf(min_y9d, p9d.position.y)

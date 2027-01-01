@@ -27,8 +27,10 @@ func _physics_process(_delta: float) -> void:
 
 
 func _on_body_entered(body: Node2D) -> void:
+	if Respawn.is_respawning():
+		return
 	if departure_enabled and body != _arrival_player and RoomTransitions.is_active_player(body):
-		RoomTransitions.go_to(destination_room, destination_spawn)
+		RoomTransitions.travel_to(destination_room, destination_spawn)
 
 
 func _overlaps_player_shapes(player: CharacterBody2D) -> bool:

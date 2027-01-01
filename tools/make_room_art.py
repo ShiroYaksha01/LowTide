@@ -1,11 +1,17 @@
 """Draws the castle room pixel art in sprite/rooms/. Run from the project root:
-python tools/make_room_art.py
+python tools/make_room_art.py [cellar ferry workshop market archive]
 
-Every room uses the same pieces in its own colours. The walls stay dim, so that everything
-the player can stand on, fight or use is brighter than what is behind it. Warm light comes
-only from lamps. One art pixel is two world units.
+Every room is a wall of the same dungeon in its own stone, opened onto one harbour that is
+drawn behind it (dungeon_paint.py). Walls are painted in plain tones with a normal map, and
+Godot's lamps make the dark and the light. One art pixel is two world units.
 """
-import math, pathlib, random, runpy
+import math, pathlib, random, runpy, sys
+
+import numpy as np
+from PIL import Image
+
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+import dungeon_paint as paint
 
 art = runpy.run_path(str(pathlib.Path(__file__).with_name("make_enemy_art.py")), run_name="art")
 Canvas, ellipse, poly, line, save = (art[n] for n in ("Canvas", "ellipse", "poly", "line", "save"))
@@ -16,27 +22,18 @@ CLOTH = ((48, 22, 38), (76, 32, 50), (108, 48, 62))
 WOOD = ((44, 30, 26), (80, 54, 40), (122, 88, 62))
 TEAL_CLOTH = ((14, 40, 46), (22, 62, 68), (36, 90, 92))
 
-MOON_BLUE = ((20, 34, 64), (28, 46, 84), (36, 62, 102), (48, 80, 122), (64, 104, 142))
-DUSK = ((40, 28, 58), (58, 36, 70), (84, 46, 76), (118, 62, 78), (156, 88, 80))
-
-# wall, mortar, brick, dressed stone, shadow, the lit top edge of a ledge
+# the wall's own colour, the walkable stone, the lit top edge of a ledge
 THEMES = {
-    "cellar": dict(wall=(23, 32, 35), mortar=(18, 25, 29), brick=(29, 40, 42),
-                   stone=((34, 48, 50), (52, 72, 72), (84, 108, 102)),
-                   dark=((11, 17, 20), (17, 25, 29), (28, 40, 44)), edge=(146, 182, 150),
-                   sky=MOON_BLUE, sea=((18, 62, 72), (56, 132, 136))),
-    "ferry": dict(wall=(23, 30, 51), mortar=(18, 24, 42), brick=(29, 37, 61),
-                  stone=((33, 43, 68), (50, 64, 96), (80, 102, 136)),
-                  dark=((12, 15, 29), (19, 23, 41), (30, 36, 60)), edge=(150, 188, 214),
-                  sky=MOON_BLUE, sea=((20, 46, 74), (60, 112, 140))),
-    "workshop": dict(wall=(38, 29, 29), mortar=(30, 22, 23), brick=(48, 36, 34),
-                     stone=((54, 40, 36), (80, 60, 50), (118, 92, 72)),
-                     dark=((19, 13, 15), (28, 20, 22), (44, 32, 32)), edge=(206, 170, 122),
-                     sky=MOON_BLUE, sea=None),
-    "market": dict(wall=(34, 25, 38), mortar=(28, 20, 32), brick=(42, 30, 44),
-                   stone=((48, 36, 50), (72, 54, 68), (108, 84, 94)),
-                   dark=((20, 14, 24), (28, 20, 32), (42, 30, 44)), edge=(196, 152, 150),
-                   sky=DUSK, sea=((44, 28, 52), (112, 66, 78))),
+    "cellar": dict(base=(82, 98, 104), stone=(88, 104, 108), edge=(196, 222, 206),
+                   dark=((11, 17, 20), (17, 25, 29), (28, 40, 44))),
+    "ferry": dict(base=(80, 94, 118), stone=(84, 98, 124), edge=(190, 218, 236),
+                  dark=((12, 15, 29), (19, 23, 41), (30, 36, 60))),
+    "workshop": dict(base=(104, 94, 88), stone=(110, 96, 86), edge=(236, 204, 160),
+                     dark=((19, 13, 15), (28, 20, 22), (44, 32, 32))),
+    "market": dict(base=(96, 88, 108), stone=(102, 90, 108), edge=(226, 192, 196),
+                   dark=((20, 14, 24), (28, 20, 32), (42, 30, 44))),
+    "archive": dict(base=(80, 98, 94), stone=(84, 102, 96), edge=(190, 220, 200),
+                    dark=((11, 17, 20), (17, 25, 29), (28, 40, 44))),
 }
 
 
@@ -62,14 +59,14 @@ def arch(cx, top, half, bottom):
 
 
 class Room:
-    """A backdrop canvas addressed in world coordinates."""
+    """A backdrop addressed in world coordinates: a stone wall, with props painted over it."""
 
     def __init__(self, theme, left, top, right, bottom, seed):
         self.t = THEMES[theme]
         self.left, self.top = left, top
         self.c = Canvas((right - left) // 2, (bottom - top) // 2)
+        self.wall = paint.Wall(self.c.w, self.c.h, self.t["base"], seed)
         self.rng = random.Random(seed)
-        self._wall()
 
     def x(self, world):
         return int((world - self.left) / 2)
@@ -77,100 +74,54 @@ class Room:
     def y(self, world):
         return int((world - self.top) / 2)
 
-    def _wall(self):
-        """Mostly plain stone; a few patches of brick keep it from being flat."""
-        c, rng = self.c, self.rng
-        fill(c, box(0, 0, c.w, c.h), self.t["wall"])
-        for _ in range(c.w * c.h // 9000):
-            cx, cy = rng.randrange(c.w), rng.randrange(20, c.h)
-            for row in range(rng.randrange(3, 7)):
-                start = cx - rng.randrange(8, 34)
-                for brick in range(rng.randrange(1, 5)):
-                    left = start + brick * 17 + (row % 2) * 8
-                    fill(c, box(left, cy + row * 8, 16, 7), self.t["mortar"])
-                    fill(c, box(left, cy + row * 8, 15, 6), self.t["brick"])
-        # the roof disappears into the dark
-        for y in range(0, 90):
-            for x in range(c.w):
-                if (x * 7 + y * 13) % 90 > y:
-                    c.px[(x, y)] = self.t["dark"][0] + (255,)
+    def arch(self, x, top, bottom, half, bars=False):
+        self.wall.arch(self.x(x), self.y(top), half // 2, self.y(bottom), bars)
 
-    def bricks(self, x, y, w, h):
-        """A wall laid with every course showing, for rooms inside the castle's works."""
-        c, left, top = self.c, self.x(x), self.y(y)
-        area = box(left, top, w // 2, h // 2)
-        fill(c, area, self.t["mortar"])
-        for row in range(h // 16 + 1):
-            for i in range(w // 34 + 2):
-                brick = box(left + i * 17 - (row % 2) * 8, top + row * 8, 16, 7) & area
-                fill(c, brick, self.t["brick"] if (i * 5 + row * 3) % 7 else self.t["wall"])
+    def arcade(self, piers, top, bottom, rise=150, ends=()):
+        """Columns with a vault rib leaping between each pair, and on to the wall at each end."""
+        for x in piers:
+            self.wall.pier(self.x(x), self.y(top), self.y(bottom))
+        reach = sorted((*piers, *ends))
+        for a, b in zip(reach, reach[1:]):
+            self.wall.rib(self.x(a), self.x(b), self.y(top) + 4, rise // 2)
 
-    def window(self, x, top, bottom, half, moon=False, bars=True):
-        """An arch opening onto the night: sky, and the sea where the room allows it."""
-        c, rng, t = self.c, self.rng, self.t
-        cx, top, bottom, half = self.x(x), self.y(top), self.y(bottom), half // 2
-        fill(c, arch(cx, top - 9, half + 9, bottom), t["stone"][0])
-        fill(c, arch(cx, top - 6, half + 6, bottom), t["stone"][1])
-        fill(c, arch(cx, top - 1, half + 1, bottom), t["dark"][0])
-        opening = arch(cx, top, half, bottom)
-        horizon = top + int((bottom - top) * 0.68) if t["sea"] else bottom
-        sky = t["sky"]
-        for px, py in opening:
-            if py < horizon:
-                step = max(0.0, (py - top) / max(1, horizon - top)) * (len(sky) - 1)
-                i = min(int(step), len(sky) - 2)
-                colour = sky[i + 1] if step - i > 0.5 + ((px + py) % 2) * 0.25 else sky[i]
-            else:
-                colour = t["sea"][0] if (py - horizon) % 5 else t["sea"][1]
-            if 0 <= px < c.w and 0 <= py < c.h:
-                c.px[(px, py)] = colour + (255,)
-        if moon:
-            mx, my = cx + half // 3, top + half
-            warm = sky is DUSK
-            fill(c, ellipse(mx, my, 13, 13) & opening, (240, 206, 160) if warm else (188, 214, 224))
-            fill(c, ellipse(mx - 4, my - 3, 3, 3), (220, 180, 140) if warm else (160, 190, 206))
-            if t["sea"]:
-                for py in range(horizon + 3, bottom, 4):
-                    width = 3 + (py - horizon) // 9
-                    fill(c, box(mx - width + rng.randrange(-3, 4), py, width * 2, 1) & opening, t["sea"][1])
-        for _ in range(half):
-            px, py = rng.randrange(cx - half, cx + half), rng.randrange(top + 4, max(top + 8, horizon - 12))
-            if (px, py) in opening:
-                c.dot(px, py, (164, 180, 204))
-        if bars:
-            for px in range(cx - half + 7, cx + half, 14):
-                fill(c, box(px, top, 2, horizon - top + 8) & opening, t["dark"][1])
-            fill(c, box(cx - half, (top + horizon) // 2, half * 2 + 1, 3) & opening, t["dark"][1])
-        fill(c, box(cx - half - 12, bottom - 5, half * 2 + 25, 5), t["stone"][1])
+    def cell(self, x, floor, half=72, tall=164, open_door=False):
+        self.wall.cell(self.x(x), self.y(floor), half // 2, tall // 2, open_door)
 
-    def pillar(self, x, bottom, top=-150):
-        c, t = self.c, self.t
-        cx, top, bottom = self.x(x), self.y(top), self.y(bottom)
-        for offset, width, tone in ((-13, 26, 0), (-10, 20, 1), (-10, 3, 2)):
-            fill(c, box(cx + offset, top, width, bottom - top), t["stone"][tone])
-        fill(c, box(cx + 6, top, 4, bottom - top), t["stone"][0])
-        for y in range(top + 30, bottom - 20, 34):
-            fill(c, box(cx - 13, y, 26, 2), t["stone"][0])
-        for y, width in ((top - 8, 38), (bottom - 12, 36)):
-            c.paint(box(cx - width // 2, y, width, 12), t["stone"])
-        for side in (-1, 1):
-            for i in range(70):
-                fill(c, box(cx + side * (8 + i), top - 8 - int(46 * math.sin(i / 70 * math.pi / 2)), 3, 5), t["stone"][0])
+    def drain(self, x, y, radius=34):
+        self.wall.drain(self.x(x), self.y(y), radius // 2)
+
+    def cage(self, x, top, length, dead=True):
+        self.wall.cage(self.x(x), self.y(top), length // 2, dead)
+
+    def shackles(self, x, y, drop=60):
+        self.wall.shackles(self.x(x), self.y(y), drop // 2)
+
+    def chain(self, x, top, length):
+        self.wall.chain(self.x(x), self.y(top), length // 2)
 
     def lamp(self, x, y):
-        """A wall lantern, and the pool of warm light it throws on the stone."""
+        """An iron wall lantern. Godot lights it."""
         c, cx, cy = self.c, self.x(x), self.y(y)
-        for px, py in box(cx - 34, cy - 30, 69, 61):
-            d = math.hypot(px - cx, (py - cy) * 1.15)
-            if d < 34 and (d < 20 or (px + py) % 2 == 0) and (px, py) in c.px:
-                k = 1.0 - d / 34
-                r, g, b = c.px[(px, py)][:3]
-                c.px[(px, py)] = (min(255, int(r + 70 * k)), min(255, int(g + 38 * k)), int(b + 6 * k), 255)
         fill(c, box(cx - 1, cy - 14, 2, 6), IRON[2])
         c.paint(box(cx - 5, cy - 8, 11, 14), BRASS)
-        fill(c, box(cx - 3, cy - 6, 7, 10), (255, 184, 82))
-        fill(c, box(cx - 1, cy - 3, 3, 5), (255, 236, 170))
+        fill(c, box(cx - 3, cy - 6, 7, 10), (255, 196, 96))
+        fill(c, box(cx - 1, cy - 3, 3, 5), (255, 240, 190))
         c.paint(poly((cx - 7, cy - 8), (cx, cy - 14), (cx + 8, cy - 8)), IRON)
+
+    def finish(self, floor, tide=None, moss=70):
+        """Age the wall, then lay the props over it."""
+        self.wall.moss(self.y(floor), moss // 2)
+        if tide is not None:
+            self.wall.tide_line(self.y(tide))
+        self.wall.weather()
+        image = self.wall.image()
+        props = Image.new("RGBA", image.size)
+        for (x, y), colour in self.c.px.items():
+            if 0 <= x < self.c.w and 0 <= y < self.c.h:
+                props.putpixel((x, y), colour)
+        image.alpha_composite(props)
+        return image, paint.normals(self.wall.height)
 
     def banner(self, x, y, cloth=CLOTH, length=58):
         c, cx, y = self.c, self.x(x), self.y(y)
@@ -188,18 +139,6 @@ class Room:
             else:
                 fill(self.c, box(cx - 1, y, 2, 8), IRON[2])
 
-    def crate(self, x, floor, size):
-        c, left, size = self.c, self.x(x), size // 2
-        top = self.y(floor) - size
-        c.paint(box(left, top, size, size), WOOD)
-        c.paint(line(left + 2, top + size - 3, left + size - 3, top + 2, 2), (WOOD[0],) * 3, outline=False)
-
-    def barrel(self, x, floor):
-        c, left, y = self.c, self.x(x), self.y(floor)
-        c.paint(box(left, y - 20, 14, 20) | ellipse(left + 6.5, y - 10, 8, 9), WOOD)
-        for band in (y - 17, y - 5):
-            fill(c, box(left - 1, band, 16, 2), IRON[1])
-
     def gear(self, x, y, radius):
         c, cx, cy = self.c, self.x(x), self.y(y)
         for i in range(8):
@@ -211,67 +150,84 @@ class Room:
 
 
 def cellar():
-    r = Room("cellar", 0, -560, 2400, 660, 21)
-    for x, top, half in ((720, -40, 44), (1420, -260, 52), (1780, -20, 40)):
-        r.window(x, top, 460, half, moon=x == 1420)
-    r.window(320, 130, 460, 112, bars=True)
-    for x in (100, 540, 1180, 1620, 2040, 2340):
-        r.pillar(x, 460, -330)
-    for x, y in ((540, 300), (1180, 250), (1620, 300), (2040, -250), (2260, -250)):
+    """R1: the cells, the drowned undercroft and the water gate."""
+    r = Room("cellar", -1840, -600, 2600, 940, 21)
+    # the cell the Lamplighter wakes in, and its neighbours
+    for x, is_open in ((-1640, True), (-1440, False), (-1260, False)):
+        r.cell(x, 460, open_door=is_open)
+    # the undercroft opens onto the harbour
+    for x, top in ((-900, -330), (-560, -330)):
+        r.arch(x, top, 470, 136)
+    r.arch(-190, -200, 420, 92, bars=True)
+    r.arcade((-1100, -730, -390, -60), -250, 800, ends=(-1360, 100))
+    r.drain(-770, 546)
+    # the water gate
+    r.arch(300, -60, 440, 190, bars=True)
+    r.arch(520, -330, -32, 84)
+    r.arch(1000, -300, 90, 84, bars=True)
+    r.arch(1560, -420, -57, 104)
+    r.arch(1790, -20, 440, 110)
+    r.arch(1960, -470, -70, 110)
+    r.arcade((100, 540, 860, 1180, 1620), -330, 460)
+    r.arcade((1620, 2040, 2340), -330, 460, ends=(2620,))
+    r.cell(2290, 460, open_door=True)
+    r.drain(740, 330, 30)
+    for x, top, length, dead in ((750, -600, 300, False), (1180, -600, 180, True)):
+        r.cage(x, top, length, dead)
+    for x, length in ((-300, 200), (820, 210), (1420, 240), (2140, 160)):
+        r.chain(x, -600, length)
+    for x, y in ((-1150, 330), (800, 250), (1900, 330)):
+        r.shackles(x, y)
+    for x, y in ((-1540, 300), (-1100, 260), (-390, 300), (540, 300), (1180, 300), (1620, 300), (2040, -250), (2260, -250)):
         r.lamp(x, y)
-    for x, length in ((240, 90), (640, 60), (900, 120), (1300, 70), (1560, 140), (2180, 80)):
-        r.chain(x, length)
-    for x in (1900, 1934, 2240):
-        r.barrel(x, 460)
-    r.crate(1966, 460, 40)
-    r.crate(2274, 460, 32)
-    return r.c
+    return r.finish(460, 560)
 
 
 def ferry():
-    r = Room("ferry", -200, -480, 1660, 830, 5)
+    """R2: the moorings and the Ferry Hall."""
+    r = Room("ferry", -1680, -520, 1660, 940, 5)
+    r.arch(-1190, 40, 690, 150)
+    r.arch(-800, -120, 690, 190)
+    r.arch(-380, 40, 690, 150)
+    r.arcade((-1390, -1010, -590, -190), -60, 860, 220, ends=(-1700, -10))
+    r.arch(184, 40, 300, 130)
     for x in (610, 830, 1050):
-        r.window(x, -100, 236, 62, moon=x == 1050)
-    r.window(1300, 340, 700, 56)
-    for x in (-60, 460, 720, 940, 1180, 1470):
-        r.pillar(x, 700)
-    # the viewpoint: the great lamp's tower, seen across the water
-    r.window(184, 60, 322, 130, bars=False)
-    c, x, sea = r.c, r.x(196), r.y(60) + int((r.y(322) - r.y(60)) * 0.68)
-    fill(c, poly((x - 42, sea), (x - 16, sea - 9), (x + 24, sea - 6), (x + 44, sea)), r.t["dark"][1])
-    c.paint(poly((x - 9, sea - 6), (x - 5, sea - 62), (x + 6, sea - 62), (x + 10, sea - 6)), r.t["stone"])
-    c.paint(box(x - 8, sea - 66, 17, 4), IRON)
-    c.paint(box(x - 4, sea - 75, 9, 9), IRON)
-    c.paint(poly((x - 6, sea - 75), (x, sea - 83), (x + 7, sea - 75)), IRON)
-    for x, y in ((460, 560), (940, 330), (1180, 330), (1470, -120), (720, 560)):
+        r.arch(x, -190, 240, 84)
+    r.arch(590, 340, 690, 82, bars=True)
+    r.arch(1070, 340, 690, 92)
+    r.arch(1300, 330, 690, 60, bars=True)
+    r.arcade((-10, 460, 720, 940, 1180, 1470), -250, 700, 130, ends=(1680,))
+    for x, y in ((-1390, 540), (-1010, 540), (-590, 500), (-10, 560), (480, 560), (940, 400), (1200, 400), (1262, -140), (720, 400), (720, 60), (1160, 60)):
         r.lamp(x, y)
-    for x in (330, 1240):
+    for x in (110, 1310):
         r.banner(x, -260, TEAL_CLOTH)
-    for x, length in ((100, 70), (560, 40), (720, 90), (940, 100), (1140, 60), (1400, 50)):
-        r.chain(x, length)
-    # the old ticket booth, a hollow arch under the climbing ledges
-    fill(c, box(r.x(186), r.y(487), 122, 106), r.t["dark"][1])
-    fill(c, arch(r.x(308), r.y(540), 30, r.y(700)), r.t["dark"][0])
-    # cargo nobody came back for
-    for x, floor, size in ((752, 700, 44), (798, 700, 32), (764, 656, 32), (1190, 700, 38)):
-        r.crate(x, floor, size)
-    r.barrel(846, 700)
-    r.barrel(878, 700)
-    return r.c
+    for x, length in ((-1290, 200), (-690, 180), (1440, 150)):
+        r.chain(x, -520, length)
+    r.cage(-1100, -520, 330)
+    r.cage(-280, -520, 240, False)
+    return r.finish(700, 660)
 
 
 def workshop():
-    r = Room("workshop", 0, -170, 1800, 830, 9)
-    for x, half in ((300, 46), (690, 60), (1270, 70), (1600, 40)):
-        r.window(x, 40, 370, half, moon=x == 690)
-    for x in (150, 500, 940, 1100, 1450, 1740):
-        r.pillar(x, 391, 30)
-    for x in (500, 940, 1450):
-        r.lamp(x, 250)
-    for x, length in ((220, 60), (420, 100), (840, 80), (1160, 90), (1380, 60)):
-        r.chain(x, length)
+    """R3: the storm drain and the workshop passage."""
+    r = Room("workshop", -1400, -400, 1980, 880, 9)
+    r.arch(-830, -210, 270, 130)
+    r.arch(-480, -260, 370, 150)
+    r.arch(-160, -160, 260, 90, bars=True)
+    r.arcade((-1010, -660, -300, -30), -160, 540, 170, ends=(-1420, 150))
+    for x, half, barred in ((320, 110, False), (720, 140, False), (1270, 130, False), (1610, 90, True)):
+        r.arch(x, -170, 372, half, barred)
+    r.arcade((150, 500, 940, 1100, 1450, 1770), -90, 391, 170, ends=(2000,))
+    r.cell(-1290, 374, 54, 130)
+    r.drain(-800, 330, 28)
+    r.drain(-180, 330, 28)
+    for x, y in ((-1010, 220), (-300, 200), (500, 250), (940, 250), (1450, 250)):
+        r.lamp(x, y)
+    for x, length in ((-900, 160), (420, 160), (1160, 170)):
+        r.chain(x, -400, length)
+    r.cage(1010, -400, 200)
     # the flooded workshop under the walkway
-    r.bricks(16, 391, 1008, 310)
+    r.wall.shade(r.x(16), r.y(391), r.x(1024), r.y(702), 0.72)
     c = r.c
     c.paint(box(r.x(16), r.y(408), 504, 6), IRON)
     for x in (180, 420, 660, 900):
@@ -285,54 +241,82 @@ def workshop():
     c.paint(box(r.x(152), r.y(470), 24, 3), WOOD)
     for i in range(3):
         c.paint(box(r.x(156 + i * 14), r.y(454), 5, 8), TEAL_CLOTH)
-    r.lamp(780, 470)
-    r.lamp(230, 560)
-    r.barrel(392, 680)
-    r.barrel(422, 680)
+    r.lamp(640, 480)
+    r.lamp(160, 520)
     # the tide basin's stone wall, with its painted depth gauge
-    r.bricks(1040, 390, 452, 312)
+    r.wall.shade(r.x(1040), r.y(391), r.x(1492), r.y(702), 0.6)
     fill(c, box(r.x(1462), r.y(396), 5, 142), (170, 156, 128))
     for y in range(402, 680, 26):
         fill(c, box(r.x(1462), r.y(y), 3, 2), (52, 46, 42))
     for y in (402, 584):
         fill(c, box(r.x(1454), r.y(y), 12, 2), (168, 68, 58))
-    return r.c
+    return r.finish(680, 560)
 
 
 def market():
-    r = Room("market", 0, -381, 2520, 405, 11)
-    for x, top, half in ((310, -40, 68), (1760, -110, 104), (2420, -40, 68)):
-        r.window(x, top, 405, half)
-    r.window(2150, -160, 405, 156, moon=True)
-    for x in (30, 560, 1140, 1610, 1915, 2330, 2500):
-        r.pillar(x, 405)
+    """R4: the smugglers' quay and the drowned market hall."""
+    r = Room("market", -1080, -420, 4980, 700, 11)
     c = r.c
+    r.arch(-690, -150, 400, 130)
+    r.arch(-275, -240, 400, 150)
+    r.arch(45, -60, 400, 56, bars=True)
+    r.arcade((-870, -490, -60, 150), -150, 580, 170, ends=(-1100,))
+    r.arch(350, -170, 400, 140)
+    r.arch(676, -120, 400, 66, bars=True)
+    r.arch(1330, -300, 30, 170)
+    r.arch(1330, 280, 400, 120)
+    r.arch(1780, -170, 400, 84)
+    r.arch(2120, -260, 400, 168)
+    r.arch(2820, -240, 400, 180)
+    r.arcade((150, 560, 1140, 1660, 1900, 2380, 2500), -190, 405, 150)
+    r.arcade((2500, 3060), -190, 405, 170, ends=(3130,))
+    # the toll hall behind the Floodgate: three great windows over the harbour
+    for x in (3760, 4100, 4440):
+        r.arch(x, -300, 330, 110)
+    r.arcade((3590, 3930, 4270, 4610), -150, 405, 200, ends=(3380, 4820))
+    r.cell(1466, 405, 50, 110, True)
+    r.wall.shade(r.x(1152), r.y(80), r.x(1604), r.y(252), 0.45)
     # the cashier's booth: a dark barred recess behind the sigil
     fill(c, box(r.x(780), r.y(34), 178, 92), r.t["dark"][1])
     for x in range(r.x(806), r.x(1045), 12):
         fill(c, box(x, r.y(36), 2, 60), IRON[2])
-    fill(c, box(r.x(780), r.y(30), 178, 4), r.t["stone"][1])
+    fill(c, box(r.x(780), r.y(30), 178, 4), r.t["stone"])
     # the pit behind the tide basin
     fill(c, box(r.x(1152), r.y(80), 226, 86), r.t["dark"][0])
     for y in range(r.y(96), r.y(250), 14):
         fill(c, box(r.x(1152), y, 226, 1), r.t["dark"][1])
-    for x, y in ((150, 200), (560, 190), (1140, 0), (1610, 0), (1915, 130), (2330, 130)):
+    for x, y in ((-870, 170), (-490, 170), (-60, 170), (150, 200), (560, 160), (1090, 300), (1660, 200), (1900, 200), (2380, 0), (3060, 170),
+                 (3370, 310), (3590, 150), (3930, 150), (4270, 150), (4610, 150)):
         r.lamp(x, y)
-    for x in (430, 690, 1840, 2440):
-        r.banner(x, -190)
-    for x, length in ((250, 60), (700, 40), (1020, 74), (1520, 50), (1850, 70), (2040, 44), (2270, 56), (2390, 36)):
-        r.chain(x, length)
-    return c
+    for x in (560, 1900, 2380):
+        r.banner(x, -170 if x < 2000 else -210)
+    for x in (3500, 4700):
+        r.banner(x, -110)
+    for x, length in ((250, 160), (1020, 150), (1520, 130), (3000, 190)):
+        r.chain(x, -420, length)
+    r.cage(1100, -420, 130, False)
+    return r.finish(405, 330)
 
 
 def archive():
-    """The lower stacks: dry reading galleries above a drowned catalogue."""
-    r = Room("cellar", -160, -160, 2512, 848, 57)
-    for x, top, bottom in ((420, -38, 312), (1190, -86, 220), (1810, -20, 410)):
-        r.window(x, top, bottom, 62, moon=x == 1190)
-    for x in (42, 548, 1028, 1360, 1640, 1940, 2300):
-        r.pillar(x, 726, -72)
-    for x in (330, 1110, 1872, 2224):
+    """R5: the stair down, and the lower stacks above a drowned catalogue."""
+    r = Room("archive", -1120, -400, 2520, 860, 57)
+    r.arch(-790, -290, 60, 104)
+    r.arch(-430, -260, 140, 130, bars=True)
+    r.arch(-110, -160, 300, 100)
+    r.arcade((-980, -610, -250, 42), -230, 400, 130, ends=(-1140,))
+    for x, top, bottom, half in ((400, -200, 352, 110), (1190, -240, 440, 118), (1790, -200, 380, 96), (2140, -330, 40, 150)):
+        r.arch(x, top, bottom, half, x == 1790)
+    r.arcade((42, 548, 1028, 1360, 1640, 1940, 2320), -170, 726, 150, ends=(2540,))
+    for x, floor in ((-900, 66), (-540, 146)):
+        r.wall.shackles(r.x(x), r.y(floor - 130), 26)
+    r.drain(1640, 610, 26)
+    r.cage(-700, -400, 190)
+    r.cage(880, -400, 170)
+    r.cage(2000, -400, 160, False)
+    for x, length in ((250, 170), (700, 130), (2230, 150)):
+        r.chain(x, -400, length)
+    for x in (1110, 1872):
         r.banner(x, -26, TEAL_CLOTH, 42)
     # Books are grouped by shelf bay. Gaps, leaning spines and submerged
     # brass catalogue plates keep the stacks legible through the water.
@@ -357,58 +341,9 @@ def archive():
                 fill(r.c, box(spine, base - h, 4, h), tone)
                 fill(r.c, box(spine, base - h + 2, 3, 1), BRASS[1])
         fill(r.c, box(x - 2, y - rows * 19, width + 4, 3), WOOD[2])
-    for x, y in ((250, 110), (607, 182), (1060, 182), (1938, 208), (2296, 208)):
+    for x, y in ((-936, -90), (-610, -10), (-250, 130), (250, 110), (607, 182), (1060, 182), (1938, 208), (2276, 190)):
         r.lamp(x, y)
-    # Salt residue just above the old waterline in the lower stacks.
-    for _ in range(95):
-        x = r.rng.randrange(r.x(1184), r.x(1760))
-        y = r.y(513) + r.rng.randrange(-2, 3)
-        fill(r.c, box(x, y, r.rng.randrange(2, 8), 1), (59, 82, 80))
-    return r.c
-
-
-def stone_tiles(name, t):
-    """The body of a stone block, and the lit edge that marks where feet can go."""
-    body = Canvas(32, 32)
-    fill(body, box(0, 0, 32, 32), t["dark"][0])
-    for row in range(4):
-        for i in range(-1, 3):
-            left = i * 16 + (row % 2) * 8
-            fill(body, box(left, row * 8, 15, 7) & box(0, 0, 32, 32), t["stone"][0])
-            fill(body, box(left, row * 8, 15, 1) & box(0, 0, 32, 32), t["stone"][1])
-    cap = Canvas(32, 7)
-    fill(cap, box(0, 0, 32, 7), t["stone"][1])
-    fill(cap, box(0, 0, 32, 1), t["edge"])
-    fill(cap, box(0, 1, 32, 2), t["stone"][2])
-    fill(cap, box(0, 6, 32, 1), t["dark"][0])
-    for x in (0, 16):
-        fill(cap, box(x, 3, 1, 3), t["stone"][0])
-    return {name + "_body": body, name + "_cap": cap}
-
-
-def tile(width, height, material, top, seams):
-    c = Canvas(width, height)
-    fill(c, box(0, 0, width, height), material[1])
-    fill(c, box(0, 0, width, 1), top)
-    fill(c, box(0, 1, width, 1), material[2])
-    fill(c, box(0, height - 2, width, 2), material[0])
-    for x in seams:
-        fill(c, box(x, 2, 1, height - 2), material[0])
-    return c
-
-
-def water():
-    rng = random.Random(5)
-    c = Canvas(64, 100)
-    for y in range(100):
-        depth = y / 99
-        fill(c, box(0, y, 64, 1), (int(20 - 10 * depth), int(44 - 26 * depth), int(68 - 34 * depth)))
-    fill(c, box(0, 0, 64, 1), (104, 164, 184))
-    for _ in range(34):
-        x, y = rng.randrange(64), rng.randrange(4, 74)
-        for i in range(rng.randrange(4, 12)):
-            c.dot((x + i) % 64, y, (52, 100, 126) if y < 30 else (30, 62, 90))
-    return c
+    return r.finish(462, 513)
 
 
 def door_leaf():
@@ -457,21 +392,35 @@ def lantern(lit):
     return c
 
 
+ROOMS = pathlib.Path("sprite/rooms")
+# Names on the command line paint only those rooms; rooms do not depend on each other.
+WANTED = sys.argv[1:]
+for index, (name, build) in enumerate({"cellar": cellar, "ferry": ferry, "workshop": workshop,
+                                       "market": market, "archive": archive}.items()):
+    if WANTED and name not in WANTED:
+        continue
+    wall, relief = build()
+    wall.save(ROOMS / (name + ".png"), optimize=True)
+    relief.save(ROOMS / (name + "_n.png"), optimize=True)
+    body, height = paint.stone_tile(THEMES[name]["stone"], index)
+    paint.to_image(body, np.ones(height.shape)).save(ROOMS / (name + "_body.png"))
+    # wrapped, so the relief tiles as well as the stone does
+    paint.normals(np.tile(height, (3, 3))).crop((64, 64, 128, 128)).save(ROOMS / (name + "_body_n.png"))
+    cap = paint.stone_cap(THEMES[name]["stone"], THEMES[name]["edge"], index)
+    paint.to_image(cap, np.ones(cap.shape[:2])).save(ROOMS / (name + "_cap.png"))
+
+if WANTED:
+    sys.exit()
+paint.harbour().save(ROOMS / "harbour.png", optimize=True)
+paint.undercroft().save(ROOMS / "undercroft.png", optimize=True)
+paint.beam().save(ROOMS / "beam.png", optimize=True)
+paint.soft().save(ROOMS / "soft.png", optimize=True)
+
 pieces = {
-    "cellar": cellar(),
-    "ferry": ferry(),
-    "workshop": workshop(),
-    "market": market(),
-    "archive": archive(),
-    "plank": tile(44, 10, WOOD, (214, 170, 116), (0, 22)),
-    "pier": tile(30, 22, THEMES["market"]["stone"], THEMES["market"]["edge"], (0, 15)),
-    "water": water(),
     "door_leaf": door_leaf(),
     "door_frame": door_frame(),
     "lantern_lit": lantern(True),
     "lantern_dark": lantern(False),
 }
-for theme, colours in THEMES.items():
-    pieces.update(stone_tiles(theme, colours))
 for name, canvas in pieces.items():
     save("sprite/rooms/%s.png" % name, canvas.w, canvas.h, canvas.px)

@@ -2,7 +2,7 @@ extends Interactable
 
 @export var ability_id: StringName = Ids.DIVING_BELL
 
-@onready var _bell: Polygon2D = $BellDome
+@onready var _bell: Sprite2D = $BellDome
 @onready var _status: Label = $Status
 
 
@@ -23,6 +23,7 @@ func can_interact() -> bool:
 
 func _on_interact() -> void:
 	if ability_id != &"":
+		Sound.play(&"ability")
 		WorldState.gain_ability(ability_id)
 
 

@@ -1,6 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/props/diving_bell_pedestal.gd" id="1_bell"]
+[ext_resource type="Texture2D" path="res://sprite/props/plinth.png" id="plinth"]
+[ext_resource type="Texture2D" path="res://sprite/props/bell.png" id="bell"]
 
 [sub_resource type="RectangleShape2D" id="BellReach"]
 size = Vector2(44, 68)
@@ -16,19 +18,17 @@ prompt = "Take Diving Bell"
 position = Vector2(0, -34)
 shape = SubResource("BellReach")
 
-[node name="Pedestal" type="Polygon2D" parent="."]
-color = Color(0.24, 0.35, 0.39, 1)
-polygon = PackedVector2Array(-24, 0, -24, -10, -16, -16, -16, -34, 16, -34, 16, -16, 24, -10, 24, 0)
+[node name="Pedestal" type="Sprite2D" parent="."]
+texture_filter = 1
+position = Vector2(0, -23)
+scale = Vector2(2, 2)
+texture = ExtResource("plinth")
 
-[node name="BellDome" type="Polygon2D" parent="."]
-position = Vector2(0, -34)
-color = Color(0.95, 0.78, 0.36, 1)
-polygon = PackedVector2Array(-14, 0, -14, -18, -9, -28, 0, -32, 9, -28, 14, -18, 14, 0)
-
-[node name="BellRim" type="Line2D" parent="BellDome"]
-points = PackedVector2Array(-16, 0, 16, 0)
-width = 3.0
-default_color = Color(1, 0.92, 0.65, 1)
+[node name="BellDome" type="Sprite2D" parent="."]
+texture_filter = 1
+position = Vector2(0, -72)
+scale = Vector2(2, 2)
+texture = ExtResource("bell")
 
 [node name="Status" type="Label" parent="."]
 offset_left = 0.0

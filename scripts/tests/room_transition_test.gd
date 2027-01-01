@@ -137,6 +137,14 @@ func _run() -> void:
 	WorldState.tide = GameTypes.Tide.HIGH
 	player.global_position = exit.global_position
 	await _physics_ticks(8)
+	_check(tree.current_scene == source and ScreenFade.visible and RoomTransitions.is_travelling(),
+			"the screen darkens before the room changes")
+	_check(not Health.damage(player, 0.0) and not Respawn.respawn(Respawn.REASON_HAZARD),
+			"nothing can hurt the player on the way out")
+	while tree.current_scene == source and ScreenFade._cover.modulate.a < 1.0:
+		await tree.process_frame
+	await _physics_ticks(3)
+	_check(ScreenFade.visible and ScreenFade._cover.modulate.a > 0.95, "the room changes in the dark")
 	if not _check(tree.current_scene.scene_file_path == ROOM_B, "forward exit loads fixture B"):
 		_finish()
 		return
@@ -170,8 +178,9 @@ func _run() -> void:
 	Input.action_release(&"player_jump")
 	_check(player.velocity.y < 0.0, "jump works after arrival")
 	await _physics_ticks(65)
+	_check(not ScreenFade.visible, "the dark has opened again")
 	player.global_position = exit.global_position
-	await _physics_ticks(8)
+	await _physics_ticks(45)
 
 	if _check(tree.current_scene.scene_file_path == ROOM_A, "return exit loads fixture A"):
 		var returned := tree.current_scene

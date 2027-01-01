@@ -31,6 +31,7 @@ func take_slash(attacker: Node2D) -> void:
 	if state != State.RECOVER:
 		# The blow rings off its helmet.
 		_timer = minf(_timer, WINDUP)
+		Sound.play(&"clank", global_position)
 		Juice.impact(global_position + Vector2(0.0, -40.0), 0.5, Color("#c8d8e0"))
 		return
 	super.take_slash(attacker)
@@ -50,15 +51,18 @@ func _behave(delta: float) -> void:
 				_direction = 1.0 if player.position.x > position.x else -1.0
 				state = State.WINDUP
 				_timer = WINDUP
+				Sound.play(&"sentry", global_position)
 		State.WINDUP:
 			if _timer == 0.0:
 				state = State.CHARGE
+				Sound.play(&"sentry_charge", global_position)
 		State.CHARGE:
 			var end := _home_x + _direction * patrol
 			position.x = move_toward(position.x, end, CHARGE_SPEED * delta)
 			if is_equal_approx(position.x, end):
 				state = State.RECOVER
 				_timer = RECOVER
+				Sound.play(&"sentry_open", global_position)
 		State.RECOVER:
 			if _timer == 0.0:
 				state = State.WAIT

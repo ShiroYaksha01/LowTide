@@ -77,6 +77,10 @@ The developer may independently refine the encounter in a separate change. No fu
 
 Verify M07–M10 with [Market progression](../scenes/tests/market_progression_test.tscn), [checkpoint recovery](../scenes/tests/checkpoint_route_test.tscn) and [combat](../scenes/tests/combat_test.tscn). See [combat design](COMBAT_DESIGN.md) for the mechanics and LT-069/076/080 ownership.
 
+### pv2 combat decision
+
+On 2027-01-01, TEK CHANSETHA approved Lantern Flare as an optional combat ability with a three-oil cost and three starting oil. The PM also approved replacing Shade recovery with the pv2 death sequence, which restores the player at the active checkpoint. The required route remains playable without combat, Flare or Dash. The Diving Bell remains the only required ability.
+
 ### Remaining boundaries
 
 Conditional work may begin only after capacity and core progression are protected: LT-021, LT-022, LT-043, LT-054, LT-065, LT-069, LT-076, LT-080, LT-086. Minimum functional cues remain required even if expanded style, sound specifications or decorative polish are deferred.

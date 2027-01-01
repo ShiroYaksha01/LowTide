@@ -49,7 +49,7 @@ func _test_hub_chest_persists() -> void:
 	chest = room.get_node("Chest")
 	_check(not chest.can_interact(), "the rebuilt hub chest is still open")
 	_check(chest.get_node("Hint").text == "Opened", "and still presents itself as opened")
-	_check(is_equal_approx(chest.get_node("Lid").rotation, deg_to_rad(-62)), "with its lid still raised")
+	_check((chest.get_node("Art") as Sprite2D).frame == 1, "with its lid still raised")
 	await _unload(room)
 
 
@@ -80,7 +80,7 @@ func _test_new_game_shuts_the_loaded_hub_chest() -> void:
 	WorldState.new_game()
 	await _frames(1)
 	_check(chest.can_interact(), "new_game() shuts the chest in the hub that is loaded")
-	_check(is_equal_approx(chest.get_node("Lid").rotation, 0.0), "and lowers its lid")
+	_check((chest.get_node("Art") as Sprite2D).frame == 0, "and lowers its lid")
 	await _unload(room)
 
 

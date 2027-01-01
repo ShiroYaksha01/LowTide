@@ -35,8 +35,11 @@ func request_toggle() -> bool:
 		return false
 	var target := GameTypes.Tide.HIGH if WorldState.tide == GameTypes.Tide.LOW else GameTypes.Tide.LOW
 	if not can_change_tide(target):
+		Sound.play(&"refuse")
 		change_refused.emit(target)
 		return false
+	# Heard here and not on tide_changed, which also fires when a room is entered.
+	Sound.play(&"tide_rise" if target == GameTypes.Tide.HIGH else &"tide_drain")
 	WorldState.tide = target
 	return true
 

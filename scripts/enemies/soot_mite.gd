@@ -3,6 +3,8 @@ extends "res://scripts/enemies/enemy.gd"
 
 const SPEED := 60.0
 const STUN_TIME := 0.35
+## Its legs are a small sound, for when it is close.
+const HEARD_FROM := 420.0
 const KNOCKBACK := 24.0
 const SHEET := preload("res://sprite/enemies/soot_mite.png")
 
@@ -12,6 +14,7 @@ const SHEET := preload("res://sprite/enemies/soot_mite.png")
 var _home_x := 0.0
 var _direction := 1.0
 var _stun_left := 0.0
+var _scuttle_wait := randf()
 
 
 func _ready() -> void:
@@ -32,6 +35,12 @@ func _behave(delta: float) -> void:
 		_stun_left -= delta
 		return
 	position.x += _direction * SPEED * delta
+	_scuttle_wait -= delta
+	if _scuttle_wait <= 0.0:
+		_scuttle_wait = randf_range(0.5, 1.1)
+		var player := _target()
+		if player != null and global_position.distance_to(player.global_position) < HEARD_FROM:
+			Sound.play(&"skitter", global_position)
 	if absf(position.x - _home_x) >= patrol:
 		_direction = signf(_home_x - position.x)
 

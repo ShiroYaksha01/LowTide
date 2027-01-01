@@ -1,10 +1,17 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/world/tide_pool.gd" id="1_tide"]
+[ext_resource type="Shader" path="res://resources/shaders/dungeon_water.gdshader" id="2_water"]
 
 [sub_resource type="RectangleShape2D" id="WaterBounds"]
 resource_local_to_scene = true
 size = Vector2(416, 50)
+
+[sub_resource type="ShaderMaterial" id="Surface"]
+shader = ExtResource("2_water")
+shader_parameter/mirror = 0.4
+shader_parameter/body = 0.72
+shader_parameter/clear_body = 0.42
 
 [node name="TidePool" type="Area2D"]
 z_index = -1
@@ -17,6 +24,7 @@ script = ExtResource("1_tide")
 position = Vector2(208, -25)
 shape = SubResource("WaterBounds")
 
-[node name="Foreground" type="Node2D" parent="."]
-z_index = 1
+[node name="Foreground" type="Polygon2D" parent="."]
+z_index = 2
+material = SubResource("Surface")
 z_as_relative = false

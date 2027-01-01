@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/tests/combat_health_test.gd" id="1_test"]
+[ext_resource type="Script" path="res://scripts/world/room_spawn.gd" id="2_spawn"]
+[ext_resource type="PackedScene" path="res://scenes/components/graybox_platform.tscn" id="3_plat"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="4_player"]
+[ext_resource type="PackedScene" path="res://scenes/ui/health_bar.tscn" id="5_hbar"]
+
+[node name="CombatHealthTest" type="Node2D" node_paths=PackedStringArray("player", "spawns")]
+script = ExtResource("1_test")
+player = NodePath("Player")
+spawns = NodePath("Spawns")
+
+[node name="Spawns" type="Node2D" parent="."]
+
+[node name="checkpoint" type="Marker2D" parent="Spawns"]
+position = Vector2(240, 440)
+script = ExtResource("2_spawn")
+
+[node name="Floor" parent="." instance=ExtResource("3_plat")]
+position = Vector2(0, 440)
+block_size = Vector2(1152, 80)
+
+[node name="Player" parent="." instance=ExtResource("4_player")]
+position = Vector2(240, 440)
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="HealthBar" parent="HUD" node_paths=PackedStringArray("player") instance=ExtResource("5_hbar")]
+player = NodePath("../../Player")

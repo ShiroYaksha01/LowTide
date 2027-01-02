@@ -26,6 +26,6 @@ func _refresh() -> void:
 		if glyph:
 			add_image(glyph, 24, 24)
 		else:
-			add_text("[%s]" % InputPrompts.keyboard_hint(hint))
+			add_text("[%s]" % InputPrompts.hint_text(hint))
 		cursor = token.get_end()
 	add_text(prompt_text.substr(cursor))

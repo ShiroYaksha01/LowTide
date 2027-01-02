@@ -1,0 +1,212 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/tests/r7_engine_graybox.gd" id="room"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="player"]
+[ext_resource type="Script" path="res://scripts/world/room_spawn.gd" id="spawn"]
+[ext_resource type="PackedScene" path="res://scenes/world/tide_pool.tscn" id="pool"]
+[ext_resource type="Script" path="res://scripts/tests/tide_test_controller.gd" id="controller"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/tide_anchor.tscn" id="anchor"]
+[ext_resource type="PackedScene" path="res://scenes/props/puzzle_switch.tscn" id="switch"]
+[ext_resource type="Script" path="res://scripts/tests/r7_engine_switch.gd" id="mechanism"]
+[ext_resource type="PackedScene" path="res://scenes/props/diving_bell_pedestal.tscn" id="bell"]
+[ext_resource type="Script" path="res://scripts/tests/r7_engine_trigger.gd" id="trigger"]
+[ext_resource type="PackedScene" path="res://scenes/ui/tide_badge.tscn" id="badge"]
+[ext_resource type="PackedScene" path="res://scenes/ui/interaction_prompt.tscn" id="prompt"]
+[ext_resource type="Script" path="res://scripts/ui/input_hint.gd" id="hint"]
+
+[sub_resource type="RectangleShape2D" id="Floor"]
+size = Vector2(1152, 24)
+
+[sub_resource type="RectangleShape2D" id="Wall"]
+size = Vector2(32, 480)
+
+[sub_resource type="RectangleShape2D" id="Reach"]
+size = Vector2(48, 78)
+
+[node name="R7EngineGraybox" type="Node2D" node_paths=PackedStringArray("player", "spawns")]
+script = ExtResource("room")
+player = NodePath("Player")
+spawns = NodePath("Spawns")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(576, 324)
+
+[node name="Terrain" type="StaticBody2D" parent="."]
+
+[node name="Floor" type="CollisionShape2D" parent="Terrain"]
+position = Vector2(576, 412)
+shape = SubResource("Floor")
+
+[node name="West" type="CollisionShape2D" parent="Terrain"]
+position = Vector2(0, 180)
+shape = SubResource("Wall")
+
+[node name="East" type="CollisionShape2D" parent="Terrain"]
+position = Vector2(1152, 180)
+shape = SubResource("Wall")
+
+[node name="Spawns" type="Node2D" parent="."]
+
+[node name="from_r6" type="Marker2D" parent="Spawns"]
+position = Vector2(60, 398)
+script = ExtResource("spawn")
+
+[node name="TidePool" parent="." instance=ExtResource("pool")]
+position = Vector2(0, 648)
+pool_width = 1152.0
+low_depth = 80.0
+high_depth = 184.0
+transition_seconds = 1.2
+
+[node name="TideController" type="Node" parent="." node_paths=PackedStringArray("tide_pool")]
+script = ExtResource("controller")
+tide_pool = NodePath("../TidePool")
+
+[node name="Title" type="Label" parent="."]
+offset_left = 42.0
+offset_top = 26.0
+theme_override_colors/font_color = Color(1, 0.84, 0.58, 1)
+theme_override_font_sizes/font_size = 31
+text = "R7    /    Lighthouse Engine"
+
+[node name="TideBadge" parent="." instance=ExtResource("badge")]
+anchors_preset = 0
+anchor_left = 0.0
+anchor_right = 0.0
+offset_left = 910.0
+offset_right = 1110.0
+offset_top = 28.0
+
+[node name="Controls" type="RichTextLabel" parent="."]
+offset_left = 42.0
+offset_top = 110.0
+offset_right = 1100.0
+offset_bottom = 156.0
+theme_override_colors/default_color = Color(0.73, 0.85, 0.88, 1)
+theme_override_font_sizes/normal_font_size = 19
+scroll_active = false
+script = ExtResource("hint")
+prompt_text = "{move}  Move        {interact}  Interact        {player_reset}  Reset        [N]  New Game"
+
+[node name="Prompt" parent="." instance=ExtResource("prompt")]
+offset_left = 576.0
+offset_right = 576.0
+offset_top = 488.0
+grow_horizontal = 2
+
+[node name="SwitchA" parent="." node_paths=PackedStringArray("controller") instance=ExtResource("switch")]
+position = Vector2(150, 400)
+script = ExtResource("mechanism")
+controller = NodePath("../TideController")
+prompt = "Activate A"
+require_tide = true
+required_tide = 0
+
+[node name="Name" type="Label" parent="SwitchA"]
+offset_left = -76.0
+offset_top = -202.0
+offset_right = 76.0
+theme_override_colors/font_color = Color(0.87, 0.92, 0.88, 1)
+theme_override_font_sizes/font_size = 20
+text = "A   /   LOW"
+horizontal_alignment = 1
+
+[node name="Anchor" parent="." node_paths=PackedStringArray("tide_controller") instance=ExtResource("anchor")]
+position = Vector2(321, 400)
+tide_controller = NodePath("../TideController")
+
+[node name="Status" type="Label" parent="Anchor"]
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.63, 0.86, 0.93, 1)
+text = "Switch tide"
+
+[node name="Name" type="Label" parent="Anchor"]
+offset_left = -76.0
+offset_top = -202.0
+offset_right = 76.0
+theme_override_colors/font_color = Color(0.87, 0.92, 0.88, 1)
+theme_override_font_sizes/font_size = 20
+text = "TIDE ANCHOR"
+horizontal_alignment = 1
+
+[node name="SwitchB" parent="." node_paths=PackedStringArray("controller") instance=ExtResource("switch")]
+position = Vector2(492, 400)
+script = ExtResource("mechanism")
+controller = NodePath("../TideController")
+prompt = "Activate B"
+require_tide = true
+required_tide = 1
+
+[node name="Name" type="Label" parent="SwitchB"]
+offset_left = -76.0
+offset_top = -202.0
+offset_right = 76.0
+theme_override_colors/font_color = Color(0.87, 0.92, 0.88, 1)
+theme_override_font_sizes/font_size = 20
+text = "B   /   HIGH"
+horizontal_alignment = 1
+
+[node name="Bell" parent="." instance=ExtResource("bell")]
+position = Vector2(663, 400)
+
+[node name="Name" type="Label" parent="Bell"]
+offset_left = -76.0
+offset_top = -202.0
+offset_right = 76.0
+theme_override_colors/font_color = Color(0.87, 0.92, 0.88, 1)
+theme_override_font_sizes/font_size = 20
+text = "DIVING BELL"
+horizontal_alignment = 1
+
+[node name="SwitchC" parent="." node_paths=PackedStringArray("controller") instance=ExtResource("switch")]
+position = Vector2(834, 400)
+script = ExtResource("mechanism")
+controller = NodePath("../TideController")
+prompt = "Activate C"
+
+[node name="Name" type="Label" parent="SwitchC"]
+offset_left = -76.0
+offset_top = -202.0
+offset_right = 76.0
+theme_override_colors/font_color = Color(0.87, 0.92, 0.88, 1)
+theme_override_font_sizes/font_size = 20
+text = "C   /   BELL"
+horizontal_alignment = 1
+
+[node name="Engine" type="Area2D" parent="."]
+position = Vector2(1005, 400)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("trigger")
+prompt = "Use Engine"
+
+[node name="Reach" type="CollisionShape2D" parent="Engine"]
+position = Vector2(0, -39)
+shape = SubResource("Reach")
+
+[node name="Tower" type="Polygon2D" parent="Engine"]
+polygon = PackedVector2Array(-32, 0, -16, -68, 16, -68, 32, 0)
+color = Color(0.54, 0.68, 0.69, 1)
+
+[node name="Housing" type="Polygon2D" parent="Engine"]
+polygon = PackedVector2Array(-33, -60, -33, -70, -22, -70, -22, -101, -33, -101, 0, -120, 33, -101, 22, -101, 22, -70, 33, -70, 33, -60)
+color = Color(0.33, 0.49, 0.55, 1)
+
+[node name="Light" type="Polygon2D" parent="Engine"]
+polygon = PackedVector2Array(-15, -74, -15, -97, 15, -97, 15, -74)
+
+[node name="Status" type="Label" parent="Engine"]
+grow_horizontal = 2
+
+[node name="Name" type="Label" parent="Engine"]
+offset_left = -76.0
+offset_top = -202.0
+offset_right = 76.0
+theme_override_colors/font_color = Color(0.87, 0.92, 0.88, 1)
+theme_override_font_sizes/font_size = 20
+text = "ENGINE"
+horizontal_alignment = 1
+
+[node name="Player" parent="." instance=ExtResource("player")]
+position = Vector2(60, 398)

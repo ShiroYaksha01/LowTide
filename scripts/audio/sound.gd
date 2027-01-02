@@ -73,7 +73,8 @@ const AMBIENCE_DB := -3.5
 const HEAD_UNDER := 66.0
 const OPEN_AIR_HZ := 20000.0
 const UNDERWATER_HZ := 620.0
-const STEPS := 10
+## Each default plays at the original mix level (0 dB).
+const DEFAULT_VOLUMES: Dictionary[StringName, int] = {&"Master": 100, &"Music": 80, &"Sound": 80}
 const FIGHT: Array[StringName] = [&"boss", &"boss_rage"]
 
 
@@ -110,7 +111,8 @@ var _hush := 1.0
 var _duck := 1.0
 ## Seconds of silence before the next piece.
 var _hold_music := 0.0
-var _volumes := {&"Music": 8, &"Sound": 8}
+var _volumes: Dictionary[StringName, int] = DEFAULT_VOLUMES.duplicate()
+var _last_audible: Dictionary[StringName, int] = _volumes.duplicate()
 
 
 func _ready() -> void:
@@ -196,32 +198,57 @@ func volume(kind: StringName) -> int:
 	return _volumes[kind]
 
 
-## kind is Music or Sound, step 0 (off) to 10.
-func set_volume(kind: StringName, step: int) -> void:
-	_volumes[kind] = clampi(step, 0, STEPS)
+func last_audible(kind: StringName) -> int:
+	return _last_audible[kind]
+
+
+## Preview a drag live. Dragging to zero keeps the level from before the drag for unmute.
+func set_volume(kind: StringName, percent: int, preview: bool = false) -> void:
+	_volumes[kind] = clampi(percent, 0, 100)
 	_apply_volumes()
-	var file := ConfigFile.new()
+	if preview:
+		return
+	if volume(kind) > 0:
+		_last_audible[kind] = volume(kind)
+	var file: ConfigFile = ConfigFile.new()
+	file.set_value("volume", "steps", 100)
 	for each: StringName in _volumes:
 		file.set_value("volume", each, _volumes[each])
-	file.save(SETTINGS)
+		file.set_value("unmuted", each, _last_audible[each])
+	var error: Error = file.save(SETTINGS)
+	if error != OK:
+		push_error("Could not save sound settings: %s" % error_string(error))
 
 
 func _load_volumes() -> void:
-	var file := ConfigFile.new()
+	var file: ConfigFile = ConfigFile.new()
 	# No file yet is the normal first run.
 	if file.load(SETTINGS) == OK:
-		for each: StringName in _volumes:
-			_volumes[each] = clampi(int(file.get_value("volume", each, _volumes[each])), 0, STEPS)
+		_read_volumes(file)
 	_apply_volumes()
 
 
+func _read_volumes(file: ConfigFile) -> void:
+	# Before the sliders, saves stored integer steps from zero to ten.
+	var legacy: bool = file.get_value("volume", "steps", 10) == 10
+	for kind: StringName in _volumes:
+		var value: int = DEFAULT_VOLUMES[kind]
+		if file.has_section_key("volume", kind):
+			value = file.get_value("volume", kind)
+			if legacy:
+				value *= 10
+		_volumes[kind] = clampi(value, 0, 100)
+		_last_audible[kind] = volume(kind) if volume(kind) > 0 else clampi(
+				file.get_value("unmuted", kind, DEFAULT_VOLUMES[kind]), 1, 100)
+
+
 func _apply_volumes() -> void:
-	for pair: Array in [[&"Music", &"Music"], [&"World", &"Sound"], [&"UI", &"Sound"]]:
-		var bus := AudioServer.get_bus_index(pair[0])
-		var share: float = volume(pair[1]) / float(STEPS)
+	for pair: Array in [[&"Master", &"Master"], [&"Music", &"Music"], [&"World", &"Sound"], [&"UI", &"Sound"]]:
+		var bus: int = AudioServer.get_bus_index(pair[0])
+		var share: float = volume(pair[1]) / float(DEFAULT_VOLUMES[pair[1]])
 		AudioServer.set_bus_mute(bus, share == 0.0)
-		# Squared, so each step sounds like the same step. Eight is the level it was mixed at.
-		AudioServer.set_bus_volume_linear(bus, maxf(share * share / 0.64, 0.0001))
+		# Squared, so each step sounds like the same step.
+		AudioServer.set_bus_volume_linear(bus, maxf(share * share, 0.0001))
 
 
 func _process(delta: float) -> void:

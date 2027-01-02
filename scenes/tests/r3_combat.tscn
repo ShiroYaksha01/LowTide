@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/tests/r3_combat.gd" id="1_mfbfa"]
+[ext_resource type="PackedScene" path="res://scenes/tests/r3_expansion_graybox.tscn" id="2_mt0oy"]
+[ext_resource type="Script" path="res://scripts/tests/r3_combat_street.gd" id="3_2m6mx"]
+[ext_resource type="Script" path="res://scripts/world/room_spawn.gd" id="4_hh3i1"]
+
+[node name="R3Combat" type="Node2D" unique_id=173229219 node_paths=PackedStringArray("player", "spawns")]
+script = ExtResource("1_mfbfa")
+player = NodePath("Street/Player")
+spawns = NodePath("Spawns")
+
+[node name="Street" parent="." unique_id=658710874 instance=ExtResource("2_mt0oy")]
+script = ExtResource("3_2m6mx")
+
+[node name="Spawns" type="Node2D" parent="." unique_id=1687224279]
+
+[node name="checkpoint" type="Marker2D" parent="Spawns" unique_id=585227623]
+position = Vector2(4080, 704)
+script = ExtResource("4_hh3i1")
+
+[node name="from_r2" type="Marker2D" parent="Spawns" unique_id=559853109]
+position = Vector2(640, 704)
+script = ExtResource("4_hh3i1")
+
+[node name="from_r4" type="Marker2D" parent="Spawns" unique_id=608459641]
+position = Vector2(2016, 0)
+script = ExtResource("4_hh3i1")
+entry_tide = 1
+
+[node name="gallery" type="Marker2D" parent="Spawns" unique_id=1396957099]
+position = Vector2(4080, 704)
+script = ExtResource("4_hh3i1")
+
+[node name="market" type="Marker2D" parent="Spawns" unique_id=1278325769]
+position = Vector2(4080, 704)
+script = ExtResource("4_hh3i1")

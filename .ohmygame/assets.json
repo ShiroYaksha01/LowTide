@@ -74,6 +74,18 @@
       "path": ".ohmygame/local/references/image-3.png",
       "origin": "uploaded",
       "purpose": "reference"
+    },
+    "ec6de836-01e4-48f0-9d69-97cb40004ba0": {
+      "name": "image-4.png",
+      "path": ".ohmygame/local/references/image-4.png",
+      "origin": "uploaded",
+      "purpose": "reference"
+    },
+    "cd859f76-4f35-402c-a6bb-8683343961ec": {
+      "name": "image (2)-2.png",
+      "path": ".ohmygame/local/references/image (2)-2.png",
+      "origin": "uploaded",
+      "purpose": "reference"
     }
   }
 }

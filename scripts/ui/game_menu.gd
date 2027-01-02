@@ -4,16 +4,11 @@ extends VBoxContainer
 
 signal controls_page_changed(open: bool)
 
-const HINT := preload("res://scripts/ui/input_hint.gd")
+const ControlsPage = preload("res://scripts/ui/controls_page.gd")
+const VolumeRow = preload("res://scripts/ui/volume_row.gd")
 
 const GOLD := Color("#d8b878")
 const PARCHMENT := Color("#e8d9ae")
-const CONTROLS := [
-	["Move", "{move}"], ["Jump", "{jump}"], ["Run (hold)", "{sprint}"], ["Attack", "{slash}"],
-	["Lantern Flare (3 oil)", "{special}"], ["Grab", "{grab}"], ["Interact", "{interact}"],
-	["Heal (hold)", "{player_heal}  /  B"], ["Dash (tap, won from a boss)", "{sprint}"],
-	["Back to lamp", "{player_reset}"], ["Pause", "{pause}  /  Start"],
-]
 
 ## The music's licence asks for this where players can see it. All of it: docs/CREDITS.md.
 const CREDIT := """Music in the rooms and the fight: Scott Buckley, scottbuckley.com.au
@@ -45,26 +40,44 @@ func _unhandled_input(event: InputEvent) -> void:
 		_show_list()
 		get_viewport().set_input_as_handled()
 		return
-	var focused := get_viewport().gui_get_focus_owner() as Button
-	if focused == null or not is_ancestor_of(focused):
+	var focused: Control = get_viewport().gui_get_focus_owner()
+	# The UI already navigates with the left stick. Analog motion can emit
+	# many release events near neutral, even without a deliberate press.
+	if event is InputEventJoypadMotion or focused == null or not is_ancestor_of(focused):
 		return
-	var turn := int(event.is_action_pressed(&"player_right") or event.is_action_pressed(&"ui_right")) \
-			- int(event.is_action_pressed(&"player_left") or event.is_action_pressed(&"ui_left"))
-	if turn != 0 and focused.has_meta(&"volume"):
-		_turn_volume(focused, turn)
-		get_viewport().set_input_as_handled()
-		return
+	# Native menu controls keep priority even if Interact moves to a menu key.
+	var interact: bool = event.is_action_released(&"player_interact") and not (
+			event.is_action(&"ui_accept") or event.is_action(&"ui_cancel")
+			or event.is_action(&"ui_up") or event.is_action(&"ui_down")
+			or event.is_action(&"ui_left") or event.is_action(&"ui_right"))
+	if focused is HSlider:
+		var row: VolumeRow = focused.get_parent()
+		# Sliders already handle arrows and D-pad. Keep the game's movement keys too.
+		var turn: int = int(event.is_action_pressed(&"player_right", true)) \
+				- int(event.is_action_pressed(&"player_left", true))
+		if turn != 0:
+			focused.value += turn
+			get_viewport().set_input_as_handled()
+			return
+		if event.is_action_pressed(&"ui_accept") or interact:
+			row.toggle_mute()
+			get_viewport().set_input_as_handled()
+			return
 	var side := -1
 	if event.is_action_pressed(&"player_up"):
 		side = SIDE_TOP
 	elif event.is_action_pressed(&"player_down"):
 		side = SIDE_BOTTOM
+	elif event.is_action_pressed(&"player_left"):
+		side = SIDE_LEFT
+	elif event.is_action_pressed(&"player_right"):
+		side = SIDE_RIGHT
 	if side >= 0:
 		var next := focused.find_valid_focus_neighbor(side)
 		if next:
 			next.grab_focus()
 		get_viewport().set_input_as_handled()
-	elif event.is_action_released(&"player_interact"):
+	elif focused is Button and interact:
 		# On release, so the same press does not also act in the room that follows.
 		get_viewport().set_input_as_handled()
 		focused.pressed.emit()
@@ -85,16 +98,17 @@ func _show_list() -> void:
 	controls_page_changed.emit(false)
 
 
-## Left and right turn a volume down and up. Pressing it steps up, and round to silence again.
 func _show_sound() -> void:
 	_on_page = true
 	_filling = true
 	_clear()
-	for kind: StringName in [&"Music", &"Sound"]:
-		var row := _add_button("", Callable())
-		row.set_meta(&"volume", kind)
-		row.pressed.connect(_turn_volume.bind(row, 1, true))
-		_write_volume(row)
+	for kind: StringName in [&"Master", &"Music", &"Sound"]:
+		var row: VolumeRow = VolumeRow.new(kind, GOLD, PARCHMENT)
+		add_child(row)
+		row.draw.connect(_draw_row_marks.bind(row))
+		row.slider.focus_entered.connect(_on_focus)
+		if kind == &"Master":
+			row.slider.grab_focus()
 	_add_button("Back", _show_list)
 	var credit := Label.new()
 	credit.text = CREDIT
@@ -102,45 +116,16 @@ func _show_sound() -> void:
 	credit.add_theme_font_size_override(&"font_size", 13)
 	credit.add_theme_color_override(&"font_color", Color(PARCHMENT, 0.5))
 	add_child(credit)
-	(get_child(0) as Button).grab_focus()
 	_filling = false
-
-
-func _turn_volume(row: Button, by: int, around := false) -> void:
-	var kind: StringName = row.get_meta(&"volume")
-	var step: int = Sound.volume(kind) + by
-	Sound.set_volume(kind, step % (Sound.STEPS + 1) if around else step)
-	_write_volume(row)
-	Sound.play(&"ui_move")
-
-
-func _write_volume(row: Button) -> void:
-	var kind: StringName = row.get_meta(&"volume")
-	row.text = "%s   %d%%" % ["Music" if kind == &"Music" else "Effects", Sound.volume(kind) * 10]
 
 
 func _show_controls() -> void:
 	_on_page = true
 	_filling = true
 	_clear()
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	grid.add_theme_constant_override(&"h_separation", 40)
-	grid.add_theme_constant_override(&"v_separation", 4)
-	add_child(grid)
-	for row in CONTROLS:
-		var label := Label.new()
-		label.text = row[0]
-		label.add_theme_color_override(&"font_color", GOLD)
-		grid.add_child(label)
-		var hint: RichTextLabel = HINT.new()
-		hint.prompt_text = row[1]
-		hint.fit_content = true
-		hint.autowrap_mode = TextServer.AUTOWRAP_OFF
-		hint.custom_minimum_size.x = 170.0
-		grid.add_child(hint)
-	_add_button("Back", _show_list).grab_focus()
+	var page: ControlsPage = ControlsPage.new()
+	page.back_requested.connect(_show_list)
+	add_child(page)
 	_filling = false
 	controls_page_changed.emit(true)
 
@@ -191,13 +176,22 @@ func _draw_marks(button: Button) -> void:
 	var font := button.get_theme_font(&"font")
 	var half := font.get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
 			button.get_theme_font_size(&"font_size")).x * 0.5
-	var centre := button.size * 0.5
+	_draw_wings(button, half)
+
+
+func _draw_row_marks(row: VolumeRow) -> void:
+	if row.slider.has_focus():
+		_draw_wings(row, row.size.x * 0.5)
+
+
+func _draw_wings(control: Control, half: float) -> void:
+	var centre: Vector2 = control.size * 0.5
 	for side in [-1.0, 1.0]:
 		var at := centre + Vector2((half + 22.0) * side, 1.0)
-		button.draw_colored_polygon(PackedVector2Array([
+		control.draw_colored_polygon(PackedVector2Array([
 			at + Vector2(0.0, -6.0), at + Vector2(6.0, 0.0), at + Vector2(0.0, 6.0),
 			at + Vector2(-6.0, 0.0),
 		]), GOLD)
-		button.draw_polyline_colors(PackedVector2Array([
+		control.draw_polyline_colors(PackedVector2Array([
 			at + Vector2(10.0 * side, 0.0), at + Vector2(56.0 * side, 0.0),
 		]), PackedColorArray([GOLD, Color(GOLD, 0.0)]), 2.0)

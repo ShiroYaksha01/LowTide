@@ -1,5 +1,5 @@
 extends CanvasLayer
-## Autoload "PauseMenu": Esc or Start pauses a room. Does nothing outside rooms.
+## Autoload "PauseMenu": Pause (default Esc or Start) pauses a room. Does nothing outside rooms.
 
 const GameMenu := preload("res://scripts/ui/game_menu.gd")
 const TITLE := "res://scenes/ui/title_menu.tscn"
@@ -58,6 +58,9 @@ func open() -> void:
 	menu.entries = [
 		["Resume", close], ["Back to lamp", _back_to_lamp], ["Quit to title", _quit_to_title],
 	]
+	menu.controls_page_changed.connect(func(opened: bool) -> void:
+		heading.visible = not opened
+		shade.color.a = 0.98 if opened else 0.82)
 	column.add_child(menu)
 
 

@@ -753,7 +753,7 @@ func _process(delta: float) -> void:
 	if int(_timer / 0.3) != before and _timer > 0.9:
 		Juice.impact(position + Vector2(randf_range(-60.0, 60.0), randf_range(-150.0, -20.0)), 1.8, Color("#ffd594"))
 	if _timer == 0.0:
-		var key: String = InputPrompts.keyboard_hint(&"sprint")
+		var key: String = InputPrompts.hint_text(&"sprint")
 		var title := BigTitle.stand(get_parent(), "ELITE FELLED", "LANTERN DASH  -  TAP %s" % key.to_upper(), _floor)
 		title.hold(_arena_shot)
 		Sound.play(&"elite_felled")

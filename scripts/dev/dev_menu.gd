@@ -198,10 +198,12 @@ func stats() -> String:
 
 
 func _enemy_line(player: CharacterBody2D) -> String:
-	var nearest: Area2D = null
+	var nearest: Node2D = null
 	var enemies := get_tree().get_nodes_in_group(&"enemies")
 	for node: Node in enemies:
-		var enemy := node as Area2D
+		var enemy := node as Node2D
+		if enemy == null:
+			continue
 		if nearest == null or _gap(enemy, player) < _gap(nearest, player):
 			nearest = enemy
 	if nearest == null:
@@ -368,7 +370,10 @@ func _kill_all() -> void:
 				enemy.health = 0
 				enemy.call(&"_die")
 		elif enemy.get(&"health") > 0:
-			enemy.call(&"_wound", player, enemy.get(&"health"))
+			if enemy.has_method(&"_wound"):
+				enemy.call(&"_wound", player, enemy.get(&"health"))
+			elif enemy.has_method(&"take_damage"):
+				enemy.call(&"take_damage", enemy.get(&"health"), player.global_position)
 
 
 ## One chip short of the second phase, so the next hit starts it.

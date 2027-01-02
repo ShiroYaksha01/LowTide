@@ -73,7 +73,16 @@ func _run_all_tests() -> void:
 	_assert_true(telegraph_visible and flames_during_windup == Health.MAX_FLAMES, "Test 3a: Attack telegraph precedes damage (flames=%d)" % flames_during_windup)
 	_assert_true(Health.flames == Health.MAX_FLAMES and _enemy_attacks == 0, "Test 3b: Stepping out of AttackZone during windup avoids damage")
 
-	# 4. Staying in AttackZone through windup routes damage through Health.damage() (5 -> 4 flames)
+	# 3c. Crossing behind the enemy during windup (unmarked back side of AttackZone) avoids damage
+	_enemy._attack_cooldown_timer = 0.0
+	_player.position = Vector2(_enemy.position.x - 30.0, 440.0) # enemy faces left (-1)
+	_player.velocity = Vector2.ZERO
+	await _wait_physics(4)
+	_player.position = Vector2(_enemy.position.x + 24.0, 440.0) # cross behind enemy, still inside AttackZone
+	await _wait_physics(24)
+	_assert_true(Health.flames == Health.MAX_FLAMES and _enemy_attacks == 0, "Test 3c: Crossing behind enemy during windup avoids unmarked back-side hit")
+
+	# 4. Staying in front inside AttackZone through windup routes damage through Health.damage() (5 -> 4 flames)
 	_enemy._attack_cooldown_timer = 0.0
 	_player.position = Vector2(_enemy.position.x - 30.0, 440.0)
 	_player.velocity = Vector2.ZERO
@@ -115,6 +124,17 @@ func _run_all_tests() -> void:
 	hurtbox.call(&"take_flare", _player)
 	await _wait_physics(4)
 	_assert_true(_enemy_defeated and not is_instance_valid(_enemy), "Test 6b: Hurtbox.take_flare() dealt 2 wounds, emitted defeated, and freed enemy")
+
+	# 7. DevMenu compatibility: _enemy_line() reads CharacterBody2D SimpleEnemy cleanly
+	var fresh_enemy := (load("res://scenes/enemies/simple_enemy.tscn") as PackedScene).instantiate() as SimpleEnemy
+	fresh_enemy.position = Vector2(500.0, 440.0)
+	add_child(fresh_enemy)
+	await _wait_physics(2)
+	var dev_menu_node := get_node_or_null("/root/DevMenu")
+	if dev_menu_node != null and dev_menu_node.has_method(&"_enemy_line"):
+		var enemy_line: String = dev_menu_node.call(&"_enemy_line", _player)
+		_assert_true(enemy_line.contains("SimpleEnemy") and enemy_line.contains("health 3"), "Test 7: DevMenu._enemy_line() supports CharacterBody2D SimpleEnemy ('%s')" % enemy_line)
+	fresh_enemy.queue_free()
 
 	if _failures.is_empty():
 		print("=== ALL LT-080 SIMPLE ENEMY AI TESTS PASSED ===")

@@ -138,7 +138,7 @@ func _resolve_attack_strike() -> void:
 	_telegraph.hide()
 	_attack_cooldown_timer = attack_cooldown
 	_state_timer = attack_recovery
-	if _is_target_in_attack_range() and is_instance_valid(_target):
+	if _is_target_in_attack_range() and _is_target_in_front(_target) and is_instance_valid(_target):
 		if Health.damage(_target, global_position.x):
 			attacked.emit(_target)
 	_update_visuals()
@@ -160,6 +160,12 @@ func _is_target_in_attack_range() -> bool:
 	if not is_instance_valid(_target):
 		return false
 	return _attack_zone.overlaps_body(_target)
+
+
+func _is_target_in_front(target: Node2D) -> bool:
+	if not is_instance_valid(target):
+		return false
+	return (target.global_position.x - global_position.x) * _facing >= 0.0
 
 
 func _set_facing(dir: float) -> void:
